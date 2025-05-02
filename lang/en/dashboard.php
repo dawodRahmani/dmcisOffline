@@ -3,8 +3,10 @@
 return [
 
     "welcome"=> "Dashboard",
-    "inout"=> "In/Out",
+    "input"=> "In/Out",
     "partners"=> "Partners",
     "expenses"=> "Expenses",
     "conversion"=> "Conversion"
 ];
+
+

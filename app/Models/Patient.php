@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Patient extends Model
+{
+    protected $fillable = [
+        'full_name',
+        'father_name',
+        'surname',
+        'date_of_birth',
+        'sex',
+        'marital_status',
+        'phone',
+        'blood_type',
+        'address',
+        'patient_code',
+        'national_id',
+    ];
+
+
+        /**
+     * The attributes that should be cast.
+     *
+     * @var array<string, string>
+     */
+    protected $casts = [
+        'date_of_birth' => 'date', // Automatically cast to Carbon instance
+    ];
+    /**
+     * Generate a unique patient code.
+     *
+     * @return string
+     */
+    public function generatePatientCode()
+    {
+        // Generate a unique code based on the current timestamp and a random number
+        return 'P' . time() . rand(1000, 9999);
+    }
+}

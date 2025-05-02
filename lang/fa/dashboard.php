@@ -3,7 +3,7 @@
 return [
   
 
-    "welcome"=> "persian",
+    "welcome"=> "حوش آمدید",
     "inout"=> "In/Out",
     "partners"=> "Partners",
     "expenses"=> "Expenses",
