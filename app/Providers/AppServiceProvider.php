@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Livewire::component('patient-files', \App\Livewire\PatientFiles::class);
+        Livewire::component('patient-medical-history', \App\Livewire\PatientMedicalHistory::class);
     }
 }

@@ -1,0 +1,112 @@
+<?php
+
+namespace App\Livewire\Admin;
+
+use App\Models\Service;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+class Services extends Component
+{
+    use WithPagination;
+
+    public $service_id;
+    public $code;
+    public $name;
+    public $description;
+    public $base_price;
+    public $is_active = true;
+    public $isModalOpen = false;
+    public $isDeleteModalOpen = false;
+    public $search = '';
+
+    protected $rules = [
+        'code' => 'required|string|max:20|unique:services,code',
+        'name' => 'required|string|max:100',
+        'description' => 'nullable|string',
+        'base_price' => 'required|numeric|min:0',
+        'is_active' => 'boolean',
+    ];
+
+    public function render()
+    {
+        $services = Service::when($this->search, function ($query) {
+            $query->where('name', 'like', '%' . $this->search . '%')
+                  ->orWhere('code', 'like', '%' . $this->search . '%');
+        })->paginate(10);
+
+        return view('livewire.admin.services', [
+            'services' => $services
+        ]);
+    }
+
+    public function create()
+    {
+        $this->reset();
+        $this->isModalOpen = true;
+    }
+
+    public function edit(Service $service)
+    {
+        $this->service_id = $service->id;
+        $this->code = $service->code;
+        $this->name = $service->name;
+        $this->description = $service->description;
+        $this->base_price = $service->base_price;
+        $this->is_active = $service->is_active;
+        $this->isModalOpen = true;
+    }
+
+    public function save()
+    {
+        $this->validate();
+
+        if ($this->service_id) {
+            $service = Service::find($this->service_id);
+            $service->update([
+                'code' => $this->code,
+                'name' => $this->name,
+                'description' => $this->description,
+                'base_price' => $this->base_price,
+                'is_active' => $this->is_active,
+            ]);
+            session()->flash('message', 'Service updated successfully.');
+        } else {
+            Service::create([
+                'code' => $this->code,
+                'name' => $this->name,
+                'description' => $this->description,
+                'base_price' => $this->base_price,
+                'is_active' => $this->is_active,
+            ]);
+            session()->flash('message', 'Service created successfully.');
+        }
+
+        $this->closeModal();
+    }
+
+    public function delete(Service $service)
+    {
+        $this->service_id = $service->id;
+        $this->isDeleteModalOpen = true;
+    }
+
+    public function confirmDelete()
+    {
+        Service::find($this->service_id)->delete();
+        $this->isDeleteModalOpen = false;
+        session()->flash('message', 'Service deleted successfully.');
+    }
+
+    public function closeModal()
+    {
+        $this->isModalOpen = false;
+        $this->reset();
+    }
+
+    public function closeDeleteModal()
+    {
+        $this->isDeleteModalOpen = false;
+        $this->reset();
+    }
+}

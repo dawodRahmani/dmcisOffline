@@ -8,7 +8,6 @@ class Patient extends Model
 {
     protected $fillable = [
         'full_name',
-        'father_name',
         'surname',
         'date_of_birth',
         'sex',
@@ -38,5 +37,10 @@ class Patient extends Model
     {
         // Generate a unique code based on the current timestamp and a random number
         return 'P' . time() . rand(1000, 9999);
+    }
+
+    public function medicalHistories()
+    {
+        return $this->hasMany(MedicalHistory::class);
     }
 }

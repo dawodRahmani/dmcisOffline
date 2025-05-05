@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\App;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\Authcontroller;
+use App\Http\Controllers\Appointment;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -24,7 +25,10 @@ Route::middleware(['auth:sanctum','loc',config('jetstream.auth_session'),'verifi
 // Route::get('/Patient', function () {return view('admin.patient.index');})->name('Patient');
 
 Route::get('/patients', [PatientController::class , 'index'])->name('patients.index'); // Add this line
+Route::get('/patientsShow/{id}', [PatientController::class , 'patientsShow'])->name('patients.show'); // Add this line
 
+Route::get('/Appointment', [Appointment::class , 'index'])->name('Appointment.index'); // Add this line
+Route::get('/Services', [Appointment::class , 'Services'])->name('Services.index'); // Add this line
 
 
     Route::get('lang/{locale}', function ($locale) {
