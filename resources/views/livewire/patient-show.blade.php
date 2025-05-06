@@ -92,9 +92,18 @@
                 @case('xrays_files')
                     <livewire:patient-files :patient="$patient" :key="'patient-files-'.$patient->id" />
                     @break
-                @case('follow_up')
-                    @include('livewire.components.patient-tabs-follow-up', ['patient' => $patient])
-                    @break
+                    @case('follow_up')
+                        @include('livewire.components.patient-tabs-follow-up', ['patient' => $patient])
+                        @break
+
+                @case('Treatment')
+                @include('livewire.components.Treatment', ['patient' => $patient])
+                @break
+
+                @case('Payment')
+                @include('livewire.components.Payment', ['patient' => $patient])
+                @break
+
             @endswitch
         </div>
     </div>

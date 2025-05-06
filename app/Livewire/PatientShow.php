@@ -13,7 +13,11 @@ class PatientShow extends Component
         'sessions' => 'Sessions',
         'medical_history' => 'Medical History',
         'xrays_files' => 'X-Rays / Files',
-        'follow_up' => 'Repeated / Follow-up Treatment'
+        'follow_up' => 'Repeated / Follow-up Treatment',
+        'Treatment' => 'Treatment 1',
+        'Payment' => 'Payment 1',
+
+
     ];
 
     public function mount($patient)

@@ -20,13 +20,16 @@ class Services extends Component
     public $isDeleteModalOpen = false;
     public $search = '';
 
-    protected $rules = [
-        'code' => 'required|string|max:20|unique:services,code',
-        'name' => 'required|string|max:100',
-        'description' => 'nullable|string',
-        'base_price' => 'required|numeric|min:0',
-        'is_active' => 'boolean',
-    ];
+    protected function rules()
+    {
+        return [
+            'code' => 'required|string|max:20|unique:services,code,' . $this->service_id,
+            'name' => 'required|string|max:100',
+            'description' => 'nullable|string',
+            'base_price' => 'required|numeric|min:0',
+            'is_active' => 'boolean',
+        ];
+    }
 
     public function render()
     {
@@ -43,6 +46,7 @@ class Services extends Component
     public function create()
     {
         $this->reset();
+        $this->is_active = true;
         $this->isModalOpen = true;
     }
 
@@ -53,7 +57,7 @@ class Services extends Component
         $this->name = $service->name;
         $this->description = $service->description;
         $this->base_price = $service->base_price;
-        $this->is_active = $service->is_active;
+        $this->is_active = (bool) $service->is_active;
         $this->isModalOpen = true;
     }
 
@@ -68,7 +72,7 @@ class Services extends Component
                 'name' => $this->name,
                 'description' => $this->description,
                 'base_price' => $this->base_price,
-                'is_active' => $this->is_active,
+                'is_active' => (bool) $this->is_active,
             ]);
             session()->flash('message', 'Service updated successfully.');
         } else {
@@ -77,7 +81,7 @@ class Services extends Component
                 'name' => $this->name,
                 'description' => $this->description,
                 'base_price' => $this->base_price,
-                'is_active' => $this->is_active,
+                'is_active' => (bool) $this->is_active,
             ]);
             session()->flash('message', 'Service created successfully.');
         }
