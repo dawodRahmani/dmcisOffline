@@ -30,6 +30,8 @@ Route::get('/patientsShow/{id}', [PatientController::class , 'patientsShow'])->n
 Route::get('/Appointment', [Appointment::class , 'index'])->name('Appointment.index'); // Add this line
 Route::get('/Services', [Appointment::class , 'Services'])->name('Services.index'); // Add this line
 
+Route::get('/Users', [Appointment::class , 'Users'])->name('Users.index'); // Add this line
+
 
     Route::get('lang/{locale}', function ($locale) {
         if (!in_array($locale, ['en', 'fa', 'pa'])) {

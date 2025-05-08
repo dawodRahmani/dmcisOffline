@@ -3,5 +3,6 @@
 
 @section('content')
    
+<livewire:Appointment-booking />
 
 @endsection

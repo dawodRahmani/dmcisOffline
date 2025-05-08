@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('full_name');
             $table->string('surname');
-            $table->string('age')->nullable();
+            $table->integer('age')->nullable();
             $table->enum('sex', ['M', 'F']);
             $table->enum('marital_status', ['single', 'married', 'divorced', 'widowed', 'unknown'])->nullable();
             $table->string('phone', 20)->nullable();

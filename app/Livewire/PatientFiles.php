@@ -93,7 +93,7 @@ class PatientFiles extends Component
                 'file_name' => $this->file->getClientOriginalName(),
                 'description' => $this->description,
                 'date' => $this->date,
-                'uploaded_by' => auth()->user()->name,
+                // 'uploaded_by' => auth()->user()->name,
             ]);
         }
 

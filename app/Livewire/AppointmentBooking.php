@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Livewire;
+
+use App\Models\Patient;
+use App\Models\User; // Assuming User model is used for dentists
+use App\Models\Appointment;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log; // For logging errors
+use Livewire\Component;
+use Carbon\Carbon;
+
+class AppointmentBooking extends Component
+{
+    public $appointmentDate, $appointmentTime, $patientId, $dentistId, $status = 'scheduled';
+    public $appointments;
+    public $filterStatus = 'all';
+
+    protected $rules = [
+        'appointmentDate' => 'required|date|after_or_equal:today',
+        'appointmentTime' => 'required',
+        'patientId' => 'required|exists:patients,id',
+        'dentistId' => 'required|exists:users,id',
+        'status' => 'in:scheduled,completed,cancelled',
+    ];
+
+    protected $messages = [
+        'appointmentDate.after_or_equal' => 'Appointment date must be today or a future date.',
+    ];
+
+    public function mount()
+    {
+        $this->loadAppointments();
+    }
+
+    public function loadAppointments()
+    {
+        $query = Appointment::with(['patient', 'dentist'])
+            ->orderBy('appointment_date')
+            ->orderBy('appointment_time');
+
+        if ($this->filterStatus !== 'all') {
+            $query->where('status', $this->filterStatus);
+        }
+
+        $this->appointments = $query->get();
+    }
+
+    public function createAppointment()
+    {
+        $this->validate();
+
+        // Check if the time slot is available
+        $isSlotAvailable = Appointment::where('dentist_id', $this->dentistId)
+            ->where('appointment_date', $this->appointmentDate)
+            ->where('appointment_time', $this->appointmentTime)
+            ->where('status', '!=', 'cancelled')
+            ->doesntExist();
+
+        if (!$isSlotAvailable) {
+            $this->addError('appointmentTime', 'This time slot is already booked. Please choose another time.');
+            return;
+        }
+
+        try {
+            DB::beginTransaction();
+
+            Appointment::create([
+                'appointment_date' => $this->appointmentDate,
+                'appointment_time' => $this->appointmentTime,
+                'patient_id' => $this->patientId,
+                'dentist_id' => $this->dentistId,
+                'status' => $this->status,
+            ]);
+
+            DB::commit();
+            session()->flash('message', 'Appointment scheduled successfully!');
+            $this->reset(['appointmentDate', 'appointmentTime', 'patientId', 'dentistId', 'status']);
+            $this->loadAppointments();
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Appointment creation failed: ' . $e->getMessage());
+            session()->flash('error', 'Failed to schedule appointment. Please try again.');
+        }
+    }
+
+    public function updateStatus($appointmentId, $newStatus)
+    {
+        try {
+            $appointment = Appointment::findOrFail($appointmentId);
+            $appointment->update(['status' => $newStatus]);
+            $this->loadAppointments();
+            session()->flash('message', 'Appointment status updated successfully!');
+        } catch (\Exception $e) {
+            Log::error('Appointment status update failed: ' . $e->getMessage());
+            session()->flash('error', 'Failed to update appointment status. Please try again.');
+        }
+    }
+
+    public function updatedFilterStatus()
+    {
+        $this->loadAppointments();
+    }
+
+    public function render()
+    {
+        return view('livewire.appointment-booking', [
+            'patients' => Patient::select('id', 'full_name')->orderBy('full_name')->get(),
+            'dentists' => User::where('rolename', 'doctor')->select('id', 'name')->orderBy('name')->get(),
+        ]);
+    }
+}

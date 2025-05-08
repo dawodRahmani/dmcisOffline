@@ -17,4 +17,8 @@ class Appointment extends Controller
 
 
     }
+
+    public function Users(){
+        return view('admin.Users');
+    }
 }

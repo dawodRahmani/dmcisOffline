@@ -17,7 +17,6 @@ return new class extends Migration
             $table->string('file_name');
             $table->text('description')->nullable();
             $table->date('date');
-            $table->string('uploaded_by')->nullable();
             $table->timestamps();
         });
     }
