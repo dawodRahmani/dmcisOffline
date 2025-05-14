@@ -37,7 +37,7 @@
                         <tr>
                             <td class="px-6 py-4 whitespace-nowrap">{{ $service->code }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">{{ $service->name }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap">${{ number_format($service->base_price, 2) }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">AFG{{ number_format($service->base_price, 2) }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $service->is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
                                     {{ $service->is_active ? 'Active' : 'Inactive' }}

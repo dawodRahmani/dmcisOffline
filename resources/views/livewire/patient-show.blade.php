@@ -106,6 +106,15 @@
 
             @endswitch
         </div>
+
+          <!-- Sticky Button -->
+    <a href="{{ route('treatment-plan.create') }}" 
+    class="fixed bottom-6 right-6 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-full shadow-lg flex items-center space-x-2">
+     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-3-3v6m-7 4h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+     </svg>
+     <span>Create Treatment Plan</span>
+ </a>
     </div>
 </div>
 </div>

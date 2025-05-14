@@ -31,9 +31,12 @@ Route::get('/Appointment', [Appointment::class , 'index'])->name('Appointment.in
 Route::get('/Services', [Appointment::class , 'Services'])->name('Services.index'); // Add this line
 
 Route::get('/Users', [Appointment::class , 'Users'])->name('Users.index'); // Add this line
+Route::get('/treatment-plan', [Appointment::class , 'treatmentPlan'])->name('treatment-plan.create'); // Add this line
+    
 
 
-    Route::get('lang/{locale}', function ($locale) {
+
+Route::get('lang/{locale}', function ($locale) {
         if (!in_array($locale, ['en', 'fa', 'pa'])) {
             abort(400);
         }

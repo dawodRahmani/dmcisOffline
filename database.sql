@@ -89,3 +89,11 @@ CREATE TABLE appointments (
     created_at TIMESTAMP,
     updated_at TIMESTAMP
 );
+
+
+tretmentplan table
+ start_date 
+ end_date 
+ dontor_id
+ status  (prgress, completed, canceled)
+ description

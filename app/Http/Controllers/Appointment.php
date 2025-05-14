@@ -21,4 +21,7 @@ class Appointment extends Controller
     public function Users(){
         return view('admin.Users');
     }
+    public function treatmentPlan(){
+        return view('admin.treatment-plan');
+    }
 }
