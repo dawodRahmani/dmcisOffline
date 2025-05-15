@@ -21,7 +21,10 @@ class Appointment extends Controller
     public function Users(){
         return view('admin.Users');
     }
-    public function treatmentPlan(){
-        return view('admin.treatment-plan');
+    public function treatmentPlan($id){
+        return view('admin.treatment-plan', compact('id'));
+    }
+    public function expense(){
+        return view('admin.expense');
     }
 }

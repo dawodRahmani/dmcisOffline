@@ -15,11 +15,12 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
-            'name' => 'admin',
-            'email' => 'admin@gmail.com',
-            'password' => '123456789',
-
+       
+        $this->call([
+            UserSeeder::class,   
+            Services_seeder::class, 
+            Patient_seeder::class,
+        
         ]);
     }
 }

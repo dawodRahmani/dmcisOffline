@@ -97,3 +97,9 @@ tretmentplan table
  dontor_id
  status  (prgress, completed, canceled)
  description
+ 
+
+ //problems if a teeth has multiple services then what?
+ // if it want to perform an action to all teeth then what ?
+ add some more quadrant for extra services .
+ like all quadrants or a custom one for user and .....

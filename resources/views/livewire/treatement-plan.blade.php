@@ -24,6 +24,88 @@
     <div class="max-w-5xl mx-auto">
         <h1 class="text-2xl font-bold text-center mb-2">Teeth chart</h1>
         <h2 class="text-xl text-center mb-6 text-gray-600"></h2>
+        <!-- Flash Messages -->
+        @if (session()->has('message'))
+            <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative mb-4" role="alert">
+                <span class="block sm:inline">{{ session('message') }}</span>
+            </div>
+        @endif
+
+        @if (session()->has('error'))
+            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
+                <span class="block sm:inline">{{ session('error') }}</span>
+            </div>
+        @endif
+
+        <!-- Add new form fields -->
+        <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Start Date -->
+                <div>
+                    <label for="start_date" class="block text-sm font-medium text-gray-700">Start Date</label>
+                    <input type="date" wire:model="start_date" id="start_date" 
+                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    @error('start_date') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                </div>
+
+                <!-- End Date -->
+                <div>
+                    <label for="end_date" class="block text-sm font-medium text-gray-700">End Date</label>
+                    <input type="date" wire:model="end_date" id="end_date" 
+                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    @error('end_date') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                </div>
+
+                <!-- Doctor -->
+                <div>
+                    <label for="doctor" class="block text-sm font-medium text-gray-700">Doctor</label>
+                    <select wire:model="doctor" id="doctor" 
+                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <option value="">Select Doctor</option>
+                        @foreach($doctors as $doctor)
+                            <option value="{{ $doctor->id }}">{{ $doctor->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('doctor') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                </div>
+              
+
+                <!-- Patient -->
+          {{-- <div>
+            <label for="patient_id" class="block text-sm font-medium text-gray-700">Patient</label>
+            <select wire:model="patient_id" id="patient_id" 
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                <option value="">Select Patient</option>
+                @foreach($patients as $patient)
+                    <option value="{{ $patient->id }}">{{ $patient->full_name }}</option>
+                @endforeach
+            </select>
+            @error('patient_id') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+          </div> --}}
+
+                <!-- Status -->
+                <div>
+                    <label for="status" class="block text-sm font-medium text-gray-700">Status</label>
+                    <select wire:model="status" id="status" 
+                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <option value="">Select Status</option>
+                        @foreach($statuses as $status)
+                            <option value="{{ $status }}">{{ ucfirst(str_replace('_', ' ', $status)) }}</option>
+                        @endforeach
+                    </select>
+                    @error('status') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                </div>
+            </div>
+
+            <!-- Treatment Description -->
+            <div class="mt-6">
+                <label for="treatment_description" class="block text-sm font-medium text-gray-700">Treatment Description</label>
+                <textarea wire:model="treatment_description" id="treatment_description" rows="3" 
+                          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                          placeholder="Enter a detailed description of the treatment plan..."></textarea>
+                @error('treatment_description') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+            </div>
+        </div>
         
         <div class="flex flex-col items-center">
           <!-- Upper Jaw Container -->
@@ -36,12 +118,33 @@
                     <div class="flex  space-x-3">
                         @foreach(['Q1'] as $quadrant)
                         @foreach($quadrants[$quadrant] as $tooth)
-                        <button  wire:click="handleToothModal('{{ $quadrant }}', '{{ $tooth }}')"
-                        class="tooth-btn w-10 h-16 rounded-md flex items-center justify-center
-                        border-2 
-                        {{ $this->hasDataForTooth($quadrant, $tooth) ? 'bg-blue-500 text-white border-blue-700' : 'bg-gray-200 border-gray-300' }}
-                        " 
-                        >{{$tooth}}</button>
+                        <div class="relative group">
+                            <button wire:click="handleToothModal('{{ $quadrant }}', '{{ $tooth }}')"
+                            class="tooth-btn w-10 h-16 rounded-md flex items-center justify-center
+                            border-2 
+                            {{ $this->hasDataForTooth($quadrant, $tooth) ? 'bg-blue-500 text-white border-blue-700' : 'bg-gray-200 border-gray-300' }}
+                            " 
+                            >{{$tooth}}</button>
+                            
+                            @if($this->hasDataForTooth($quadrant, $tooth))
+                            <div class="absolute -top-8 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 ease-in-out">
+                                <div class="flex space-x-1 bg-white p-1 rounded-lg shadow-lg">
+                                    <button wire:click.stop="handleToothModal('{{ $quadrant }}', '{{ $tooth }}')"
+                                            class="p-1 bg-yellow-500 text-white rounded hover:bg-yellow-600 transition-colors duration-200">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                        </svg>
+                                    </button>
+                                    <button wire:click.stop="deleteTreatment('{{ $quadrant }}', '{{ $tooth }}')"
+                                            class="p-1 bg-red-500 text-white rounded hover:bg-red-600 transition-colors duration-200">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            @endif
+                        </div>
                         @endforeach
                     
                         
@@ -58,10 +161,33 @@
                   <div class="flex space-x-3">
                     @foreach(['Q2'] as $quadrant)
                     @foreach($quadrants[$quadrant] as $tooth)
-                    <button class="tooth-btn w-10 h-16 rounded-md flex items-center justify-center
-                     border-2 border-gray-300 bg-gray-200" data-quadrant="{{  $quadrant }}" 
-                     data-tooth="{{$tooth}}">{{$tooth}}</button>
-                  
+                    <div class="relative group">
+                        <button wire:click="handleToothModal('{{ $quadrant }}', '{{ $tooth }}')"
+                        class="tooth-btn w-10 h-16 rounded-md flex items-center justify-center
+                        border-2 
+                        {{ $this->hasDataForTooth($quadrant, $tooth) ? 'bg-blue-500 text-white border-blue-700' : 'bg-gray-200 border-gray-300' }}
+                        " 
+                        >{{$tooth}}</button>
+                        
+                        @if($this->hasDataForTooth($quadrant, $tooth))
+                        <div class="absolute -top-8 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 ease-in-out">
+                            <div class="flex space-x-1 bg-white p-1 rounded-lg shadow-lg">
+                                <button wire:click.stop="handleToothModal('{{ $quadrant }}', '{{ $tooth }}')"
+                                        class="p-1 bg-yellow-500 text-white rounded hover:bg-yellow-600 transition-colors duration-200">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    </svg>
+                                </button>
+                                <button wire:click.stop="deleteTreatment('{{ $quadrant }}', '{{ $tooth }}')"
+                                        class="p-1 bg-red-500 text-white rounded hover:bg-red-600 transition-colors duration-200">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        @endif
+                    </div>
                     @endforeach
                   
                        
@@ -84,9 +210,33 @@
 
                     @foreach(['Q4'] as $quadrant)
                     @foreach($quadrants[$quadrant] as $tooth)
-                    <button class="tooth-btn w-10 h-16 rounded-md flex items-center justify-center
-                     border-2 border-gray-300 bg-gray-200" data-quadrant="{{  $quadrant }}" 
-                     data-tooth="{{$tooth}}">{{$tooth}}</button>
+                    <div class="relative group">
+                        <button wire:click="handleToothModal('{{ $quadrant }}', '{{ $tooth }}')"
+                        class="tooth-btn w-10 h-16 rounded-md flex items-center justify-center
+                        border-2 
+                        {{ $this->hasDataForTooth($quadrant, $tooth) ? 'bg-blue-500 text-white border-blue-700' : 'bg-gray-200 border-gray-300' }}
+                        " 
+                        >{{$tooth}}</button>
+                        
+                        @if($this->hasDataForTooth($quadrant, $tooth))
+                        <div class="absolute -top-8 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 ease-in-out">
+                            <div class="flex space-x-1 bg-white p-1 rounded-lg shadow-lg">
+                                <button wire:click.stop="handleToothModal('{{ $quadrant }}', '{{ $tooth }}')"
+                                        class="p-1 bg-yellow-500 text-white rounded hover:bg-yellow-600 transition-colors duration-200">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    </svg>
+                                </button>
+                                <button wire:click.stop="deleteTreatment('{{ $quadrant }}', '{{ $tooth }}')"
+                                        class="p-1 bg-red-500 text-white rounded hover:bg-red-600 transition-colors duration-200">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        @endif
+                    </div>
 
                     @endforeach
                   
@@ -103,9 +253,33 @@
                   <div class="flex space-x-3">
                     @foreach(['Q3'] as $quadrant)
                     @foreach($quadrants[$quadrant] as $tooth)
-                    <button class="tooth-btn w-10 h-16 rounded-md flex items-center justify-center
-                     border-2 border-gray-300 bg-gray-200" data-quadrant="{{  $quadrant }}" 
-                     data-tooth="{{$tooth}}">{{$tooth}}</button>
+                    <div class="relative group">
+                        <button wire:click="handleToothModal('{{ $quadrant }}', '{{ $tooth }}')"
+                        class="tooth-btn w-10 h-16 rounded-md flex items-center justify-center
+                        border-2 
+                        {{ $this->hasDataForTooth($quadrant, $tooth) ? 'bg-blue-500 text-white border-blue-700' : 'bg-gray-200 border-gray-300' }}
+                        " 
+                        >{{$tooth}}</button>
+                        
+                        @if($this->hasDataForTooth($quadrant, $tooth))
+                        <div class="absolute -top-8 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 ease-in-out">
+                            <div class="flex space-x-1 bg-white p-1 rounded-lg shadow-lg">
+                                <button wire:click.stop="handleToothModal('{{ $quadrant }}', '{{ $tooth }}')"
+                                        class="p-1 bg-yellow-500 text-white rounded hover:bg-yellow-600 transition-colors duration-200">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    </svg>
+                                </button>
+                                <button wire:click.stop="deleteTreatment('{{ $quadrant }}', '{{ $tooth }}')"
+                                        class="p-1 bg-red-500 text-white rounded hover:bg-red-600 transition-colors duration-200">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        @endif
+                    </div>
 
                     @endforeach
                   
@@ -189,7 +363,7 @@
 
                         <div class="mb-4">
                             <label for="treatmentNotes" class="block text-sm font-medium text-gray-700">Notes</label>
-                            <select wire:model="servicesid" name="" id="">
+                            <select wire:model="servicesid" name="" id="" required>
                                 <option  value="">Select Treatment</option>
                                 @foreach($services as $treatment)
                                     <option value="{{ $treatment->id }}">{{ $treatment->name }}</option>
