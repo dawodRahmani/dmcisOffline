@@ -27,7 +27,7 @@ class Users extends Component
     public $isDeleteModalOpen = false;
     public $search = '';
 
-    protected $paginationTheme = 'bootstrap'; // Or your preferred theme
+    // protected $paginationTheme = 'tailwind'; // Or your preferred theme
 
 
     protected function rules()

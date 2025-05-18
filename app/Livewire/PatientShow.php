@@ -8,9 +8,9 @@ use App\Models\Patient;
 class PatientShow extends Component
 {
     public $patient;
-    public $activeTab = 'sessions';
+    public $activeTab = 'Appointment';
     public $tabs = [
-        'sessions' => 'Sessions',
+        'Appointment' => 'Appointments',
         'medical_history' => 'Medical History',
         'xrays_files' => 'X-Rays / Files',
         'follow_up' => 'Repeated / Follow-up Treatment',

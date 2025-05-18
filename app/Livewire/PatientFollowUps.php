@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Livewire;
+
+use Livewire\Component;
+use App\Models\FollowUp;
+use App\Models\User;
+use Livewire\WithPagination;
+
+class PatientFollowUps extends Component
+{
+    use WithPagination;
+
+    public $patientId;
+    public $showModal = false;
+    public $followUpDate;
+    public $followUpTime;
+    public $dentistId;
+    public $status = 'scheduled';
+    public $notes;
+    public $treatmentProgress;
+    public $appointmentId;
+    public $filterStatus = 'all';
+
+    protected $rules = [
+        'followUpDate' => 'required|date',
+        'followUpTime' => 'required',
+        'dentistId' => 'required|exists:users,id',
+        'status' => 'required|in:scheduled,completed,cancelled',
+        'notes' => 'nullable|string',
+        'treatmentProgress' => 'nullable|string',
+        'appointmentId' => 'nullable|exists:appointments,id'
+    ];
+
+    public function mount($patientId)
+    {
+        $this->patientId = $patientId;
+    }
+
+    public function openModal()
+    {
+        $this->resetValidation();
+        $this->reset(['followUpDate', 'followUpTime', 'dentistId', 'status', 'notes', 'treatmentProgress', 'appointmentId']);
+        $this->showModal = true;
+    }
+
+    public function closeModal()
+    {
+        $this->showModal = false;
+    }
+
+    public function createFollowUp()
+    {
+        $this->validate();
+
+        FollowUp::create([
+            'patient_id' => $this->patientId,
+            'dentist_id' => $this->dentistId,
+            'appointment_id' => $this->appointmentId,
+            'follow_up_date' => $this->followUpDate,
+            'follow_up_time' => $this->followUpTime,
+            'status' => $this->status,
+            'notes' => $this->notes,
+            'treatment_progress' => $this->treatmentProgress
+        ]);
+
+        $this->closeModal();
+        session()->flash('message', 'Follow-up scheduled successfully.');
+    }
+
+    public function updateStatus($followUpId, $status)
+    {
+        $followUp = FollowUp::findOrFail($followUpId);
+        $followUp->update(['status' => $status]);
+        session()->flash('message', 'Follow-up status updated successfully.');
+    }
+
+    public function getDentistsProperty()
+    {
+        return User::where('role', 'dentist')->get();
+    }
+
+    public function getFollowUpsProperty()
+    {
+        $query = FollowUp::where('patient_id', $this->patientId)
+            ->with(['dentist', 'appointment']);
+
+        if ($this->filterStatus !== 'all') {
+            $query->where('status', $this->filterStatus);
+        }
+
+        return $query->orderBy('follow_up_date', 'desc')
+            ->orderBy('follow_up_time', 'desc')
+            ->paginate(10);
+    }
+
+    public function render()
+    {
+        return view('livewire.components.patient-tabs-follow-up', [
+            'followUps' => $this->followUps,
+            'dentists' => $this->dentists
+        ]);
+    }
+} 

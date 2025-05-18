@@ -84,8 +84,8 @@
         <!-- Content Area -->
         <div class="p-6 bg-gray-50 dark:bg-gray-900">
             @switch($activeTab)
-                @case('sessions')
-                    @include('livewire.components.patient-tabs-sessions', ['patient' => $patient])
+                @case('Appointment')
+                    <livewire:patient-appointments :patient="$patient" :key="'patient-appointments-'.$patient->id" />
                     @break
                 @case('medical_history')
                     <livewire:patient-medical-history :patient="$patient" :key="'patient-medical-history-'.$patient->id" />
@@ -119,3 +119,4 @@
     </div>
 </div>
 </div>
+
