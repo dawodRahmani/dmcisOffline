@@ -362,7 +362,7 @@
                         </h3>
 
                         <div class="mb-4">
-                            <label for="treatmentNotes" class="block text-sm font-medium text-gray-700">Notes</label>
+                            <label for="treatmentNotes" class="block text-sm font-medium text-gray-700">Services</label>
                             <select wire:model="servicesid" name="" id="" required>
                                 <option  value="">Select Treatment</option>
                                 @foreach($services as $treatment)

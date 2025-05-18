@@ -94,7 +94,7 @@
                     <livewire:patient-files :patient="$patient" :key="'patient-files-'.$patient->id" />
                     @break
                     @case('follow_up')
-                        @include('livewire.components.patient-tabs-follow-up', ['patient' => $patient])
+                        <livewire:patient-follow-ups :patientId="$patient->id" :key="'patient-follow-ups-'.$patient->id" />
                         @break
 
                 @case('Treatment')

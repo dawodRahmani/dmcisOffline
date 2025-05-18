@@ -77,7 +77,7 @@ class PatientFollowUps extends Component
 
     public function getDentistsProperty()
     {
-        return User::where('role', 'dentist')->get();
+        return User::where('rolename', 'doctor')->get();
     }
 
     public function getFollowUpsProperty()

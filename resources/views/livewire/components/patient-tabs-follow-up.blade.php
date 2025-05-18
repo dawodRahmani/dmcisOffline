@@ -30,7 +30,7 @@
     </div>
 
     <div class="space-y-4">
-        @forelse($followUps as $followUp)
+        @forelse($this->followUps as $followUp)
             <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center space-x-4">
@@ -83,7 +83,7 @@
     </div>
 
     <div class="mt-4">
-        {{ $followUps->links() }}
+        {{ $this->followUps->links() }}
     </div>
 
     <!-- Follow-up Modal -->
@@ -119,7 +119,7 @@
                                     <select wire:model="dentistId"
                                             class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:ring-blue-500 focus:border-blue-500">
                                         <option value="">Select a doctor</option>
-                                        @foreach($dentists as $dentist)
+                                        @foreach($this->dentists as $dentist)
                                             <option value="{{ $dentist->id }}">Dr. {{ $dentist->name }}</option>
                                         @endforeach
                                     </select>
