@@ -44,4 +44,21 @@ class Patient extends Model
     {
         return $this->hasMany(MedicalHistory::class);
     }
+
+    public function treatement_plans()
+    {
+        return $this->hasMany(Treatement_plan::class);
+    }
+
+    public function payments()
+    {
+        return $this->hasManyThrough(
+            Payment::class,
+            Treatement_plan::class,
+            'patient_id', // Foreign key on treatement_plans table
+            'treatment_plan_id', // Foreign key on payments table
+            'id', // Local key on patients table
+            'id' // Local key on treatement_plans table
+        );
+    }
 }

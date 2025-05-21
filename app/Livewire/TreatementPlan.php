@@ -9,6 +9,8 @@ class TreatementPlan extends Component
 {
 
     public $showModal = false;
+    public $showGeneralServiceModal = false;
+    public $generalServices = [];
 
     public $currentTooth;
     public $selectedServices = [];
@@ -130,17 +132,42 @@ class TreatementPlan extends Component
         $this->reset(['selectedQuadrant', 'selectedTeeth', 'editingIndex', 'note', 'servicesid']);
     }
 
+    public function addGeneralService()
+    {
+        $this->showGeneralServiceModal = true;
+    }
+
+    public function saveGeneralService()
+    {
+        $this->validate([
+            'servicesid' => 'required',
+            'note' => 'required'
+        ]);
+
+        $this->generalServices[] = [
+            'service_id' => $this->servicesid,
+            'note' => $this->note
+        ];
+
+        $this->closeGeneralServiceModal();
+    }
+
+    public function closeGeneralServiceModal()
+    {
+        $this->showGeneralServiceModal = false;
+        $this->reset(['note', 'servicesid']);
+    }
+
+    public function deleteGeneralService($index)
+    {
+        unset($this->generalServices[$index]);
+        $this->generalServices = array_values($this->generalServices);
+    }
+
     public function SaveTreatement(){
         $this->validate();
 
-        // Validate that at least one treatment item exists
-        // if (empty($this->temporaryData)) {
-        //     $this->addError('treatments', 'At least one treatment must be added.');
-        //     return;
-        // }
-
         try {
-            // Start a database transaction
             \DB::beginTransaction();
 
             // Create the treatment plan
@@ -153,9 +180,8 @@ class TreatementPlan extends Component
                 'description' => $this->treatment_description,
             ]);
 
-            // Create treatment plan items
+            // Create treatment plan items for tooth-specific treatments
             foreach ($this->temporaryData as $item) {
-                // Get the service with its price
                 $service = Service::findOrFail($item['service_id']);
                 
                 if (!$service || !isset($service->base_price)) {
@@ -172,6 +198,25 @@ class TreatementPlan extends Component
                 ]);
             }
 
+            // Create treatment plan items for general services
+            foreach ($this->generalServices as $item) {
+                $service = Service::findOrFail($item['service_id']);
+                
+                if (!$service || !isset($service->base_price)) {
+                    throw new \Exception("Service price not found for service ID: " . $item['service_id']);
+                }
+
+                $treatmentPlanItem = \App\Models\Treatement_plan_item::create([
+                    'treatment_plan_id' => $treatmentPlan->id,
+                    'service_id' => $item['service_id'],
+                    'services_price' => $service->base_price,
+                    'note' => $item['note'],
+                    'is_general_service' => true,
+                    'tooth_number' => null,
+                    'quadrant' => null
+                ]);
+            }
+
             // Calculate total amount from all treatment items
             $totalAmount = \App\Models\Treatement_plan_item::where('treatment_plan_id', $treatmentPlan->id)
                 ->sum('services_price');
@@ -180,33 +225,31 @@ class TreatementPlan extends Component
             \App\Models\Payment::create([
                 'treatment_plan_id' => $treatmentPlan->id,
                 'total_amount' => $totalAmount,
-                'paid_amount' => 0, // Initial payment is 0
-                'remaining_amount' => $totalAmount, // Remaining amount equals total amount initially
-                'status' => 'pending', // Initial status is pending
+                'paid_amount' => 0,
+                'remaining_amount' => $totalAmount,
+                'status' => 'pending',
                 'notes' => 'Payment created for treatment plan #' . $treatmentPlan->id
             ]);
 
-            // Commit the transaction
             \DB::commit();
 
-            // Reset the form
             $this->reset([
                 'start_date', 
                 'end_date', 
                 'doctor', 
                 'status', 
                 'treatment_description',
-                'temporaryData'
+                'temporaryData',
+                'generalServices'
             ]);
 
-            // Show success message
             session()->flash('message', 'Treatment plan and payment record created successfully!');
+            
+            // Redirect to patient show page
+            return redirect()->route('patients.show', $this->recordId);
 
         } catch (\Exception $e) {
-            // Rollback the transaction on error
             \DB::rollBack();
-            
-            // Show error message
             session()->flash('error', 'Error creating treatment plan: ' . $e->getMessage());
         }
     }

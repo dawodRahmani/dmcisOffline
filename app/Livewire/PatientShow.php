@@ -14,8 +14,8 @@ class PatientShow extends Component
         'medical_history' => 'Medical History',
         'xrays_files' => 'X-Rays / Files',
         'follow_up' => 'Repeated / Follow-up Treatment',
-        'Treatment' => 'Treatment 1',
-        'Payment' => 'Payment 1',
+        'Treatment' => 'Treatments',
+        'Payment' => 'Payments',
 
 
     ];
@@ -23,7 +23,8 @@ class PatientShow extends Component
     public function mount($patient)
     {
         if (is_numeric($patient)) {
-            $this->patient = Patient::findOrFail($patient);
+            $this->patient = Patient::with(['treatement_plans.treatement_plan_items.service', 'treatement_plans.doctor', 'payments'])
+                ->findOrFail($patient);
         } else {
             $this->patient = $patient;
         }

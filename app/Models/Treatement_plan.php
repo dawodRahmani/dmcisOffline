@@ -26,12 +26,24 @@ class Treatement_plan extends Model
     {
         return $this->belongsTo(User::class, 'doctor_id');
     }
-    public function Patient()
+
+    public function patient()
     {
-        return $this->belongsTo(patient::class, 'patient_id');
+        return $this->belongsTo(Patient::class, 'patient_id');
     }
-    public function items()
+
+    public function treatement_plan_items()
     {
-        return $this->hasMany(TreatmentPlanItem::class);
+        return $this->hasMany(Treatement_plan_item::class, 'treatment_plan_id');
+    }
+
+    public function payment()
+    {
+        return $this->hasOne(Payment::class, 'treatment_plan_id');
+    }
+
+    public function getTotalAmountAttribute()
+    {
+        return $this->treatement_plan_items->sum('services_price');
     }
 }
