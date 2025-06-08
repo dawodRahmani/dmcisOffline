@@ -3,7 +3,7 @@
 @extends('admin.layouts.app')
 @section('content')
  
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
                 {{-- Card 1 --}}
                 <div class="bg-orange-100 dark:bg-orange-900/50 p-4 sm:p-6 rounded-xl shadow-sm dark:shadow-md flex flex-col justify-between min-h-[120px]"> {{-- Ensure min height --}}
                     <div class="text-4xl font-bold text-orange-500 dark:text-orange-400 text-center">%</div>
