@@ -4,7 +4,7 @@
           - Added padding-left on medium screens to account for sidebar width
           - `md:pl-64` might need adjustment if sidebar width changes
         --}}
-        <header class="bg-[#1e2a3a] dark:bg-[#161f2b] text-white p-4 shadow-md flex justify-between items-center sticky top-0 z-20">
+        <header class="bg-[#1e2a3a] dark:bg-[#161f2b] text-white p-4 shadow-md flex flex-wrap justify-between items-center gap-4 sticky top-0 z-20">
           {{-- Toggle button only needed on smaller screens --}}
           <button id="toggleSidebar" class="text-2xl focus:outline-none md:hidden">☰</button>
            {{-- Placeholder for alignment on larger screens when toggle is hidden --}}

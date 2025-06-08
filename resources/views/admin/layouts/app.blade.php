@@ -6,7 +6,7 @@
     <title>Responsive Dashboard UI</title>
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fa">
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111827">
-    @vite('resources/css/app.css', 'resources/js/app.js')
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     {{-- Add some basic styles for the overlay --}}
     @livewireStyles
     <style>
