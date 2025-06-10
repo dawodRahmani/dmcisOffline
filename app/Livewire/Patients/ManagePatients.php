@@ -8,12 +8,17 @@ use Livewire\WithPagination; // Import WithPagination
 use Illuminate\Validation\Rule; // Import Rule for unique validation
 class ManagePatients extends Component
 {
-    // use WithPagination; // Use pagination
+    use WithPagination; // Use pagination
+    protected $paginationTheme = 'tailwind';
 
-    public $full_name, $surname, $age, $sex, $marital_status, $phone, $blood_type, $address, 
+    public $full_name, $surname, $age, $sex, $marital_status, $phone, $blood_type, $address,
     $patient_code;
     public $CreateModal = false;
     public $showModal = false;
+
+    public $search = '';
+    public $fromDate;
+    public $toDate;
     
     public $successMessageUpdate = '';
     public $successMessage = '';
@@ -109,14 +114,53 @@ class ManagePatients extends Component
     }
     public function openCreateModal()
     {
+        $this->resetValidation();
+        $this->resetErrorBag();
         $this->CreateModal = true;
     }
-     public function closeCreateModal(){
+
+    public function closeCreateModal()
+    {
         $this->CreateModal = false;
-     }
+    }
+
+    public function resetFilters()
+    {
+        $this->reset(['search', 'fromDate', 'toDate']);
+    }
+    public function updatingSearch()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingFromDate()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingToDate()
+    {
+        $this->resetPage();
+    }
+
     public function render()
     {
-        $patients = Patient::latest()->paginate(10);
+        $patients = Patient::query()
+            ->when($this->search, function ($query) {
+                $query->where(function ($q) {
+                    $q->where('full_name', 'like', '%' . $this->search . '%')
+                        ->orWhere('surname', 'like', '%' . $this->search . '%');
+                });
+            })
+            ->when($this->fromDate, function ($query) {
+                $query->whereDate('created_at', '>=', $this->fromDate);
+            })
+            ->when($this->toDate, function ($query) {
+                $query->whereDate('created_at', '<=', $this->toDate);
+            })
+            ->latest()
+            ->paginate(10);
+
         return view('livewire.patients.manage-patients', compact('patients'));
     }
 

@@ -1,7 +1,7 @@
 @if($CreateModal)
 
 <div  class="fixed inset-0 bg-black bg-opacity-50 dark:bg-opacity-70 flex items-center justify-center transition-opacity duration-300" >
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg w-[calc(100%-16rem)] md:w-auto lg:w-auto mx-auto max-w-4xl p-8 transform transition-transform duration-300 scale-100 mt-[100px] max-h-[80vh] overflow-y-auto ">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg w-11/12 md:w-3/4 lg:w-1/2 mx-auto max-w-4xl p-8 transform transition-transform duration-300 scale-100 mt-[100px] max-h-[80vh] overflow-y-auto">
         <h2 class="text-2xl font-semibold mb-6 text-center text-gray-800 dark:text-gray-200">Create New Entry</h2>
 
         <form wire:submit.prevent="save">

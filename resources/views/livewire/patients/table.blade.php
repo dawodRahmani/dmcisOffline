@@ -66,3 +66,5 @@
 <div class="flex justify-between items-center py-2">
     <span class="text-sm text-gray-700 dark:text-gray-300">
         {{ $patients->links() }}
+    </span>
+</div>
