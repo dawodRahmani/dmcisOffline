@@ -54,7 +54,10 @@
         {{-- @include('admin.layouts.footer') --}}
     </div>
 
-    <!-- Scripts -->
+    <!-- Add your JS files here -->
+    
+    <script src="{{ asset('js/app.js') }}"></script>
+
     @livewireScripts
 </body>
 </html>
