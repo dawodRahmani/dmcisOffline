@@ -13,11 +13,24 @@
                 </div>
             </div>
 
-            <!-- Search Input -->
-            <div class="mb-4">
-                <input type="text" id="searchInput" placeholder="Search..."
-                    class="block w-full max-w-sm border border-gray-300 dark:border-gray-600 rounded px-3 py-2 bg-white dark:bg-gray-800 focus:outline-none focus:ring focus:border-blue-300 dark:focus:border-blue-500"
-                    onkeyup="filterTable()" />
+            <!-- Filters -->
+            <div class="mb-4 flex flex-col md:flex-row md:items-end gap-4">
+                <div class="flex-1">
+                    <input type="text" placeholder="Search..."
+                        class="block w-full max-w-sm border border-gray-300 dark:border-gray-600 rounded px-3 py-2 bg-white dark:bg-gray-800 focus:outline-none focus:ring focus:border-blue-300 dark:focus:border-blue-500"
+                        wire:model.debounce.300ms="search" />
+                </div>
+                <div class="flex gap-2 items-end">
+                    <div>
+                        <label class="text-sm text-gray-600 dark:text-gray-300">From</label>
+                        <input type="date" wire:model="fromDate" class="block w-full border border-gray-300 dark:border-gray-600 rounded px-2 py-1 bg-white dark:bg-gray-800" />
+                    </div>
+                    <div>
+                        <label class="text-sm text-gray-600 dark:text-gray-300">To</label>
+                        <input type="date" wire:model="toDate" class="block w-full border border-gray-300 dark:border-gray-600 rounded px-2 py-1 bg-white dark:bg-gray-800" />
+                    </div>
+                    <button type="button" wire:click="resetFilters" class="px-3 py-1 bg-gray-200 dark:bg-gray-700 rounded text-sm">Reset</button>
+                </div>
             </div>
 
             <!-- Flash Messages -->
