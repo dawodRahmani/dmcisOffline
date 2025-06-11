@@ -19,6 +19,12 @@ class ManagePatients extends Component
     public $search = '';
     public $fromDate;
     public $toDate;
+
+    /**
+     * Persist filter state in the query string so filters remain active when
+     * navigating through paginated results or refreshing the page.
+     */
+    protected $queryString = ['search', 'fromDate', 'toDate'];
     
     public $successMessageUpdate = '';
     public $successMessage = '';
@@ -68,9 +74,9 @@ class ManagePatients extends Component
             $this->reset(); // Clear all input fields
             $this->successMessage = 'Patient created successfully!';
         } catch (\Exception $e) {
-            throw $e; // very important to still throw the validation exception!
+            // Log the exception if needed but keep the component running so the
+            // error message can be displayed to the user.
             $this->errorMessage = 'Something went wrong. Please try again.';
-
         }
         
     }
@@ -147,18 +153,23 @@ class ManagePatients extends Component
     {
         $patients = Patient::query()
             ->when($this->search, function ($query) {
-                $query->where(function ($q) {
-                    $q->where('full_name', 'like', '%' . $this->search . '%')
-                        ->orWhere('surname', 'like', '%' . $this->search . '%');
+                $term = '%' . trim($this->search) . '%';
+                $query->where(function ($q) use ($term) {
+                    $q->where('full_name', 'like', $term)
+                        ->orWhere('surname', 'like', $term)
+                        ->orWhere('patient_code', 'like', $term);
                 });
             })
-            ->when($this->fromDate, function ($query) {
+            ->when($this->fromDate && $this->toDate, function ($query) {
+                $query->whereBetween('created_at', [$this->fromDate, $this->toDate]);
+            })
+            ->when($this->fromDate && !$this->toDate, function ($query) {
                 $query->whereDate('created_at', '>=', $this->fromDate);
             })
-            ->when($this->toDate, function ($query) {
+            ->when(!$this->fromDate && $this->toDate, function ($query) {
                 $query->whereDate('created_at', '<=', $this->toDate);
             })
-            ->latest()
+            ->orderBy('created_at', 'desc')
             ->paginate(10);
 
         return view('livewire.patients.manage-patients', compact('patients'));

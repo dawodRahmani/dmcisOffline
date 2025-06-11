@@ -1,29 +1,29 @@
 <!-- Table Container -->
 <div class="flex flex-col overflow-x-auto">
-    <div class="inline-block min-w-full py-2">
+    <div class="inline-block min-w-full py-2 align-middle">
         <div class="overflow-hidden bg-white dark:bg-gray-800 shadow rounded-lg">
-            <table id="dataTable" class="min-w-full">
+            <table id="dataTable" class="min-w-full table-auto">
                 <thead class="bg-gray-100 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600">
                     <tr>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">No</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">Full Name</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">Surname</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">Sex</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">Age</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">Date</th>
-                        <th class="px-6 py-3"></th>
+                        <th class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">No</th>
+                        <th class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">Full Name</th>
+                        <th class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">Surname</th>
+                        <th class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">Sex</th>
+                        <th class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">Age</th>
+                        <th class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">Date</th>
+                        <th class="px-4 sm:px-6 py-3"></th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
                     @forelse($patients as $index => $patient)
                         <tr wire:key="patient-{{ $patient->id }}" class="hover:bg-gray-50 dark:hover:bg-gray-700">
-                            <td class="px-6 py-4 text-gray-800 dark:text-gray-200">{{ $patients->firstItem() + $index }}</td>
-                            <td class="px-6 py-4 text-gray-800 dark:text-gray-200">{{ $patient->full_name }}</td>
-                            <td class="px-6 py-4 text-gray-800 dark:text-gray-200">{{ $patient->surname }}</td>
-                            <td class="px-6 py-4 text-gray-800 dark:text-gray-200">{{ $patient->sex }}</td>
-                            <td class="px-6 py-4 text-gray-800 dark:text-gray-200">{{ $patient->age}}</td>
-                            <td class="px-6 py-4 text-gray-800 dark:text-gray-200">{{ $patient->created_at->format('Y-m-d') }}</td>
-                            <td class="px-6 py-4 text-right">
+                            <td class="px-4 sm:px-6 py-4 text-gray-800 dark:text-gray-200">{{ $patients->firstItem() + $index }}</td>
+                            <td class="px-4 sm:px-6 py-4 text-gray-800 dark:text-gray-200">{{ $patient->full_name }}</td>
+                            <td class="px-4 sm:px-6 py-4 text-gray-800 dark:text-gray-200">{{ $patient->surname }}</td>
+                            <td class="px-4 sm:px-6 py-4 text-gray-800 dark:text-gray-200">{{ $patient->sex }}</td>
+                            <td class="px-4 sm:px-6 py-4 text-gray-800 dark:text-gray-200">{{ $patient->age}}</td>
+                            <td class="px-4 sm:px-6 py-4 text-gray-800 dark:text-gray-200">{{ $patient->created_at->format('Y-m-d') }}</td>
+                            <td class="px-4 sm:px-6 py-4 text-right">
                                 <div class="flex items-center justify-end space-x-4">
                                     <button wire:click="edit({{ $patient->id }})"
                                         class="p-1 text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 dark:hover:text-indigo-300 transition rounded-full hover:bg-indigo-50 dark:hover:bg-indigo-900/20">
