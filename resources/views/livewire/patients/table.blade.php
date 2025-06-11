@@ -1,8 +1,8 @@
 <!-- Table Container -->
-<div class="flex flex-col overflow-x-auto">
+<div class="overflow-x-auto">
     <div class="inline-block min-w-full py-2 align-middle">
-        <div class="overflow-hidden bg-white dark:bg-gray-800 shadow rounded-lg">
-            <table id="dataTable" class="min-w-full table-auto">
+        <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
+            <table id="dataTable" class="min-w-max w-full" wire:loading.class="opacity-50" wire:target="search,fromDate,toDate">
                 <thead class="bg-gray-100 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600">
                     <tr>
                         <th class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">No</th>
