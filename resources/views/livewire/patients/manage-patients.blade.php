@@ -12,32 +12,40 @@
                    
                 </div>
             </div>
+<script>
+    window.Livewire
 
+</script>
             <!-- Filters -->
             <div class="mb-4 flex flex-col md:flex-row md:items-end gap-4">
-                <div class="flex-1 flex items-center">
-                    <input type="text" placeholder="Search..."
-                        class="block w-full max-w-sm border border-gray-300 dark:border-gray-600 rounded px-3 py-2 bg-white dark:bg-gray-800 focus:outline-none focus:ring focus:border-blue-300 dark:focus:border-blue-500"
-                        wire:model.debounce.500ms="search" />
-                    <div wire:loading.delay wire:target="search,fromDate,toDate" class="ml-2">
-                        <svg class="animate-spin h-5 w-5 text-gray-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-                        </svg>
-                    </div>
-                </div>
-                <div class="flex gap-2 items-end">
-                    <div>
-                        <label class="text-sm text-gray-600 dark:text-gray-300">From</label>
-                        <input type="date" wire:model.debounce.500ms="fromDate" class="block w-full border border-gray-300 dark:border-gray-600 rounded px-2 py-1 bg-white dark:bg-gray-800" />
-                    </div>
-                    <div>
-                        <label class="text-sm text-gray-600 dark:text-gray-300">To</label>
-                        <input type="date" wire:model.debounce.500ms="toDate" class="block w-full border border-gray-300 dark:border-gray-600 rounded px-2 py-1 bg-white dark:bg-gray-800" />
-                    </div>
-                    <button type="button" wire:click="resetFilters" class="px-3 py-1 bg-gray-200 dark:bg-gray-700 rounded text-sm">Reset</button>
-                </div>
-            </div>
+    <div class="flex-1 flex items-center">
+        <input type="text" placeholder="Search..."
+            class="block w-full max-w-sm border border-gray-300 dark:border-gray-600 rounded px-3 py-2 bg-white dark:bg-gray-800 focus:outline-none focus:ring focus:border-blue-300 dark:focus:border-blue-500"
+            wire:model.defer="search" />
+    </div>
+    <div class="flex gap-2 items-end">
+        <div>
+            <label class="text-sm text-gray-600 dark:text-gray-300">From</label>
+            <input type="date" wire:model.defer="fromDate"
+                class="block w-full border border-gray-300 dark:border-gray-600 rounded px-2 py-1 bg-white dark:bg-gray-800" />
+        </div>
+        <div>
+            <label class="text-sm text-gray-600 dark:text-gray-300">To</label>
+            <input type="date" wire:model.defer="toDate"
+                class="block w-full border border-gray-300 dark:border-gray-600 rounded px-2 py-1 bg-white dark:bg-gray-800" />
+        </div>
+
+        <button type="button" wire:click="applyFilters"
+            class="px-3 py-1 bg-blue-500 text-white rounded text-sm hover:bg-blue-600">
+            Filter
+        </button>
+
+        <button type="button" wire:click="resetFilters"
+            class="px-3 py-1 bg-gray-200 dark:bg-gray-700 rounded text-sm">
+            Reset
+        </button>
+    </div>
+</div>
 
             <!-- Flash Messages -->
             @if ($successMessage)

@@ -71,8 +71,19 @@ class ManagePatients extends Component
                 'patient_code' => $this->generatePatientCode(), // Generate a unique patient code
             ]);
 
-            $this->reset(); // Clear all input fields
-            $this->successMessage = 'Patient created successfully!';
+$this->reset([
+    'full_name', 
+    'surname', 
+    'age', 
+    'sex', 
+    'marital_status', 
+    'phone', 
+    'blood_type', 
+    'address', 
+    'patient_code', 
+    'CreateModal', 
+    'showModal'
+]);            $this->successMessage = 'Patient created successfully!';
         } catch (\Exception $e) {
             // Log the exception if needed but keep the component running so the
             // error message can be displayed to the user.
@@ -100,8 +111,19 @@ class ManagePatients extends Component
 
     $this->showModal = false;
     $this->successMessageUpdate = 'Patient updated successfully!';
-    $this->reset(); 
-}
+$this->reset([
+    'full_name', 
+    'surname', 
+    'age', 
+    'sex', 
+    'marital_status', 
+    'phone', 
+    'blood_type', 
+    'address', 
+    'patient_code', 
+    'CreateModal', 
+    'showModal'
+]);}
 
     public function edit($id)
     {
@@ -149,6 +171,10 @@ class ManagePatients extends Component
         $this->resetPage();
     }
 
+    public function applyFilters()
+{
+    $this->resetPage();
+}
     public function render()
     {
         $patients = Patient::query()
