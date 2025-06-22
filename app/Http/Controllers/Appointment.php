@@ -24,6 +24,11 @@ class Appointment extends Controller
     public function treatmentPlan($id){
         return view('admin.treatment-plan', compact('id'));
     }
+
+    public function editTreatmentPlan($planId)
+    {
+        return view('admin.treatment-plan-edit', ['planId' => $planId]);
+    }
     public function expense(){
         return view('admin.expense');
     }

@@ -32,6 +32,7 @@ Route::get('/Services', [Appointment::class , 'Services'])->name('Services.index
 
 Route::get('/Users', [Appointment::class , 'Users'])->name('Users.index'); // Add this line
 Route::get('/treatment-plan/{id}', [Appointment::class , 'treatmentPlan'])->name('treatment-plan.create'); // Add this line
+Route::get('/treatment-plan/{plan}/edit', [Appointment::class , 'editTreatmentPlan'])->name('treatment-plan.edit');
 Route::get('/expense', [Appointment::class , 'expense'])->name('expense.index'); // Add this line
 
 
