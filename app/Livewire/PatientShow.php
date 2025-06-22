@@ -4,6 +4,8 @@ namespace App\Livewire;
 
 use Livewire\Component;
 use App\Models\Patient;
+use App\Models\Treatement_plan;
+use Illuminate\Support\Facades\DB;
 
 class PatientShow extends Component
 {
@@ -33,6 +35,22 @@ class PatientShow extends Component
     public function setActiveTab($tab)
     {
         $this->activeTab = $tab;
+    }
+
+    public function deleteTreatmentPlan($planId)
+    {
+        $plan = Treatement_plan::with('payment','treatement_plan_items')->find($planId);
+        if ($plan) {
+            DB::transaction(function() use ($plan) {
+                $plan->treatement_plan_items()->delete();
+                if ($plan->payment) {
+                    $plan->payment->delete();
+                }
+                $plan->delete();
+            });
+            $this->patient = Patient::with(['treatement_plans.treatement_plan_items.service','treatement_plans.doctor','payments'])
+                ->find($this->patient->id);
+        }
     }
 
     public function render()
