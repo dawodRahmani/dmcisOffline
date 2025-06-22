@@ -6,11 +6,11 @@
       - `transform`, `transition-transform`: For smooth sliding animation
       - `z-40`: Ensure it's above the main content but below potential modals/dropdowns if needed
     --}}
-    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-[#1e2a3a] dark:bg-[#161f2b] text-white p-6 flex flex-col gap-6 transform -translate-x-full lg:relative lg:translate-x-0 transition-transform duration-300 ease-in-out">
+  <aside id="sidebar" x-cloak x-bind:class="sidebarOpen ? 'translate-x-0 lg:relative' : '-translate-x-full lg:absolute'" class="fixed inset-y-0 left-0 z-40 w-64 bg-[#1e2a3a] dark:bg-[#161f2b] text-white p-6 flex flex-col gap-6 transform transition-transform duration-300 ease-in-out">
       <div class="flex justify-between items-center md:justify-start"> {{-- Add container for title and close button on mobile --}}
           <h1 class="text-xl font-bold">{{ __('dashboard.welcome') }}</h1>
           {{-- Close button only visible on mobile when sidebar is open --}}
-          <button id="closeSidebar" class="lg:hidden text-2xl text-gray-300 hover:text-white focus:outline-none">×</button>
+          <button @click="sidebarOpen = false" class="lg:hidden text-2xl text-gray-300 hover:text-white focus:outline-none">×</button>
         </div>
       <nav class="flex flex-col gap-4 mt-4 md:mt-0"> {{-- Adjust margin top --}}
           {{-- Active Link Example (add logic to dynamically apply classes) --}}
@@ -86,4 +86,5 @@
     - `z-30`: Below the sidebar (z-40) but above the main content
     - Initially hidden (`opacity-0`)
   --}}
-  <div id="sidebar-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-30 opacity-0 md:hidden"></div>
+  <div x-show="sidebarOpen" @click="sidebarOpen = false" x-transition.opacity class="fixed inset-0 bg-black bg-opacity-50 z-30 md:hidden"></div>
+
