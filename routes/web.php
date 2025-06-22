@@ -20,7 +20,7 @@ Route::get('/', function () {
  
 Route::middleware(['auth:sanctum','loc',config('jetstream.auth_session'),'verified',
 ])->group(function () {
-    Route::get('/dashboard', function () {return view('admin.dashboard');})->name('dashboard');
+    Route::get('/dashboard', [\App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard');
 //    Route::get('/register', [PatientController::class, 'register'])->name('register');
 // Route::get('/Patient', function () {return view('admin.patient.index');})->name('Patient');
 

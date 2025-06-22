@@ -1,30 +1,30 @@
-
-
 @extends('admin.layouts.app')
 @section('content')
- 
+
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
                 {{-- Card 1 --}}
-                <div class="bg-orange-100 dark:bg-orange-900/50 p-4 sm:p-6 rounded-xl shadow-sm dark:shadow-md flex flex-col justify-between min-h-[120px]"> {{-- Ensure min height --}}
-                    <div class="text-4xl font-bold text-orange-500 dark:text-orange-400 text-center">%</div>
-                    <div class="mt-2 text-center text-sm text-gray-700 dark:text-gray-400">7 روز</div>
+                <div class="bg-orange-100 dark:bg-orange-900/50 p-4 sm:p-6 rounded-xl shadow-sm dark:shadow-md flex flex-col justify-between min-h-[120px]">
+                    <div class="text-4xl font-bold text-orange-500 dark:text-orange-400 text-center">{{ $totalPatients }}</div>
+                    <div class="mt-2 text-center text-sm text-gray-700 dark:text-gray-400">Total Patients</div>
                 </div>
                 {{-- Card 2 --}}
                 <div class="bg-teal-100 dark:bg-teal-900/50 p-4 sm:p-6 rounded-xl shadow-sm dark:shadow-md flex flex-col justify-between min-h-[120px]">
-                    <div class="text-4xl font-bold text-teal-600 dark:text-teal-400 text-center">$</div>
-                    <div class="mt-2 text-center text-sm text-gray-700 dark:text-gray-400">6 روز</div>
+                    <div class="text-4xl font-bold text-teal-600 dark:text-teal-400 text-center">{{ $totalAppointments }}</div>
+                    <div class="mt-2 text-center text-sm text-gray-700 dark:text-gray-400">Appointments</div>
                 </div>
                 {{-- Card 3 --}}
                 <div class="bg-purple-200 dark:bg-purple-900/50 p-4 sm:p-6 rounded-xl shadow-sm dark:shadow-md flex flex-col justify-between min-h-[120px]">
-                    <div class="text-center text-sm text-gray-700 dark:text-gray-300 leading-relaxed"> {{-- Increased line height --}}
-                        مضاربت <br /> نوع پاید ثبت شود <br /> لکفمت
+                    <div class="text-4xl font-bold text-purple-700 dark:text-purple-400 text-center">
+                        ${{ number_format($totalCollected, 2) }}
                     </div>
-                    <div class="mt-2 text-center text-sm text-gray-700 dark:text-gray-400">10 روز</div>
+                    <div class="mt-2 text-center text-sm text-gray-700 dark:text-gray-400">Payments Collected</div>
                 </div>
                 {{-- Card 4 --}}
                 <div class="bg-blue-200 dark:bg-blue-900/50 p-4 sm:p-6 rounded-xl shadow-sm dark:shadow-md flex flex-col justify-between min-h-[120px]">
-                    <div class="text-4xl font-bold text-blue-700 dark:text-blue-400 text-center">📈</div>
-                    <div class="mt-2 text-center text-sm text-gray-700 dark:text-gray-400">5 روز</div>
+                    <div class="text-4xl font-bold text-blue-700 dark:text-blue-400 text-center">
+                        ${{ number_format($totalRemaining, 2) }}
+                    </div>
+                    <div class="mt-2 text-center text-sm text-gray-700 dark:text-gray-400">Payments Remaining</div>
                 </div>
             </div>
 
