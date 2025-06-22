@@ -7,26 +7,14 @@
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fa">
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111827">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
     
-    {{-- Add some basic styles for the overlay --}}
     @livewireStyles
-    <style>
-        /* Simple overlay style */
-        #sidebar-overlay {
-            transition: opacity 0.3s ease-in-out;
-        }
-        #sidebar-overlay.opacity-0 {
-            pointer-events: none; /* Allow clicks through when hidden */
-        }
-        #sidebar-overlay.opacity-50 {
-             pointer-events: auto; /* Block clicks when visible */
-        }
-    </style>
 </head>
 <body class="bg-[#f5f7fa] dark:bg-gray-900 font-sans text-gray-800 dark:text-gray-200 transition-colors duration-300 overflow-x-hidden"> {{-- Prevent horizontal scroll --}}
 
-<div class="flex min-h-screen">
+<div class="flex min-h-screen" x-data="{ sidebarOpen: false }">
 
   <!-- Sidebar Section -->
   @include('admin.layouts.sidebar')
