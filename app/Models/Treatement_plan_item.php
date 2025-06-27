@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Treatement_plan;
 
 class Treatement_plan_item extends Model
 {
@@ -20,7 +21,7 @@ class Treatement_plan_item extends Model
 
     public function treatmentPlan()
     {
-        return $this->belongsTo(TreatmentPlan::class);
+        return $this->belongsTo(Treatement_plan::class, 'treatment_plan_id');
     }
 
     public function service()
