@@ -46,7 +46,7 @@
                 <h2 class="font-semibold mb-2">Items</h2>
                 <div class="space-y-2">
                     @foreach($items as $index => $it)
-                        <div class="grid grid-cols-1 md:grid-cols-5 gap-2 items-center">
+                        <div wire:key="item-{{ $index }}" class="grid grid-cols-1 md:grid-cols-5 gap-2 items-center">
                             <div class="md:col-span-2">
                                 <select wire:model="items.{{ $index }}.service_id" class="w-full border-gray-300 rounded-md">
                                     <option value="">Service</option>
@@ -64,11 +64,16 @@
                             <div>
                                 <input type="text" wire:model="items.{{ $index }}.tooth_number" placeholder="Tooth" class="w-full border-gray-300 rounded-md" />
                             </div>
-                            <div class="flex items-center ml-2">
-                                <button type="button" wire:click="removeItem({{ $index }})" class="text-red-600 hover:text-red-800">&times;</button>
+                            <div class="flex items-center justify-center ml-2">
+                                <button type="button"
+                                    wire:click="removeItem({{ $index }})"
+                                    onclick="if(!confirm('Are you sure you want to remove this item?')){ event.stopImmediatePropagation(); }"
+                                    class="text-red-600 hover:text-red-800">
+                                    &times;
+                                </button>
                             </div>
                         </div>
-                        <div class="mt-1">
+                        <div wire:key="note-{{ $index }}" class="mt-1">
                             <textarea wire:model="items.{{ $index }}.note" rows="1" class="w-full border-gray-300 rounded-md" placeholder="Note"></textarea>
                         </div>
                     @endforeach
