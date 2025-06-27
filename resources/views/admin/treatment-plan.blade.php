@@ -3,3 +3,5 @@
 @section('content')
 <livewire:treatement-plan :recordId="$id" />
 @endsection
+
+
