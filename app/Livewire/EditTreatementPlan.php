@@ -33,6 +33,27 @@ class EditTreatementPlan extends Component
         'items.*.services_price' => 'required|numeric|min:0',
     ];
 
+    public function addItem()
+    {
+        $this->items[] = [
+            'service_id' => '',
+            'services_price' => '',
+            'quadrant' => '',
+            'tooth_number' => '',
+            'note' => ''
+        ];
+    }
+
+    public function removeItem($index)
+    {
+        $item = $this->items[$index] ?? null;
+        if (isset($item['id'])) {
+            Treatement_plan_item::where('id', $item['id'])->delete();
+        }
+        unset($this->items[$index]);
+        $this->items = array_values($this->items);
+    }
+
     public function mount($planId)
     {
         $this->planId = $planId;
@@ -69,14 +90,25 @@ class EditTreatementPlan extends Component
                 'description' => $this->description,
             ]);
             foreach ($this->items as $data) {
-                $item = Treatement_plan_item::find($data['id']);
-                if ($item) {
-                    $item->update([
+                if (isset($data['id'])) {
+                    $item = Treatement_plan_item::find($data['id']);
+                    if ($item) {
+                        $item->update([
+                            'service_id' => $data['service_id'],
+                            'services_price' => $data['services_price'],
+                            'quadrant' => $data['quadrant'],
+                            'tooth_number' => $data['tooth_number'],
+                            'note' => $data['note'],
+                        ]);
+                    }
+                } else {
+                    $this->plan->treatement_plan_items()->create([
                         'service_id' => $data['service_id'],
                         'services_price' => $data['services_price'],
                         'quadrant' => $data['quadrant'],
                         'tooth_number' => $data['tooth_number'],
                         'note' => $data['note'],
+                        'is_general_service' => empty($data['quadrant']) && empty($data['tooth_number'])
                     ]);
                 }
             }

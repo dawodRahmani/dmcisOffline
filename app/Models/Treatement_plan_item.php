@@ -14,7 +14,8 @@ class Treatement_plan_item extends Model
         'service_id',
         'services_price',
         'quadrant',
-        'note'
+        'note',
+        'is_general_service'
     ];
 
     public function treatmentPlan()

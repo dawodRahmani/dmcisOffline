@@ -64,11 +64,17 @@
                             <div>
                                 <input type="text" wire:model="items.{{ $index }}.tooth_number" placeholder="Tooth" class="w-full border-gray-300 rounded-md" />
                             </div>
+                            <div class="flex items-center ml-2">
+                                <button type="button" wire:click="removeItem({{ $index }})" class="text-red-600 hover:text-red-800">&times;</button>
+                            </div>
                         </div>
                         <div class="mt-1">
                             <textarea wire:model="items.{{ $index }}.note" rows="1" class="w-full border-gray-300 rounded-md" placeholder="Note"></textarea>
                         </div>
                     @endforeach
+                </div>
+                <div class="mt-2">
+                    <button type="button" wire:click="addItem" class="px-3 py-1 bg-gray-200 rounded">Add Item</button>
                 </div>
             </div>
             <div class="pt-4">
