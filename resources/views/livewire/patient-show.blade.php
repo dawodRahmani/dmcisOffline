@@ -102,7 +102,7 @@
                 @break
 
                 @case('Payment')
-                @include('livewire.components.Payment', ['patient' => $patient])
+                <livewire:patient-payments :patient="$patient" :key="'patient-payments-'.$patient->id" />
                 @break
 
             @endswitch
