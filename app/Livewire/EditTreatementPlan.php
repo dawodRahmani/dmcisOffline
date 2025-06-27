@@ -52,6 +52,16 @@ class EditTreatementPlan extends Component
         }
         unset($this->items[$index]);
         $this->items = array_values($this->items);
+
+        // Recalculate payment totals if a payment record exists
+        if ($this->plan && $this->plan->payment) {
+            // Refresh the relation to ensure accurate totals
+            $total = $this->plan->treatement_plan_items()->sum('services_price');
+            $this->plan->payment->update([
+                'total_amount' => $total,
+                'remaining_amount' => max($total - $this->plan->payment->paid_amount, 0),
+            ]);
+        }
     }
 
     public function mount($planId)

@@ -64,8 +64,13 @@
                             <div>
                                 <input type="text" wire:model="items.{{ $index }}.tooth_number" placeholder="Tooth" class="w-full border-gray-300 rounded-md" />
                             </div>
-                            <div class="flex items-center ml-2">
-                                <button type="button" wire:click="removeItem({{ $index }})" class="text-red-600 hover:text-red-800">&times;</button>
+                            <div class="flex items-center justify-center ml-2">
+                                <button type="button"
+                                    wire:click="removeItem({{ $index }})"
+                                    onclick="if(!confirm('Are you sure you want to remove this item?')){ event.stopImmediatePropagation(); }"
+                                    class="text-red-600 hover:text-red-800">
+                                    &times;
+                                </button>
                             </div>
                         </div>
                         <div wire:key="note-{{ $index }}" class="mt-1">
