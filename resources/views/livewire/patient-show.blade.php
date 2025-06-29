@@ -68,7 +68,13 @@
               
             </div>
         </div>
-        
+
+        <div class="p-6 flex justify-end">
+            <button wire:click="downloadReport" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">
+                Download Report
+            </button>
+        </div>
+
         <!-- Navigation Tabs -->
         <div class="border-t border-gray-200 dark:border-gray-700">
             <nav class="flex overflow-x-auto whitespace-nowrap sm:flex-wrap">
