@@ -5,6 +5,7 @@ namespace App\Livewire;
 use Livewire\Component;
 use App\Models\Patient;
 use App\Models\Treatement_plan;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
 
 class PatientShow extends Component
@@ -25,8 +26,12 @@ class PatientShow extends Component
     public function mount($patient)
     {
         if (is_numeric($patient)) {
-            $this->patient = Patient::with(['treatement_plans.treatement_plan_items.service', 'treatement_plans.doctor', 'payments'])
-                ->findOrFail($patient);
+            $this->patient = Patient::with([
+                'treatement_plans.treatement_plan_items.service',
+                'treatement_plans.doctor',
+                'payments',
+                'medicalHistories'
+            ])->findOrFail($patient);
         } else {
             $this->patient = $patient;
         }
@@ -48,9 +53,33 @@ class PatientShow extends Component
                 }
                 $plan->delete();
             });
-            $this->patient = Patient::with(['treatement_plans.treatement_plan_items.service','treatement_plans.doctor','payments'])
-                ->find($this->patient->id);
+            $this->patient = Patient::with([
+                'treatement_plans.treatement_plan_items.service',
+                'treatement_plans.doctor',
+                'payments',
+                'medicalHistories'
+            ])->find($this->patient->id);
         }
+    }
+
+    public function downloadReport()
+    {
+        $patient = Patient::with([
+            'treatement_plans.treatement_plan_items.service',
+            'treatement_plans.doctor',
+            'medicalHistories'
+        ])->findOrFail($this->patient->id);
+
+        $lastTreatment = $patient->treatement_plans->sortByDesc('created_at')->first();
+
+        $pdf = Pdf::loadView('livewire.patient-report', [
+            'patient' => $patient,
+            'lastTreatment' => $lastTreatment,
+        ]);
+
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->output();
+        }, 'patient-report-' . $patient->id . '.pdf');
     }
 
     public function render()
