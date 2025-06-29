@@ -61,4 +61,9 @@ class Patient extends Model
             'id' // Local key on treatement_plans table
         );
     }
+
+    public function prescriptions()
+    {
+        return $this->hasMany(Prescription::class);
+    }
 }

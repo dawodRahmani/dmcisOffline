@@ -19,8 +19,7 @@ class PatientShow extends Component
         'follow_up' => 'Repeated / Follow-up Treatment',
         'Treatment' => 'Treatments',
         'Payment' => 'Payments',
-
-
+        'prescriptions' => 'Prescriptions',
     ];
 
     public function mount($patient)
@@ -30,10 +29,11 @@ class PatientShow extends Component
                 'treatement_plans.treatement_plan_items.service',
                 'treatement_plans.doctor',
                 'payments',
-                'medicalHistories'
+                'medicalHistories',
+                'prescriptions.items'
             ])->findOrFail($patient);
         } else {
-            $this->patient = $patient;
+            $this->patient = $patient->load('prescriptions.items');
         }
     }
 
@@ -57,7 +57,8 @@ class PatientShow extends Component
                 'treatement_plans.treatement_plan_items.service',
                 'treatement_plans.doctor',
                 'payments',
-                'medicalHistories'
+                'medicalHistories',
+                'prescriptions.items'
             ])->find($this->patient->id);
         }
     }

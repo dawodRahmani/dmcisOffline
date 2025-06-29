@@ -111,6 +111,10 @@
                 <livewire:patient-payments :patient="$patient" :key="'patient-payments-'.$patient->id" />
                 @break
 
+                @case('prescriptions')
+                <livewire:patient-prescriptions :patient="$patient" :key="'patient-prescriptions-'.$patient->id" />
+                @break
+
             @endswitch
         </div>
 
