@@ -14,13 +14,13 @@
 </head>
 <body class="bg-[#f5f7fa] dark:bg-gray-900 font-sans text-gray-800 dark:text-gray-200 transition-colors duration-300 overflow-x-hidden"> {{-- Prevent horizontal scroll --}}
 
-<div class="flex min-h-screen" x-data="{ sidebarOpen: false }">
+<div class="flex min-h-screen" x-data="{ sidebarOpen: window.innerWidth >= 768 }">
 
   <!-- Sidebar Section -->
   @include('admin.layouts.sidebar')
    
       <!-- Main Content -->
-      <main class="flex-1 flex flex-col">
+      <main :class="{ 'md:ml-64': sidebarOpen }" class="flex-1 flex flex-col transition-all">
 
         <!-- Header Section -->
         @include('admin.layouts.header')

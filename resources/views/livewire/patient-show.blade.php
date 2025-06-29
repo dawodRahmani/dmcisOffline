@@ -9,7 +9,7 @@
     <div class="bg-white dark:bg-gray-800 shadow-md rounded-b-lg overflow-hidden">
         <!-- Basic Info Section -->
         <div class="p-6 border-b border-gray-200 dark:border-gray-700">
-            <div class="flex justify-between items-start">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-2 sm:space-y-0">
                 <div>
                     <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200">{{ $patient->full_name." ".  $patient->surname}}</h2>
                     <p class="text-gray-600 dark:text-gray-400 mt-1">
@@ -23,7 +23,7 @@
         </div>
         
         <!-- Details Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 p-6">
             <!-- Column 1 -->
             <div class="space-y-4">
 
@@ -77,7 +77,7 @@
 
         <!-- Navigation Tabs -->
         <div class="border-t border-gray-200 dark:border-gray-700">
-            <nav class="flex overflow-x-auto whitespace-nowrap sm:flex-wrap">
+            <nav class="flex flex-wrap overflow-x-auto sm:overflow-visible whitespace-nowrap space-x-1">
                 @foreach($tabs as $key => $label)
                     <button wire:click="setActiveTab('{{ $key }}')" 
                             class="px-6 py-3 text-sm font-medium {{ $activeTab === $key ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400' : 'text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400' }}">
