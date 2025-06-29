@@ -13,19 +13,19 @@
                 <div class="bg-blue-50 dark:bg-blue-900 p-4 rounded-lg">
                     <h4 class="text-sm font-medium text-blue-800 dark:text-blue-200">Total Amount</h4>
                     <p class="mt-1 text-2xl font-semibold text-blue-900 dark:text-blue-100">
-                        ${{ number_format($patient->payments->sum('total_amount'), 2) }}
+                        AFG{{ number_format($patient->payments->sum('total_amount'), 2) }}
                     </p>
                 </div>
                 <div class="bg-green-50 dark:bg-green-900 p-4 rounded-lg">
                     <h4 class="text-sm font-medium text-green-800 dark:text-green-200">Paid Amount</h4>
                     <p class="mt-1 text-2xl font-semibold text-green-900 dark:text-green-100">
-                        ${{ number_format($patient->payments->sum('paid_amount'), 2) }}
+                        AFG{{ number_format($patient->payments->sum('paid_amount'), 2) }}
                     </p>
                 </div>
                 <div class="bg-yellow-50 dark:bg-yellow-900 p-4 rounded-lg">
                     <h4 class="text-sm font-medium text-yellow-800 dark:text-yellow-200">Remaining Amount</h4>
                     <p class="mt-1 text-2xl font-semibold text-yellow-900 dark:text-yellow-100">
-                        ${{ number_format($patient->payments->sum('remaining_amount'), 2) }}
+                        AFG{{ number_format($patient->payments->sum('remaining_amount'), 2) }}
                     </p>
                 </div>
             </div>
@@ -65,19 +65,19 @@
                                 <div>
                                     <p class="text-sm text-gray-500 dark:text-gray-400">Total Amount</p>
                                     <p class="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                                        ${{ number_format($payment->total_amount, 2) }}
+                                        AFG{{ number_format($payment->total_amount, 2) }}
                                     </p>
                                 </div>
                                 <div>
                                     <p class="text-sm text-gray-500 dark:text-gray-400">Paid Amount</p>
                                     <p class="text-lg font-semibold text-green-600 dark:text-green-400">
-                                        ${{ number_format($payment->paid_amount, 2) }}
+                                        AFG{{ number_format($payment->paid_amount, 2) }}
                                     </p>
                                 </div>
                                 <div>
                                     <p class="text-sm text-gray-500 dark:text-gray-400">Remaining</p>
                                     <p class="text-lg font-semibold text-yellow-600 dark:text-yellow-400">
-                                        ${{ number_format($payment->remaining_amount, 2) }}
+                                        AFG{{ number_format($payment->remaining_amount, 2) }}
                                     </p>
                                 </div>
                             </div>

@@ -81,7 +81,7 @@
                     <td>{{ $expense->expense_date->format('M d, Y') }}</td>
                     <td>{{ $expense->title }}</td>
                     <td>{{ $expense->description }}</td>
-                    <td>${{ number_format($expense->amount, 2) }}</td>
+                    <td>AFG{{ number_format($expense->amount, 2) }}</td>
                     <td>{{ ucfirst($expense->payment_method) }}</td>
                     <td class="status-{{ $expense->status }}">{{ ucfirst($expense->status) }}</td>
                     <td>{{ $expense->reference_number ?? '-' }}</td>
@@ -91,7 +91,7 @@
     </table>
 
     <div class="total">
-        Total Amount: ${{ number_format($expenses->sum('amount'), 2) }}
+        Total Amount: AFG{{ number_format($expenses->sum('amount'), 2) }}
     </div>
 
     <div class="footer">

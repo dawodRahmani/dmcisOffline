@@ -45,7 +45,7 @@
                         </div>
                         <div class="text-right space-y-1">
                             <p class="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                                ${{ number_format($plan->total_amount, 2) }}
+                                AFG{{ number_format($plan->total_amount, 2) }}
                             </p>
                             <p class="text-sm text-gray-500 dark:text-gray-400">Total Amount</p>
                             <div class="flex items-center justify-end space-x-2 mt-1">
@@ -77,7 +77,7 @@
                                         @endif
                                         <span>{{ $item->service->name }}</span>
                                     </div>
-                                    <span class="text-gray-600 dark:text-gray-400">${{ number_format($item->services_price, 2) }}</span>
+                                    <span class="text-gray-600 dark:text-gray-400">AFG{{ number_format($item->services_price, 2) }}</span>
                                 </div>
                             @endforeach
                         </div>

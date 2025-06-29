@@ -55,7 +55,7 @@
                                     {{ $item->quadrant }}-{{ $item->tooth_number }}
                                 @endif
                             </td>
-                            <td>${{ number_format($item->services_price, 2) }}</td>
+                            <td>AFG{{ number_format($item->services_price, 2) }}</td>
                         </tr>
                     @endforeach
                 </tbody>

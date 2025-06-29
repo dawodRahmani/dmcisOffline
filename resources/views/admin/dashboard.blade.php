@@ -15,14 +15,14 @@
                 {{-- Card 3 --}}
                 <div class="bg-purple-200 dark:bg-purple-900/50 p-4 sm:p-6 rounded-xl shadow-sm dark:shadow-md flex flex-col justify-between min-h-[120px]">
                     <div class="text-4xl font-bold text-purple-700 dark:text-purple-400 text-center">
-                        ${{ number_format($totalCollected, 2) }}
+                        AFG{{ number_format($totalCollected, 2) }}
                     </div>
                     <div class="mt-2 text-center text-sm text-gray-700 dark:text-gray-400">Payments Collected</div>
                 </div>
                 {{-- Card 4 --}}
                 <div class="bg-blue-200 dark:bg-blue-900/50 p-4 sm:p-6 rounded-xl shadow-sm dark:shadow-md flex flex-col justify-between min-h-[120px]">
                     <div class="text-4xl font-bold text-blue-700 dark:text-blue-400 text-center">
-                        ${{ number_format($totalRemaining, 2) }}
+                        AFG{{ number_format($totalRemaining, 2) }}
                     </div>
                     <div class="mt-2 text-center text-sm text-gray-700 dark:text-gray-400">Payments Remaining</div>
                 </div>

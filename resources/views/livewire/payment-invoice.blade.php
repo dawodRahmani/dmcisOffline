@@ -25,9 +25,9 @@
         <th>Status</th>
     </tr>
     <tr>
-        <td>${{ number_format($payment->total_amount, 2) }}</td>
-        <td>${{ number_format($payment->paid_amount, 2) }}</td>
-        <td>${{ number_format($payment->remaining_amount, 2) }}</td>
+        <td>AFG{{ number_format($payment->total_amount, 2) }}</td>
+        <td>AFG{{ number_format($payment->paid_amount, 2) }}</td>
+        <td>AFG{{ number_format($payment->remaining_amount, 2) }}</td>
         <td>{{ ucfirst($payment->status) }}</td>
     </tr>
 </table>
