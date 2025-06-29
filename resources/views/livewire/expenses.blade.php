@@ -123,7 +123,7 @@
                                 <div class="text-sm text-gray-500">{{ $expense->description }}</div>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
-                                <div class="text-sm text-gray-900">${{ number_format($expense->amount, 2) }}</div>
+                                <div class="text-sm text-gray-900">AFG{{ number_format($expense->amount, 2) }}</div>
                                 <div class="text-sm text-gray-500">{{ $expense->payment_method }}</div>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
