@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('follow_ups', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('patient_id')->constrained()->onDelete('cascade');
-            $table->foreignId('dentist_id')->constrained('users')->onDelete('cascade');
+            $table->foreignId('doctor_id')->constrained('users');
+            $table->foreignId('patient_id')->constrained('patients');
             $table->foreignId('appointment_id')->nullable()->constrained()->onDelete('set null');
             $table->date('follow_up_date');
             $table->time('follow_up_time');
