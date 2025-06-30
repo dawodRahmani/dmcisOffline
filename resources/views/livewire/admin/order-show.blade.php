@@ -52,3 +52,6 @@
         <p class="text-sm font-semibold">Total: AFG{{ number_format($order->total_amount, 2) }}</p>
     </div>
 </div>
+<div class="mt-8">
+    <livewire:admin.lab-order-payments :lab="$lab" :order="$order" />
+</div>
