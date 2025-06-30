@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Laboratory;
 
 class Appointment extends Controller
 {
@@ -36,5 +37,10 @@ class Appointment extends Controller
     public function laboratories()
     {
         return view('admin.Laboratories');
+    }
+
+    public function labServices(Laboratory $laboratory)
+    {
+        return view('admin.LabServices', compact('laboratory'));
     }
 }
