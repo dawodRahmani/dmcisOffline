@@ -39,4 +39,21 @@ class LabPayment extends Model
     {
         return $this->belongsTo(User::class, 'created_by');
     }
+
+    protected static function booted()
+    {
+        static::created(function (LabPayment $payment) {
+            $order = $payment->order;
+            if ($order) {
+                $order->paid_amount += $payment->amount;
+                $order->balance_due = max(0, $order->total_amount - $order->paid_amount);
+                $order->save();
+
+                if ($order->balance_due <= 0 && $order->status !== LabOrder::STATUS_COMPLETED) {
+                    $order->status = LabOrder::STATUS_COMPLETED;
+                    $order->save();
+                }
+            }
+        });
+    }
 }

@@ -23,6 +23,7 @@
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order #</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Patient</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                     </tr>
@@ -33,6 +34,11 @@
                             <td class="px-6 py-4 whitespace-nowrap">{{ $order->order_number }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">{{ $order->patient->full_name ?? 'N/A' }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">{{ $order->order_date->format('Y-m-d') }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $order->status === 'completed' || $order->status === 'delivered' ? 'bg-green-100 text-green-800' : ($order->status === 'in_progress' ? 'bg-blue-100 text-blue-800' : 'bg-yellow-100 text-yellow-800') }}">
+                                    {{ ucfirst(str_replace('_', ' ', $order->status)) }}
+                                </span>
+                            </td>
                             <td class="px-6 py-4 whitespace-nowrap">AFG{{ number_format($order->total_amount, 2) }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                 <a href="{{ route('LabOrders.show', [$lab->id, $order->id]) }}" class="text-blue-600 hover:text-blue-900 mr-3">Show</a>

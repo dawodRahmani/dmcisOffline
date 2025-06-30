@@ -11,8 +11,15 @@
         <p class="mb-2"><strong>Order Date:</strong> {{ $order->order_date->format('Y-m-d') }}</p>
         <p class="mb-2"><strong>Due Date:</strong> {{ optional($order->due_date)->format('Y-m-d') }}</p>
         <p class="mb-2"><strong>Status:</strong>
-            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $order->status === 'completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800' }}">
-                {{ ucfirst($order->status) }}
+            @php
+                $color = match($order->status) {
+                    'completed', 'delivered' => 'bg-green-100 text-green-800',
+                    'in_progress' => 'bg-blue-100 text-blue-800',
+                    default => 'bg-yellow-100 text-yellow-800'
+                };
+            @endphp
+            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $color }}">
+                {{ ucfirst(str_replace('_', ' ', $order->status)) }}
             </span>
         </p>
     </div>

@@ -26,6 +26,14 @@
                 <input type="date" wire:model="due_date" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm" />
             </div>
         </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Status</label>
+            <select wire:model="status" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                @foreach($statuses as $stat)
+                    <option value="{{ $stat }}">{{ ucfirst(str_replace('_', ' ', $stat)) }}</option>
+                @endforeach
+            </select>
+        </div>
         <div class="space-y-2">
             <h4 class="font-medium text-gray-800">Items</h4>
             @foreach($orderItems as $index => $item)
