@@ -94,7 +94,7 @@ class LabOrders extends Component
         $this->calculateTotals();
     }
 
-    public function updatedOrderItems()
+    public function updatedOrderItems($value, $name)
     {
         foreach ($this->orderItems as $index => $item) {
             if (!empty($item['lab_service_id'])) {
@@ -103,10 +103,12 @@ class LabOrders extends Component
                     $this->orderItems[$index]['unit_price'] = $service->unit_price;
                 }
             }
-            $qty = $this->orderItems[$index]['quantity'] ?? 1;
+
+            $qty = $item['quantity'] ?? 1;
             $unit = $this->orderItems[$index]['unit_price'] ?? 0;
             $this->orderItems[$index]['total_price'] = $qty * $unit;
         }
+
         $this->calculateTotals();
     }
 

@@ -48,4 +48,14 @@ class Appointment extends Controller
     {
         return view('admin.LabOrders', compact('laboratory'));
     }
+
+    public function labOrderShow(Laboratory $laboratory, \App\Models\LabOrder $order)
+    {
+        return view('admin.OrderShow', ['laboratory' => $laboratory, 'order' => $order]);
+    }
+
+    public function labOrderEdit(Laboratory $laboratory, \App\Models\LabOrder $order)
+    {
+        return view('admin.OrderEdit', ['laboratory' => $laboratory, 'order' => $order]);
+    }
 }

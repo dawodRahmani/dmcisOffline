@@ -37,6 +37,8 @@ Route::get('/expense', [Appointment::class , 'expense'])->name('expense.index');
 Route::get('/laboratories', [Appointment::class , 'laboratories'])->name('Laboratories.index');
 Route::get('/laboratories/{laboratory}/services', [Appointment::class, 'labServices'])->name('Laboratories.services');
 Route::get('/laboratories/{laboratory}/orders', [Appointment::class, 'labOrders'])->name('Laboratories.orders');
+Route::get('/laboratories/{laboratory}/orders/{order}', [Appointment::class, 'labOrderShow'])->name('LabOrders.show');
+Route::get('/laboratories/{laboratory}/orders/{order}/edit', [Appointment::class, 'labOrderEdit'])->name('LabOrders.edit');
 
 
 

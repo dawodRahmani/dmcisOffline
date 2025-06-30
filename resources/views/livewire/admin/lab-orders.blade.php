@@ -24,6 +24,7 @@
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Patient</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
@@ -33,6 +34,10 @@
                             <td class="px-6 py-4 whitespace-nowrap">{{ $order->patient->full_name ?? 'N/A' }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">{{ $order->order_date->format('Y-m-d') }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">AFG{{ number_format($order->total_amount, 2) }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <a href="{{ route('LabOrders.show', [$lab->id, $order->id]) }}" class="text-blue-600 hover:text-blue-900 mr-3">Show</a>
+                                <a href="{{ route('LabOrders.edit', [$lab->id, $order->id]) }}" class="text-indigo-600 hover:text-indigo-900">Edit</a>
+                            </td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -80,6 +85,7 @@
                                     @foreach($orderItems as $index => $item)
                                         <div class="grid grid-cols-6 gap-2 items-end">
                                             <div class="col-span-2">
+                                                <label class="block text-sm font-medium text-gray-700">Service</label>
                                                 <select wire:model="orderItems.{{ $index }}.lab_service_id" class="w-full rounded-md border-gray-300">
                                                     <option value="">Select service</option>
                                                     @foreach($services as $service)
@@ -88,12 +94,15 @@
                                                 </select>
                                             </div>
                                             <div>
-                                                <input type="text" wire:model="orderItems.{{ $index }}.tooth_numbers" placeholder="Teeth" class="w-full rounded-md border-gray-300" />
+                                                <label class="block text-sm font-medium text-gray-700">Teeth</label>
+                                                <input type="text" wire:model="orderItems.{{ $index }}.tooth_numbers" class="w-full rounded-md border-gray-300" />
                                             </div>
                                             <div>
+                                                <label class="block text-sm font-medium text-gray-700">Qty</label>
                                                 <input type="number" min="1" wire:model="orderItems.{{ $index }}.quantity" class="w-full rounded-md border-gray-300" />
                                             </div>
                                             <div>
+                                                <label class="block text-sm font-medium text-gray-700">Price</label>
                                                 <input type="number" step="0.01" wire:model="orderItems.{{ $index }}.unit_price" class="w-full rounded-md border-gray-300" />
                                             </div>
                                             <div class="flex items-center justify-between space-x-2">
