@@ -56,6 +56,10 @@
                <span class="text-lg">🛠️</span> {{-- Changed icon --}}
               <span class="text-sm font-medium">Services</span>
           </a>
+          <a href="{{ route('Laboratories.index') }}" class="flex items-center gap-3 p-3 hover:bg-[#2d3b50] dark:hover:bg-[#253141] rounded-lg transition text-white">
+               <span class="text-lg">🏭</span>
+               <span class="text-sm font-medium">Labs</span>
+          </a>
           <a href="{{route('Users.index')}}" class="flex items-center gap-3 p-3 hover:bg-[#2d3b50] dark:hover:bg-[#253141] rounded-lg transition text-white">
                <span class="text-lg">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">

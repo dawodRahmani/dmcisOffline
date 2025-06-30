@@ -32,4 +32,9 @@ class Appointment extends Controller
     public function expense(){
         return view('admin.expense');
     }
+
+    public function laboratories()
+    {
+        return view('admin.Laboratories');
+    }
 }
