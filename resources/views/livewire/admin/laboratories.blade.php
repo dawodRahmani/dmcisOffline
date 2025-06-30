@@ -45,6 +45,7 @@
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                 <a href="{{ route('Laboratories.services', $lab->id) }}" class="text-blue-600 hover:text-blue-900 mr-3">Services</a>
+                                <a href="{{ route('Laboratories.orders', $lab->id) }}" class="text-blue-600 hover:text-blue-900 mr-3">Orders</a>
                                 <button wire:click="edit({{ $lab->id }})" class="text-indigo-600 hover:text-indigo-900 mr-3">Edit</button>
                                 <button wire:click="delete({{ $lab->id }})" class="text-red-600 hover:text-red-900">Delete</button>
                             </td>

@@ -36,6 +36,7 @@ Route::get('/treatment-plan/{plan}/edit', [Appointment::class , 'editTreatmentPl
 Route::get('/expense', [Appointment::class , 'expense'])->name('expense.index'); // Add this line
 Route::get('/laboratories', [Appointment::class , 'laboratories'])->name('Laboratories.index');
 Route::get('/laboratories/{laboratory}/services', [Appointment::class, 'labServices'])->name('Laboratories.services');
+Route::get('/laboratories/{laboratory}/orders', [Appointment::class, 'labOrders'])->name('Laboratories.orders');
 
 
 

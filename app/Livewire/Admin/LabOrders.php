@@ -1,0 +1,159 @@
+<?php
+
+namespace App\Livewire\Admin;
+
+use Livewire\Component;
+use Livewire\WithPagination;
+use App\Models\Laboratory;
+use App\Models\LabOrder;
+use App\Models\LabOrderItem;
+use App\Models\LabService;
+use App\Models\Patient;
+use Illuminate\Support\Facades\Auth;
+
+class LabOrders extends Component
+{
+    use WithPagination;
+
+    public Laboratory $lab;
+
+    public $order_id;
+    public $patient_id;
+    public $order_date;
+    public $due_date;
+    public $notes;
+    public $status = 'pending';
+
+    public $orderItems = [];
+
+    public $subtotal = 0;
+    public $total_amount = 0;
+
+    public $isModalOpen = false;
+    public $search = '';
+
+    public function mount(Laboratory $lab)
+    {
+        $this->lab = $lab;
+    }
+
+    protected function rules()
+    {
+        return [
+            'patient_id' => 'required|exists:patients,id',
+            'order_date' => 'required|date',
+            'due_date' => 'nullable|date|after_or_equal:order_date',
+            'orderItems' => 'required|array|min:1',
+            'orderItems.*.lab_service_id' => 'required|exists:lab_services,id',
+            'orderItems.*.quantity' => 'required|integer|min:1',
+        ];
+    }
+
+    public function render()
+    {
+        $orders = $this->lab->orders()
+            ->with('patient')
+            ->when($this->search, function ($query) {
+                $query->where('order_number', 'like', '%'.$this->search.'%');
+            })
+            ->latest()
+            ->paginate(10);
+
+        return view('livewire.admin.lab-orders', [
+            'orders' => $orders,
+            'patients' => Patient::all(),
+            'services' => $this->lab->services()->where('is_active', true)->get(),
+        ]);
+    }
+
+    public function create()
+    {
+        $this->reset(['order_id','patient_id','order_date','due_date','notes','status','orderItems','subtotal','total_amount']);
+        $this->order_date = now()->format('Y-m-d');
+        $this->status = 'pending';
+        $this->addItem();
+        $this->isModalOpen = true;
+    }
+
+    public function addItem()
+    {
+        $this->orderItems[] = [
+            'lab_service_id' => '',
+            'tooth_numbers' => '',
+            'quantity' => 1,
+            'unit_price' => 0,
+            'total_price' => 0,
+            'notes' => '',
+        ];
+    }
+
+    public function removeItem($index)
+    {
+        unset($this->orderItems[$index]);
+        $this->orderItems = array_values($this->orderItems);
+        $this->calculateTotals();
+    }
+
+    public function updatedOrderItems()
+    {
+        foreach ($this->orderItems as $index => $item) {
+            if (!empty($item['lab_service_id'])) {
+                $service = LabService::find($item['lab_service_id']);
+                if ($service) {
+                    $this->orderItems[$index]['unit_price'] = $service->unit_price;
+                }
+            }
+            $qty = $this->orderItems[$index]['quantity'] ?? 1;
+            $unit = $this->orderItems[$index]['unit_price'] ?? 0;
+            $this->orderItems[$index]['total_price'] = $qty * $unit;
+        }
+        $this->calculateTotals();
+    }
+
+    protected function calculateTotals()
+    {
+        $subtotal = 0;
+        foreach ($this->orderItems as $item) {
+            $subtotal += $item['total_price'] ?? 0;
+        }
+        $this->subtotal = $subtotal;
+        $this->total_amount = $subtotal;
+    }
+
+    public function save()
+    {
+        $this->validate();
+        $this->calculateTotals();
+
+        $order = LabOrder::create([
+            'order_number' => 'LO-'.now()->format('YmdHis'),
+            'patient_id' => $this->patient_id,
+            'laboratory_id' => $this->lab->id,
+            'order_date' => $this->order_date,
+            'due_date' => $this->due_date,
+            'status' => $this->status,
+            'subtotal' => $this->subtotal,
+            'total_amount' => $this->total_amount,
+            'paid_amount' => 0,
+            'balance_due' => $this->total_amount,
+            'notes' => $this->notes,
+            'created_by' => Auth::id(),
+        ]);
+
+        foreach ($this->orderItems as $item) {
+            LabOrderItem::create([
+                'lab_order_id' => $order->id,
+                'lab_service_id' => $item['lab_service_id'],
+                'tooth_numbers' => $item['tooth_numbers'],
+                'quantity' => $item['quantity'],
+                'unit_price' => $item['unit_price'],
+                'total_price' => $item['total_price'],
+                'notes' => $item['notes'],
+            ]);
+        }
+
+        $this->isModalOpen = false;
+        session()->flash('message', 'Order created successfully.');
+    }
+}
+
