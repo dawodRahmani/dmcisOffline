@@ -20,6 +20,7 @@ class OrderEdit extends Component
     public $due_date;
     public $notes;
     public $status;
+    public $statuses = [];
     public $orderItems = [];
     public $subtotal = 0;
     public $total_amount = 0;
@@ -33,6 +34,7 @@ class OrderEdit extends Component
         $this->due_date = optional($order->due_date)->format('Y-m-d');
         $this->notes = $order->notes;
         $this->status = $order->status;
+        $this->statuses = LabOrder::statuses();
 
         foreach ($order->items as $item) {
             $this->orderItems[] = [
@@ -56,6 +58,7 @@ class OrderEdit extends Component
             'orderItems' => 'required|array|min:1',
             'orderItems.*.lab_service_id' => 'required|exists:lab_services,id',
             'orderItems.*.quantity' => 'required|integer|min:1',
+            'status' => 'required|in:' . implode(',', LabOrder::statuses()),
         ];
     }
 
@@ -109,6 +112,11 @@ class OrderEdit extends Component
         $this->validate();
         $this->calculateTotals();
 
+        // Automatically progress status when editing if no change was made
+        if ($this->order->status === LabOrder::STATUS_PENDING && $this->status === $this->order->status) {
+            $this->status = LabOrder::STATUS_IN_PROGRESS;
+        }
+
         $this->order->update([
             'patient_id' => $this->patient_id,
             'order_date' => $this->order_date,
@@ -119,6 +127,10 @@ class OrderEdit extends Component
             'balance_due' => $this->total_amount - $this->order->paid_amount,
             'notes' => $this->notes,
         ]);
+
+        if ($this->status === LabOrder::STATUS_DELIVERED) {
+            $this->order->markDelivered();
+        }
 
         $this->order->items()->delete();
         foreach ($this->orderItems as $item) {
@@ -143,6 +155,7 @@ class OrderEdit extends Component
         return view('livewire.admin.order-edit', [
             'patients' => Patient::all(),
             'services' => $this->lab->services()->where('is_active', true)->get(),
+            'statuses' => $this->statuses,
         ]);
     }
 }
