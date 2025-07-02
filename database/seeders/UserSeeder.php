@@ -1,9 +1,8 @@
 <?php
 
 namespace Database\Seeders;
-use App\Models\User;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class UserSeeder extends Seeder
@@ -13,22 +12,26 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        User::factory()->create([
+        $admin = User::factory()->create([
             'name' => 'admin',
             'email' => 'admin@gmail.com',
             'password' => bcrypt('123456789'),
             'rolename' => 'admin'
         ]);
+        $admin->assignRole('admin');
 
-        User::factory()->create([
+        $doctor = User::factory()->create([
             'name' => 'doctor',
             'email' => 'doctor@gmail.com',
             'password' => bcrypt('123456789'),
             'rolename' => 'doctor'
         ]);
+        $doctor->assignRole('doctor');
 
         User::factory(10)->create([
-            'rolename' => 'doctor', // Force all to be doctors
-        ]);    
+            'rolename' => 'doctor',
+        ])->each(function (User $user) {
+            $user->assignRole('doctor');
+        });
     }
 }
