@@ -164,26 +164,16 @@
                     <form wire:submit.prevent="downloadReport">
                         <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                             <h3 class="text-lg font-medium text-gray-900 mb-4">Generate Expense Report</h3>
-                            <div class="mb-4">
-                                <label class="block text-sm font-medium text-gray-700">Time Range</label>
-                                <select wire:model="reportTimeRange" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
-                                    <option value="month">Past Month</option>
-                                    <option value="year">Current Year</option>
-                                    <option value="custom">Custom</option>
-                                </select>
-                            </div>
-                            @if($reportTimeRange === 'custom')
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700">From</label>
-                                        <input type="date" wire:model="reportFrom" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
-                                    </div>
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700">To</label>
-                                        <input type="date" wire:model="reportTo" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
-                                    </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">From</label>
+                                    <input type="date" wire:model="reportFrom" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
                                 </div>
-                            @endif
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">To</label>
+                                    <input type="date" wire:model="reportTo" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                                </div>
+                            </div>
                             <div class="mb-4">
                                 <label class="block text-sm font-medium text-gray-700 mb-2">Categories</label>
                                 <div class="flex space-x-4">
