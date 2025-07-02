@@ -3,7 +3,7 @@
         <div class="bg-white shadow-md rounded-lg p-6">
             <div class="mb-4">
                 <label for="role" class="block text-sm font-medium text-gray-700">Select Role</label>
-                <select id="role" wire:model="roleId" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                <select id="role" wire:model="roleId" wire:change="loadRole($event.target.value)" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
                     <option value="">Choose role</option>
                     @foreach($roles as $role)
                         <option value="{{ $role->id }}">{{ ucfirst($role->name) }}</option>

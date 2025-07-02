@@ -8,8 +8,8 @@ use Spatie\Permission\Models\Permission;
 
 class RolePermissions extends Component
 {
-    public $roleId;
-    public $selectedPermissions = [];
+    public ?int $roleId = null;
+    public array $selectedPermissions = [];
     public $roles = [];
     public $permissions = [];
 
@@ -17,11 +17,17 @@ class RolePermissions extends Component
     {
         $this->roles = Role::all();
         $this->permissions = Permission::all();
+
+        if ($this->roles->isNotEmpty()) {
+            $this->loadRole($this->roles->first()->id);
+        }
     }
 
-    public function updatedRoleId($value)
+    public function loadRole($roleId)
     {
-        $role = Role::find($value);
+        $this->roleId = (int) $roleId;
+
+        $role = Role::find($this->roleId);
         $this->selectedPermissions = $role ? $role->permissions()->pluck('id')->toArray() : [];
     }
 
