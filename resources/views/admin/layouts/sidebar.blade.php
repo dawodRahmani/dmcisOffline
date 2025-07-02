@@ -74,6 +74,10 @@
                 <span class="text-lg">🔐</span>
                 <span class="text-sm font-medium">Role Management</span>
             </a>
+            <a href="{{ route('permissions.index') }}" class="flex items-center gap-3 p-3 hover:bg-[#2d3b50] dark:hover:bg-[#253141] rounded-lg transition text-white">
+                <span class="text-lg">🛡️</span>
+                <span class="text-sm font-medium">Permission Management</span>
+            </a>
 
           <a href="{{ route('expense.index') }}" class="flex items-center gap-3 p-3 hover:bg-[#2d3b50] dark:hover:bg-[#253141] rounded-lg transition text-white">
               <span class="text-lg">
