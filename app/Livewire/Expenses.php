@@ -27,7 +27,6 @@ class Expenses extends Component
 
     // Properties for dynamic report generation modal
     public $showReportModal = false;
-    public $reportTimeRange = 'month'; // month, year, custom
     public $reportFrom;
     public $reportTo;
     public $reportCategories = [];
@@ -128,9 +127,8 @@ class Expenses extends Component
             Expense::TYPE_CLINIC_PURCHASE,
             Expense::TYPE_STAFF,
         ];
-        $this->reportTimeRange = 'month';
-        $this->reportFrom = null;
-        $this->reportTo = null;
+        $this->reportFrom = now()->startOfMonth()->toDateString();
+        $this->reportTo = now()->toDateString();
     }
 
     public function closeReportModal()
@@ -140,19 +138,8 @@ class Expenses extends Component
 
     public function downloadReport()
     {
-        $start = null;
-        $end = null;
-
-        if ($this->reportTimeRange === 'year') {
-            $start = now()->startOfYear()->toDateString();
-            $end = now()->endOfYear()->toDateString();
-        } elseif ($this->reportTimeRange === 'custom') {
-            $start = $this->reportFrom;
-            $end = $this->reportTo;
-        } else { // month
-            $start = now()->subMonth()->toDateString();
-            $end = now()->toDateString();
-        }
+        $start = $this->reportFrom;
+        $end = $this->reportTo;
 
         $expenses = Expense::query()
             ->when(!empty($this->reportCategories), function ($query) {
