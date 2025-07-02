@@ -25,6 +25,13 @@ class Expenses extends Component
     public $dateTo;
     public $statusFilter = '';
 
+    // Properties for dynamic report generation modal
+    public $showReportModal = false;
+    public $reportTimeRange = 'month'; // month, year, custom
+    public $reportFrom;
+    public $reportTo;
+    public $reportCategories = [];
+
     protected $rules = [
         'title' => 'required|min:3',
         'amount' => 'required|numeric|min:0',
@@ -113,29 +120,60 @@ class Expenses extends Component
         session()->flash('message', 'Expense rejected successfully.');
     }
 
+    public function openReportModal()
+    {
+        $this->showReportModal = true;
+        $this->reportCategories = [
+            Expense::TYPE_GENERAL,
+            Expense::TYPE_CLINIC_PURCHASE,
+            Expense::TYPE_STAFF,
+        ];
+        $this->reportTimeRange = 'month';
+        $this->reportFrom = null;
+        $this->reportTo = null;
+    }
+
+    public function closeReportModal()
+    {
+        $this->showReportModal = false;
+    }
+
     public function downloadReport()
     {
+        $start = null;
+        $end = null;
+
+        if ($this->reportTimeRange === 'year') {
+            $start = now()->startOfYear()->toDateString();
+            $end = now()->endOfYear()->toDateString();
+        } elseif ($this->reportTimeRange === 'custom') {
+            $start = $this->reportFrom;
+            $end = $this->reportTo;
+        } else { // month
+            $start = now()->subMonth()->toDateString();
+            $end = now()->toDateString();
+        }
+
         $expenses = Expense::query()
-            ->when($this->activeTab !== 'all', function ($query) {
-                return $query->where('type', $this->activeTab);
+            ->when(!empty($this->reportCategories), function ($query) {
+                $query->whereIn('type', $this->reportCategories);
             })
-            ->when($this->dateFrom, function ($query) {
-                return $query->where('expense_date', '>=', $this->dateFrom);
+            ->when($start, function ($query) use ($start) {
+                return $query->where('expense_date', '>=', $start);
             })
-            ->when($this->dateTo, function ($query) {
-                return $query->where('expense_date', '<=', $this->dateTo);
-            })
-            ->when($this->statusFilter, function ($query) {
-                return $query->where('status', $this->statusFilter);
+            ->when($end, function ($query) use ($end) {
+                return $query->where('expense_date', '<=', $end);
             })
             ->get();
 
         $pdf = PDF::loadView('livewire.expense-report', [
             'expenses' => $expenses,
-            'type' => $this->activeTab,
-            'dateFrom' => $this->dateFrom,
-            'dateTo' => $this->dateTo
+            'type' => 'selected',
+            'dateFrom' => $start,
+            'dateTo' => $end,
         ]);
+
+        $this->showReportModal = false;
 
         return response()->streamDownload(function () use ($pdf) {
             echo $pdf->output();
