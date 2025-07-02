@@ -8,6 +8,7 @@ use Livewire\Component;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Support\Facades\Hash;
 use Livewire\WithPagination;
+use Spatie\Permission\Models\Role;
 
 class Users extends Component
 {
@@ -19,8 +20,8 @@ class Users extends Component
     public $email;
     public $password;
     public $password_confirmation;
-    public $rolename  ; // Default role
-    public $profile_photo_path;
+    public $rolename; // Selected role name
+    public $roles = [];
     // public $current_team_id; // If you want to manage this
 
     public $isModalOpen = false;
@@ -29,14 +30,18 @@ class Users extends Component
 
     // protected $paginationTheme = 'tailwind'; // Or your preferred theme
 
+    public function mount()
+    {
+        $this->roles = Role::pluck('name')->toArray();
+    }
+
 
     protected function rules()
     {
         $rules = [
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users,email,' . $this->user_id,
-            'rolename' => 'required|string|in:admin,user,doctor,editor', // Updated to include specific roles
-            'profile_photo_path' => 'nullable|string|max:2048',
+            'rolename' => 'required|exists:roles,name',
             // 'current_team_id' => 'nullable|exists:teams,id', // If you manage teams
         ];
 
@@ -72,8 +77,7 @@ class Users extends Component
         $this->email = $user->email;
         $this->password = null; // Do not pre-fill password for editing
         $this->password_confirmation = null;
-        $this->rolename = $user->rolename;
-        $this->profile_photo_path = $user->profile_photo_path;
+        $this->rolename = $user->getRoleNames()->first();
         // $this->current_team_id = $user->current_team_id;
         $this->isModalOpen = true;
     }
@@ -87,7 +91,6 @@ class Users extends Component
             'name' => $this->name,
             'email' => $this->email,
             'rolename' => $this->rolename,
-            'profile_photo_path' => $this->profile_photo_path,
             // 'current_team_id' => $this->current_team_id,
         ];
 
@@ -99,10 +102,12 @@ class Users extends Component
             $user = User::find($this->user_id);
             if ($user) {
                 $user->update($userData);
+                $user->syncRoles([$this->rolename]);
                 session()->flash('message', 'User updated successfully.');
             }
         } else {
-            User::create($userData);
+            $user = User::create($userData);
+            $user->assignRole($this->rolename);
             session()->flash('message', 'User created successfully.');
         }
 
@@ -155,7 +160,6 @@ class Users extends Component
         $this->password = '';
         $this->password_confirmation = '';
         $this->rolename = 'user'; // Reset to default
-        $this->profile_photo_path = '';
         // $this->current_team_id = null;
     }
     public function render()
@@ -167,7 +171,9 @@ class Users extends Component
                   ->orWhere('rolename', 'like', '%' . $this->search . '%');
         })->paginate(10);
 
-        return view('livewire.users' , [
-            'users' => $users]);
+        return view('livewire.users', [
+            'users' => $users,
+            'roles' => $this->roles,
+        ]);
     }
 }

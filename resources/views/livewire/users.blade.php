@@ -46,7 +46,7 @@
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $user->id }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $user->name }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $user->email }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $user->rolename }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $user->getRoleNames()->implode(', ') }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                 @if($user->email_verified_at)
                                     <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
@@ -123,18 +123,11 @@
                                     <label for="rolename" class="block text-sm font-medium text-gray-700">Role</label>
                                     <select wire:model.defer="rolename" id="rolename" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
                                         <option value="">Select Role</option>
-                                        <option value="admin">Admin</option>
-                                        <option value="user">User</option>
-                                        <option value="doctor">Doctor</option>
-                                        <option value="editor">Editor</option>
+                                        @foreach($roles as $role)
+                                            <option value="{{ $role }}">{{ ucfirst($role) }}</option>
+                                        @endforeach
                                     </select>
                                     @error('rolename') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-                                </div>
-                                <div>
-                                    <label for="profile_photo_path" class="block text-sm font-medium text-gray-700">Profile Photo Path (optional)</label>
-                                    <input type="text" wire:model.defer="profile_photo_path" id="profile_photo_path"
-                                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" placeholder="/path/to/photo.jpg">
-                                    @error('profile_photo_path') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                                 </div>
                                 {{-- Add current_team_id field if needed --}}
                             </div>
