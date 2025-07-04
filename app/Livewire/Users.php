@@ -139,6 +139,15 @@ class Users extends Component
         }
         $this->closeDeleteModal();
     }
+
+    public function verify(User $user)
+    {
+        if (!$user->email_verified_at) {
+            $user->email_verified_at = now();
+            $user->save();
+            session()->flash('message', 'User verified successfully.');
+        }
+    }
     public function closeModal()
     {
         $this->isModalOpen = false;
