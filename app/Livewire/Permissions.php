@@ -50,7 +50,11 @@ class Permissions extends Component
             Permission::find($this->permission_id)->update(['name' => $this->name]);
             session()->flash('message', 'Permission updated successfully.');
         } else {
-            Permission::create(['name' => $this->name]);
+            // Permission::create(['name' => $this->name]);
+            Permission::create([
+                'name' => $this->name,
+                'guard_name' => 'web' // or 'api', 'admin', etc., depending on your use case
+            ]);
             session()->flash('message', 'Permission created successfully.');
         }
 

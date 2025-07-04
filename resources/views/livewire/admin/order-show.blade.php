@@ -51,7 +51,9 @@
         <p class="text-sm">Subtotal: AFG{{ number_format($order->subtotal, 2) }}</p>
         <p class="text-sm font-semibold">Total: AFG{{ number_format($order->total_amount, 2) }}</p>
     </div>
+    <div class="mt-8">
+        <livewire:admin.lab-order-payments :lab="$lab" :order="$order" />
+    </div>
+
 </div>
-<div class="mt-8">
-    <livewire:admin.lab-order-payments :lab="$lab" :order="$order" />
-</div>
+
