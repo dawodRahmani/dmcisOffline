@@ -20,6 +20,7 @@ class DashboardController extends Controller
             'totalAppointments' => $totalAppointments,
             'totalCollected' => $totalCollected,
             'totalRemaining' => $totalRemaining,
+          
         ]);
     }
 }

@@ -49,10 +49,10 @@ class ManagePatients extends Component
         return 'P' . uniqid();
     }
 
-    // public function mount()
-    // {
-    //     $this->patient_code = $this->generatePatientCode();
-    // }
+    public function mount()
+    {
+        abort_unless(auth()->user()->can('view patient'), 403);
+    }
    
     public function save()
     {

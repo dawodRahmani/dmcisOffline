@@ -1,3 +1,5 @@
+<script src="{{ asset('js/apexcharts.min.js') }}"></script>
+
 @extends('admin.layouts.app')
 @section('content')
 
@@ -27,6 +29,9 @@
                     <div class="mt-2 text-center text-sm text-gray-700 dark:text-gray-400">Payments Remaining</div>
                 </div>
             </div>
+
+
+           
 
             {{-- Add more content here to test scrolling with sticky header --}}
             <div class="mt-8 bg-white dark:bg-gray-800 p-6 rounded-lg shadow">

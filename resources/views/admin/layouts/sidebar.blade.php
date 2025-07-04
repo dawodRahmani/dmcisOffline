@@ -24,6 +24,7 @@
             </span> {{-- Slightly larger icons --}}
               <span class="text-sm font-medium">Dashboard</span>
           </a>
+          @can('view patient')
 
           <a href="{{ route('patients.index') }}" class="flex items-center gap-3 p-3 hover:bg-[#2d3b50] dark:hover:bg-[#253141] rounded-lg transition text-white">
               <span class="text-lg">
@@ -36,7 +37,7 @@
               </span>
               <span class="text-sm font-medium">Patient Management</span>
           </a>
-
+          @endcan
           <a href="{{route('Appointment.index')}}" class="flex items-center gap-3 p-3 hover:bg-[#2d3b50] dark:hover:bg-[#253141] rounded-lg transition text-white">
               <span class="text-lg">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">

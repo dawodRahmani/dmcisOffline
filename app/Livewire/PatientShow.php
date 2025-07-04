@@ -7,7 +7,7 @@ use App\Models\Patient;
 use App\Models\Treatement_plan;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
-
+use Illuminate\Support\Facades\Auth;
 class PatientShow extends Component
 {
     public $patient;
@@ -24,6 +24,7 @@ class PatientShow extends Component
 
     public function mount($patient)
     {
+        abort_unless(auth()->user()->can('view patient'), 403);
         if (is_numeric($patient)) {
             $this->patient = Patient::with([
                 'treatement_plans.treatement_plan_items.service',
