@@ -31,6 +31,11 @@ class RolePermissions extends Component
         $this->isRoleLoaded = true;
     }
 
+    public function updatedRoleId()
+    {
+        $this->isRoleLoaded = false;
+    }
+
     public function save()
     {
         $this->validate([
@@ -39,7 +44,7 @@ class RolePermissions extends Component
         ]);
 
         $role = Role::find($this->roleId);
-        $role->syncPermissions($this->selectedPermissions);
+        $role->syncPermissions(array_map('intval', $this->selectedPermissions));
 
         $this->isRoleLoaded = true;
         session()->flash('message', 'Permissions updated successfully.');
