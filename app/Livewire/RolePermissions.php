@@ -12,23 +12,23 @@ class RolePermissions extends Component
     public array $selectedPermissions = [];
     public $roles = [];
     public $permissions = [];
+    public bool $isRoleLoaded = false;
 
     public function mount()
     {
         $this->roles = Role::all();
         $this->permissions = Permission::all();
-
-        if ($this->roles->isNotEmpty()) {
-            $this->loadRole($this->roles->first()->id);
-        }
     }
 
-    public function loadRole($roleId)
+    public function loadRole()
     {
-        $this->roleId = (int) $roleId;
+        $this->validate([
+            'roleId' => 'required|exists:roles,id'
+        ]);
 
         $role = Role::find($this->roleId);
         $this->selectedPermissions = $role ? $role->permissions()->pluck('id')->toArray() : [];
+        $this->isRoleLoaded = true;
     }
 
     public function save()
@@ -41,6 +41,7 @@ class RolePermissions extends Component
         $role = Role::find($this->roleId);
         $role->syncPermissions($this->selectedPermissions);
 
+        $this->isRoleLoaded = true;
         session()->flash('message', 'Permissions updated successfully.');
     }
 
