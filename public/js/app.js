@@ -5,6 +5,7 @@
     const toggleSidebarBtn = document.getElementById('toggleSidebar');
     const closeSidebarBtn = document.getElementById('closeSidebar');
     const themeToggleBtn = document.getElementById('theme-toggle');
+    const refreshBtn = document.getElementById('refresh-btn');
     const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
     const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
     const userMenuTrigger = document.getElementById('user-menu-trigger');
@@ -132,6 +133,11 @@
         themeToggleBtn.addEventListener('click', () => {
             const currentThemeIsDark = htmlElement.classList.contains('dark');
             applyTheme(currentThemeIsDark ? 'light' : 'dark');
+        });
+    }
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', () => {
+            window.location.reload();
         });
     }
 
