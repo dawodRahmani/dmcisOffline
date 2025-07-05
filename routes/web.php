@@ -49,6 +49,10 @@ Route::get('/laboratories/{laboratory}/orders', [Appointment::class, 'labOrders'
 Route::get('/laboratories/{laboratory}/orders/{order}', [Appointment::class, 'labOrderShow'])->name('LabOrders.show');
 Route::get('/laboratories/{laboratory}/orders/{order}/edit', [Appointment::class, 'labOrderEdit'])->name('LabOrders.edit');
 
+    Route::get('/settings', function () {
+        return view('admin.Settings');
+    })->name('settings.index');
+
 
 
 
