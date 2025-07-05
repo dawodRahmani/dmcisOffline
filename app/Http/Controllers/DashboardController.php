@@ -31,6 +31,10 @@ class DashboardController extends Controller
             ->selectRaw('type, SUM(amount) as total')
             ->groupBy('type')
             ->pluck('total', 'type');
+        // Cast totals to float to ensure ApexCharts receives numeric values
+        $expenseTotals = $expenseTotals->map(function ($total) {
+            return (float) $total;
+        });
 
         $expenseChartData = [
             'labels' => [
@@ -60,7 +64,6 @@ class DashboardController extends Controller
         $pendingLabPayments = LabOrder::where('balance_due', '>', 0)
             ->whereBetween('order_date', [$monthStart, $monthEnd])
             ->sum('balance_due');
-
         return view('admin.dashboard', [
             'totalPatients'        => $totalPatients,
             'patientsThisMonth'    => $patientsThisMonth,
