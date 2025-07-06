@@ -40,24 +40,6 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-                <label class="block text-sm font-medium text-gray-700">Website</label>
-                <input type="url" wire:model.defer="website" class="mt-1 block w-full rounded-md border-gray-300" />
-                @error('website')<span class="text-red-600 text-sm">{{ \$message }}</span>@enderror
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700">Working Hours</label>
-                <input type="text" wire:model.defer="working_hours" class="mt-1 block w-full rounded-md border-gray-300" />
-                @error('working_hours')<span class="text-red-600 text-sm">{{ \$message }}</span>@enderror
-            </div>
-        </div>
-
-        <div>
-            <label class="block text-sm font-medium text-gray-700">Time Zone</label>
-            <input type="text" wire:model.defer="time_zone" class="mt-1 block w-full rounded-md border-gray-300" />
-            @error('time_zone')<span class="text-red-600 text-sm">{{ \$message }}</span>@enderror
-        </div>
 
         <div class="text-right">
             <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md">Save Settings</button>
