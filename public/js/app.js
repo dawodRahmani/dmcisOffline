@@ -11,8 +11,10 @@
     const userMenuTrigger = document.getElementById('user-menu-trigger');
     const userMenuDropdown = document.getElementById('user-menu-dropdown');
     const langMenuTriggers = document.querySelectorAll('[onclick^="toggleDropdown(\'langMenu"]'); // Get all potential triggers
-    const langMenu = document.getElementById('langMenu');
-    const htmlElement = document.documentElement;
+const langMenu = document.getElementById('langMenu');
+const accessControlTrigger = document.getElementById('access-control-trigger');
+const accessControlMenu = document.getElementById('access-control-menu');
+const htmlElement = document.documentElement;
 
     // --- Sidebar Logic ---
     function openSidebar() {
@@ -62,7 +64,7 @@
 
     // Close all dropdowns except the one specified (if any)
     function closeAllDropdowns(excludeMenuId = null) {
-        const dropdowns = [langMenu, userMenuDropdown]; // Add any other dropdowns here
+        const dropdowns = [langMenu, userMenuDropdown, accessControlMenu]; // Add any other dropdowns here
         dropdowns.forEach(menu => {
             if (menu && menu.id !== excludeMenuId && !menu.classList.contains('hidden')) {
                 menu.classList.add('hidden');
@@ -86,6 +88,10 @@
         if (userMenuDropdown && !userMenuDropdown.classList.contains('hidden') && !userMenuDropdown.contains(event.target) && !userMenuTrigger.contains(event.target)) {
              toggleDropdown('user-menu-dropdown'); // Use toggle to handle aria
         }
+        // Close access control dropdown if click is outside
+        if (accessControlMenu && !accessControlMenu.classList.contains('hidden') && !accessControlMenu.contains(event.target) && !(accessControlTrigger && accessControlTrigger.contains(event.target))) {
+             toggleDropdown('access-control-menu');
+        }
     });
 
      // Add event listener for the user menu trigger specifically
@@ -93,6 +99,12 @@
          userMenuTrigger.addEventListener('click', (event) => {
              event.stopPropagation(); // Prevent the document click listener from closing it immediately
              toggleDropdown('user-menu-dropdown');
+         });
+     }
+    if (accessControlTrigger) {
+         accessControlTrigger.addEventListener('click', (event) => {
+             event.stopPropagation();
+             toggleDropdown('access-control-menu');
          });
      }
 
