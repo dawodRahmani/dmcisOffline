@@ -2,7 +2,8 @@
 
 return [
     // Generic label
-    'dashboard'  => 'داشبورد',
+    'dashboard' => 'داشبورد',
+    'Dashboard' => 'داشبورد',
 
     // Dashboard specific labels
     'welcome'    => 'حوش آمدید',
@@ -11,4 +12,3 @@ return [
     'expenses'   => 'Expenses',
     'conversion' => 'Conversion',
 ];
-  

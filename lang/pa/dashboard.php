@@ -1,8 +1,10 @@
 <?php
 
+
 return [
     // Generic label
-    'dashboard'  => 'Dashboard',
+    'dashboard' => 'Dashboard',
+    'Dashboard' => 'Dashboard',
 
     // Dashboard specific labels
     'welcome'    => 'pashto',
@@ -11,4 +13,3 @@ return [
     'expenses'   => 'Expenses',
     'conversion' => 'Conversion',
 ];
-  

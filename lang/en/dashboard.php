@@ -2,7 +2,8 @@
 
 return [
     // Generic label used in navigation
-    'dashboard'  => 'Dashboard',
+    'dashboard' => 'Dashboard',
+    'Dashboard' => 'Dashboard',
 
     // Dashboard specific labels
     'welcome'    => 'Dashboard',
@@ -11,5 +12,3 @@ return [
     'expenses'   => 'Expenses',
     'conversion' => 'Conversion',
 ];
-
-

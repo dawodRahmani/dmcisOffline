@@ -1,9 +1,17 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'en'  ? 'ltr' : 'rtl' }}">
 <head>
+
+  @php
+        $setting = \App\Models\Setting::first();
+    @endphp
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Responsive Dashboard UI</title>
+    @if($setting && $setting->logo_path)
+    <link rel="icon" type="image/png" href="{{ asset('storage/' . $setting->logo_path) }}">
+@endif
+
+<title>{{ $setting->clinic_name ?? '' }}</title>
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fa">
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111827">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
