@@ -9,7 +9,7 @@
         <div>
             <label class="block text-sm font-medium text-gray-700">Clinic Name</label>
             <input type="text" wire:model.defer="clinic_name" class="mt-1 block w-full rounded-md border-gray-300" />
-            @error('clinic_name')<span class="text-red-600 text-sm">{{ \$message }}</span>@enderror
+            @error('clinic_name')<span class="text-red-600 text-sm">{{ $message }}</span>@enderror
         </div>
 
         <div>
@@ -18,25 +18,25 @@
                 <img src="{{ Storage::url($current_logo_path) }}" alt="Logo" class="h-16 mb-2">
             @endif
             <input type="file" wire:model="logo" class="mt-1 block w-full" />
-            @error('logo')<span class="text-red-600 text-sm">{{ \$message }}</span>@enderror
+            @error('logo')<span class="text-red-600 text-sm">{{ $message }}</span>@enderror
         </div>
 
         <div>
             <label class="block text-sm font-medium text-gray-700">Clinic Address</label>
             <input type="text" wire:model.defer="clinic_address" class="mt-1 block w-full rounded-md border-gray-300" />
-            @error('clinic_address')<span class="text-red-600 text-sm">{{ \$message }}</span>@enderror
+            @error('clinic_address')<span class="text-red-600 text-sm">{{ $message }}</span>@enderror
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
                 <label class="block text-sm font-medium text-gray-700">Phone Number</label>
                 <input type="text" wire:model.defer="phone_number" class="mt-1 block w-full rounded-md border-gray-300" />
-                @error('phone_number')<span class="text-red-600 text-sm">{{ \$message }}</span>@enderror
+                @error('phone_number')<span class="text-red-600 text-sm">{{ $message }}</span>@enderror
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700">Email</label>
                 <input type="email" wire:model.defer="email" class="mt-1 block w-full rounded-md border-gray-300" />
-                @error('email')<span class="text-red-600 text-sm">{{ \$message }}</span>@enderror
+                @error('email')<span class="text-red-600 text-sm">{{ $message }}</span>@enderror
             </div>
         </div>
 
