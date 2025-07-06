@@ -46,13 +46,11 @@
                      aria-labelledby="user-menu-trigger"
                      tabindex="-1">
                      
-                    <a href="#" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700" role="menuitem" tabindex="-1">
+                    <a href="{{ route('profile.show') }}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700" role="menuitem" tabindex="-1">
                         Account settings
                     </a>
-                    <a href="#" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700" role="menuitem" tabindex="-1">
-                        Support
-                    </a>
-                    <form method="POST" action="#" role="none">
+                    <form method="POST" action="{{ route('logout') }}" role="none">
+                        @csrf
                         <button type="submit" class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700" role="menuitem" tabindex="-1">
                             Sign out
                         </button>
