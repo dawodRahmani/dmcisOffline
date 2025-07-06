@@ -62,7 +62,7 @@
                <span class="text-sm font-medium">Labs</span>
           </a>
           <div class="relative">
-            <button id="access-control-trigger" onclick="toggleDropdown('access-control-menu')" class="flex items-center gap-3 p-3 hover:bg-[#2d3b50] dark:hover:bg-[#253141] rounded-lg transition text-white w-full">
+            <button id="access-control-trigger" class="flex items-center gap-3 p-3 hover:bg-[#2d3b50] dark:hover:bg-[#253141] rounded-lg transition text-white w-full">
                 <span class="text-lg">🛡️</span>
                 <span class="text-sm font-medium flex-1 text-left">Access Control</span>
                 <span class="text-xs ml-auto">▼</span>
