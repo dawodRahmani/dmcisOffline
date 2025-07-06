@@ -2,4 +2,5 @@
 
 @section('content')
     <livewire:settings />
+    <livewire:backup-restore />
 @endsection
