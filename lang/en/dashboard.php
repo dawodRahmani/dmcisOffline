@@ -1,12 +1,15 @@
 <?php
 
 return [
+    // Generic label used in navigation
+    'dashboard'  => 'Dashboard',
 
-    "welcome"=> "Dashboard",
-    "input"=> "In/Out",
-    "partners"=> "Partners",
-    "expenses"=> "Expenses",
-    "conversion"=> "Conversion"
+    // Dashboard specific labels
+    'welcome'    => 'Dashboard',
+    'input'      => 'In/Out',
+    'partners'   => 'Partners',
+    'expenses'   => 'Expenses',
+    'conversion' => 'Conversion',
 ];
 
 
