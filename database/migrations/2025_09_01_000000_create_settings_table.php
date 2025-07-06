@@ -15,9 +15,6 @@ return new class extends Migration
             $table->string('clinic_address')->nullable();
             $table->string('phone_number')->nullable();
             $table->string('email')->nullable();
-            $table->string('website')->nullable();
-            $table->string('working_hours')->nullable();
-            $table->string('time_zone')->nullable();
             $table->timestamps();
         });
     }

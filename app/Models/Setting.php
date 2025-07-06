@@ -12,8 +12,5 @@ class Setting extends Model
         'clinic_address',
         'phone_number',
         'email',
-        'website',
-        'working_hours',
-        'time_zone',
     ];
 }
