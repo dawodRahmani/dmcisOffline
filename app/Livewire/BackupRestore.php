@@ -4,10 +4,10 @@ namespace App\Livewire;
 
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
+use App\Services\BackupService;
 use ZipArchive;
 
 class BackupRestore extends Component
@@ -47,14 +47,11 @@ class BackupRestore extends Component
 
     public function runBackup()
     {
-        logger('Livewire backup:run triggered'); // ✅ confirm it runs
+        $service = new BackupService();
+        $service->createBackup();
 
-        Artisan::call('backup:run');
-        $output = Artisan::output();
-        logger('Artisan output: ' . $output); // ✅ capture output in log
-    
         $this->loadBackups();
-    
+
         session()->flash('message', 'Backup created successfully.');
     }
 

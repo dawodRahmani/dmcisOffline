@@ -9,6 +9,12 @@
         <button wire:click="runBackup" wire:loading.attr="disabled" class="px-4 py-2 bg-blue-600 text-white rounded-md">
             Run Backup
         </button>
+        <div wire:loading.flex wire:target="runBackup" class="items-center ml-2">
+            <svg class="animate-spin h-5 w-5 text-gray-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+            </svg>
+        </div>
     </div>
 
     @if (count($backups) > 0)
@@ -39,6 +45,12 @@
             <button type="submit" wire:loading.attr="disabled" class="px-4 py-2 bg-green-600 text-white rounded-md">
                 Restore Backup
             </button>
+            <div wire:loading.flex wire:target="restore" class="items-center ml-2">
+                <svg class="animate-spin h-5 w-5 text-gray-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                </svg>
+            </div>
         </form>
     </div>
 </div>
