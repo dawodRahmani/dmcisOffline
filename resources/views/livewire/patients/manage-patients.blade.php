@@ -3,11 +3,11 @@
         <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
             <!-- Header -->
             <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
-                <h1 class="text-xl font-semibold">Client Records</h1>
+                <h1 class="text-xl font-semibold">{{ __('patient.client_records') }}</h1>
                 <div class="flex items-center gap-2">
                     <button wire:click="openCreateModal"
                         class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition">
-                        Create New Entry
+                        {{ __('patient.create_new_entry') }}
                     </button>
                    
                 </div>
@@ -19,30 +19,30 @@
             <!-- Filters -->
             <div class="mb-4 flex flex-col md:flex-row md:items-end gap-4">
     <div class="flex-1 flex items-center">
-        <input type="text" placeholder="Search..."
+        <input type="text" placeholder="{{ __('patient.search') }}"
             class="block w-full max-w-sm border border-gray-300 dark:border-gray-600 rounded px-3 py-2 bg-white dark:bg-gray-800 focus:outline-none focus:ring focus:border-blue-300 dark:focus:border-blue-500"
             wire:model.defer="search" />
     </div>
     <div class="flex gap-2 items-end">
         <div>
-            <label class="text-sm text-gray-600 dark:text-gray-300">From</label>
+            <label class="text-sm text-gray-600 dark:text-gray-300">{{ __('patient.from') }}</label>
             <input type="date" wire:model.defer="fromDate"
                 class="block w-full border border-gray-300 dark:border-gray-600 rounded px-2 py-1 bg-white dark:bg-gray-800" />
         </div>
         <div>
-            <label class="text-sm text-gray-600 dark:text-gray-300">To</label>
+            <label class="text-sm text-gray-600 dark:text-gray-300">{{ __('patient.to') }}</label>
             <input type="date" wire:model.defer="toDate"
                 class="block w-full border border-gray-300 dark:border-gray-600 rounded px-2 py-1 bg-white dark:bg-gray-800" />
         </div>
 
         <button type="button" wire:click="applyFilters"
             class="px-3 py-1 bg-blue-500 text-white rounded text-sm hover:bg-blue-600">
-            Filter
+            {{ __('patient.filter') }}
         </button>
 
         <button type="button" wire:click="resetFilters"
             class="px-3 py-1 bg-gray-200 dark:bg-gray-700 rounded text-sm">
-            Reset
+            {{ __('patient.reset') }}
         </button>
     </div>
 </div>

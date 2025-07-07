@@ -12,15 +12,7 @@ class PatientShow extends Component
 {
     public $patient;
     public $activeTab = 'Appointment';
-    public $tabs = [
-        'Appointment' => 'Appointments',
-        'medical_history' => 'Medical History',
-        'xrays_files' => 'X-Rays / Files',
-        'follow_up' => 'Repeated / Follow-up Treatment',
-        'Treatment' => 'Treatments',
-        'Payment' => 'Payments',
-        'prescriptions' => 'Prescriptions',
-    ];
+    public $tabs = [];
 
     public function mount($patient)
     {
@@ -36,6 +28,16 @@ class PatientShow extends Component
         } else {
             $this->patient = $patient->load('prescriptions.items');
         }
+
+        $this->tabs = [
+            'Appointment' => __('patient.tabs.Appointment'),
+            'medical_history' => __('patient.tabs.medical_history'),
+            'xrays_files' => __('patient.tabs.xrays_files'),
+            'follow_up' => __('patient.tabs.follow_up'),
+            'Treatment' => __('patient.tabs.Treatment'),
+            'Payment' => __('patient.tabs.Payment'),
+            'prescriptions' => __('patient.tabs.prescriptions'),
+        ];
     }
 
     public function setActiveTab($tab)
@@ -93,3 +95,4 @@ class PatientShow extends Component
         ]);
     }
 }
+

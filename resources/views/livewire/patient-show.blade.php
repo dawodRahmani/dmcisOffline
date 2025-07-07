@@ -2,7 +2,7 @@
 <div class="max-w-6xl mx-auto p-4 sm:p-6 lg:px-8">
     <!-- Header -->
     <div class="bg-blue-600 dark:bg-blue-800 text-white p-4 rounded-t-lg shadow">
-        <h1 class="text-2xl font-bold">Patient Records: {{ $patient->full_name }}</h1>
+        <h1 class="text-2xl font-bold">{{ __('patient.patient_records') }}: {{ $patient->full_name }}</h1>
     </div>
     
     <!-- Patient Info Card -->
@@ -13,7 +13,7 @@
                 <div>
                     <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200">{{ $patient->full_name." ".  $patient->surname}}</h2>
                     <p class="text-gray-600 dark:text-gray-400 mt-1">
-                        <span class="font-medium">Patient Code:</span> {{ $patient->patient_code }}
+                        <span class="font-medium">{{ __('patient.patient_code') }}:</span> {{ $patient->patient_code }}
                     </p>
                 </div>
                 <!-- <div class="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-3 py-1 rounded-full text-sm font-medium">
@@ -28,22 +28,22 @@
             <div class="space-y-4">
 
                 <div>
-                    <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium">Age</h3>
+                    <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium">{{ __('patient.age') }}</h3>
                     <p class="text-gray-800 dark:text-gray-200 mt-1">{{ $patient->age }}</p>
                 </div>
                 
                 <div>
-                    <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium">Address</h3>
+                    <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium">{{ __('patient.address') }}</h3>
                     <p class="text-gray-800 dark:text-gray-200 mt-1">{{ $patient->address }}</p>
                 </div>
                 
                 <div>
-                    <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium">Registration Date</h3>
+                    <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium">{{ __('patient.registration_date') }}</h3>
                     <p class="text-gray-800 dark:text-gray-200 mt-1">{{ $patient->created_at->format('Y-m-d') }}</p>
                 </div>
                 
                 <div>
-                    <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium">Gender</h3>
+                    <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium">{{ __('patient.gender') }}</h3>
                     <p class="text-gray-800 dark:text-gray-200 mt-1">{{ $patient->sex }}</p>
                 </div>
             </div>
@@ -51,17 +51,17 @@
             <!-- Column 2 -->
             <div class="space-y-4">
                 <div>
-                    <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium">Phone</h3>
+                    <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium">{{ __('patient.phone') }}</h3>
                     <p class="text-gray-800 dark:text-gray-200 mt-1">{{ $patient->phone }} years</p>
                 </div>
                 
                 <div>
-                    <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium">Blood Type</h3>
+                    <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium">{{ __('patient.blood_type') }}</h3>
                     <p class="text-gray-800 dark:text-gray-200 mt-1">{{ $patient->blood_type }}</p>
                 </div>
                 
                 <div>
-                    <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium">Marital Status</h3>
+                    <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium">{{ __('patient.marital_status') }}</h3>
                     <p class="text-gray-800 dark:text-gray-200 mt-1">{{ $patient->marital_status }}</p>
                 </div>
                 
@@ -71,7 +71,7 @@
 
         <div class="p-6 flex justify-end">
             <button wire:click="downloadReport" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">
-                Download Report
+                {{ __('patient.download_report') }}
             </button>
         </div>
 
@@ -124,9 +124,10 @@
      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-3-3v6m-7 4h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
      </svg>
-     <span>Create Treatment Plan</span>
+     <span>{{ __('patient.create_treatment_plan') }}</span>
  </a>
     </div>
 </div>
 </div>
+
 
