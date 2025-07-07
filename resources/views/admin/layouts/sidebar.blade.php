@@ -22,7 +22,7 @@
                   
                 
             </span> {{-- Slightly larger icons --}}
-              <span class="text-sm font-medium">Dashboard</span>
+              <span class="text-sm font-medium">{{ __('sidebar.dashboard') }}</span>
           </a>
           @can('view patient')
 
@@ -35,7 +35,7 @@
                   
 
               </span>
-              <span class="text-sm font-medium">Patient Management</span>
+              <span class="text-sm font-medium">{{ __('sidebar.patient_management') }}</span>
           </a>
           @endcan
           <a href="{{route('Appointment.index')}}" class="flex items-center gap-3 p-3 hover:bg-[#2d3b50] dark:hover:bg-[#253141] rounded-lg transition text-white">
@@ -46,25 +46,25 @@
                   
                   
               </span>
-              <span class="text-sm font-medium">Appointments</span>
+              <span class="text-sm font-medium">{{ __('sidebar.appointments') }}</span>
           </a>
 
           <a href="#" class="flex items-center gap-3 p-3 hover:bg-[#2d3b50] dark:hover:bg-[#253141] rounded-lg transition text-white">
               <span class="text-lg">👥</span>
-              <span class="text-sm font-medium">Doctors</span>
+              <span class="text-sm font-medium">{{ __('sidebar.doctors') }}</span>
           </a>
           <a href="{{route('Services.index')}}" class="flex items-center gap-3 p-3 hover:bg-[#2d3b50] dark:hover:bg-[#253141] rounded-lg transition text-white">
                <span class="text-lg">🛠️</span> {{-- Changed icon --}}
-              <span class="text-sm font-medium">Services</span>
+              <span class="text-sm font-medium">{{ __('sidebar.services') }}</span>
           </a>
           <a href="{{ route('Laboratories.index') }}" class="flex items-center gap-3 p-3 hover:bg-[#2d3b50] dark:hover:bg-[#253141] rounded-lg transition text-white">
                <span class="text-lg">🏭</span>
-               <span class="text-sm font-medium">Labs</span>
+               <span class="text-sm font-medium">{{ __('sidebar.labs') }}</span>
           </a>
           <div class="relative">
             <button id="access-control-trigger" class="flex items-center gap-3 p-3 hover:bg-[#2d3b50] dark:hover:bg-[#253141] rounded-lg transition text-white w-full">
                 <span class="text-lg">🛡️</span>
-                <span class="text-sm font-medium flex-1 text-left">Access Control</span>
+                <span class="text-sm font-medium flex-1 text-left">{{ __('sidebar.access_control') }}</span>
                 <span class="text-xs ml-auto">▼</span>
             </button>
             <div id="access-control-menu" class="hidden flex flex-col mt-1 ltr:ml-4 rtl:mr-4">
@@ -74,19 +74,19 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />
                         </svg>
                     </span>
-                    <span class="text-sm font-medium">User Management</span>
+                    <span class="text-sm font-medium">{{ __('sidebar.user_management') }}</span>
                 </a>
                 <a href="{{ route('roles.index') }}" class="flex items-center gap-3 p-2 hover:bg-[#2d3b50] dark:hover:bg-[#253141] rounded-lg transition text-white">
                     <span class="text-lg">🔐</span>
-                    <span class="text-sm font-medium">Role Management</span>
+                    <span class="text-sm font-medium">{{ __('sidebar.role_management') }}</span>
                 </a>
                 <a href="{{ route('permissions.index') }}" class="flex items-center gap-3 p-2 hover:bg-[#2d3b50] dark:hover:bg-[#253141] rounded-lg transition text-white">
                     <span class="text-lg">🛡️</span>
-                    <span class="text-sm font-medium">Permission Management</span>
+                    <span class="text-sm font-medium">{{ __('sidebar.permission_management') }}</span>
                 </a>
                 <a href="{{ route('role-permissions.index') }}" class="flex items-center gap-3 p-2 hover:bg-[#2d3b50] dark:hover:bg-[#253141] rounded-lg transition text-white">
                     <span class="text-lg">✔️</span>
-                    <span class="text-sm font-medium">Assign Permissions</span>
+                    <span class="text-sm font-medium">{{ __('sidebar.assign_permissions') }}</span>
                 </a>
             </div>
           </div>
@@ -98,12 +98,12 @@
                   </svg>
                   
               </span>
-                <span class="text-sm font-medium">Expense</span>
+                <span class="text-sm font-medium">{{ __('sidebar.expense') }}</span>
             </a>
 
             <a href="{{ route('settings.index') }}" class="flex items-center gap-3 p-3 hover:bg-[#2d3b50] dark:hover:bg-[#253141] rounded-lg transition text-white">
                 <span class="text-lg">⚙️</span>
-                <span class="text-sm font-medium">Settings</span>
+                <span class="text-sm font-medium">{{ __('sidebar.settings') }}</span>
             </a>
         </nav>
     </aside>
