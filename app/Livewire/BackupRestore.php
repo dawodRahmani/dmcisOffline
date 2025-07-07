@@ -24,14 +24,14 @@ class BackupRestore extends Component
 
     private function loadBackups(): void
     {
-        $files = Storage::disk('local')->allFiles();
-
+        $files = File::files(storage_path('app/backups'));
+    
         $this->backups = collect($files)
-            ->filter(fn($file) => str_ends_with($file, '.zip'))
+            ->filter(fn($file) => str_ends_with($file->getFilename(), '.zip'))
             ->map(fn($file) => [
-                'path' => $file,
-                'name' => basename($file),
-                'date' => Storage::disk('local')->lastModified($file),
+                'path' => 'backups/' . $file->getFilename(), // <- RELATIVE path only
+                'name' => $file->getFilename(),
+                'date' => $file->getMTime(),
             ])
             ->sortByDesc('date')
             ->values()
@@ -57,55 +57,81 @@ class BackupRestore extends Component
 
     public function restore()
     {
-        $this->validate();
-
+        $this->validate([
+            'backupFile' => 'required|file|mimes:zip',
+        ]);
+    
         if (!$this->backupFile) {
             session()->flash('message', 'Please select a backup file.');
             return;
         }
-
+    
         $path = $this->backupFile->store('uploaded-backups');
         $zip = new ZipArchive;
         $fullPath = storage_path('app/' . $path);
+    
         if ($zip->open($fullPath) === true) {
             $extractPath = storage_path('app/restore-temp');
+    
             if (File::exists($extractPath)) {
                 File::deleteDirectory($extractPath);
             }
+    
             $zip->extractTo($extractPath);
             $zip->close();
-
-            // restore database from first sql file if present
-            $sqlFiles = File::glob($extractPath.'/**/*.sql');
-            if (count($sqlFiles) > 0) {
-                DB::unprepared(File::get($sqlFiles[0]));
+    
+            // Restore database
+            $sqlFiles = File::allFiles($extractPath);
+            $sqlFile = collect($sqlFiles)->first(fn($file) => str_ends_with($file->getFilename(), '.sql'));
+    
+            if ($sqlFile) {
+                try {
+                    DB::unprepared(File::get($sqlFile->getRealPath()));
+                } catch (\Exception $e) {
+                    Log::error('SQL Restore Failed: ' . $e->getMessage());
+                    session()->flash('message', 'Database restore failed.');
+                    return;
+                }
             }
-
-            // restore storage files
-            if (File::isDirectory($extractPath.'/storage')) {
-                File::copyDirectory($extractPath.'/storage', storage_path());
+    
+            // Restore storage files
+            $sourceStorage = $extractPath . '/storage/app';
+            $targetStorage = storage_path('app');
+    
+            if (File::isDirectory($sourceStorage)) {
+                File::copyDirectory($sourceStorage, $targetStorage);
             }
-
+    
+            // Cleanup
             File::delete($fullPath);
             File::deleteDirectory($extractPath);
+    
             session()->flash('message', 'Backup restored successfully.');
         } else {
             session()->flash('message', 'Unable to open the backup file.');
         }
     }
+    
 
     public function downloadBackup(string $path)
     {
-        return Storage::disk('local')->download($path);
+        return redirect()->route('backups.download', ['file' => $path]);
     }
+    
+    
+public function deleteBackup(string $path)
+{
+    // Convert relative path to full path in storage
+    $fullPath = storage_path('app/' . $path);
 
-    public function deleteBackup(string $path)
-    {
-        Storage::disk('local')->delete($path);
+    if (File::exists($fullPath)) {
+        File::delete($fullPath);
         $this->loadBackups();
         session()->flash('message', 'Backup deleted successfully.');
+    } else {
+        session()->flash('error', 'Backup file not found.');
     }
-
+}
     public function render()
     {
         return view('livewire.backup-restore');

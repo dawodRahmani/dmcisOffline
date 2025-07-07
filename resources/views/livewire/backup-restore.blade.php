@@ -28,9 +28,13 @@
                             <button wire:click="downloadBackup('{{ $backup['path'] }}')" class="px-2 py-1 text-sm bg-gray-200 rounded">
                                 Download
                             </button>
-                            <button wire:click="deleteBackup('{{ $backup['path'] }}')" class="px-2 py-1 text-sm bg-red-600 text-white rounded">
-                                Delete
-                            </button>
+                            <button
+                            x-data
+                            @click.prevent="if (confirm('Are you sure you want to delete this backup?')) $wire.deleteBackup('{{ $backup['path'] }}')"
+                            class="px-2 py-1 text-sm bg-red-600 text-white rounded"
+                        >
+                            Delete
+                        </button>
                         </div>
                     </li>
                 @endforeach

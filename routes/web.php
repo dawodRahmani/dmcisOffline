@@ -54,11 +54,17 @@ Route::get('/laboratories/{laboratory}/orders/{order}/edit', [Appointment::class
         return view('admin.Settings');
     })->name('settings.index');
 
-    Route::get('/test-backup', function () {
-        $pathToArtisan = base_path('artisan'); // full path to artisan file
-        $output = shell_exec("php \"$pathToArtisan\" backup:run");
-        return "<pre>$output</pre>";
-    });
+
+    Route::get('/backups/download/{file}', function ($file) {
+        $path = storage_path('app/' . $file);
+    
+        if (!File::exists($path)) {
+            abort(404, 'Backup file not found.');
+        }
+    
+        return response()->download($path);
+    })->where('file', '.*')->name('backups.download');
+
 
 Route::get('lang/{locale}', function ($locale) {
         if (!in_array($locale, ['en', 'fa', 'pa'])) {
