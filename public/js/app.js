@@ -17,19 +17,21 @@ const accessControlMenu = document.getElementById('access-control-menu');
 const htmlElement = document.documentElement;
 
     // --- Sidebar Logic ---
+    const isRTL = htmlElement.getAttribute('dir') === 'rtl';
+
     function openSidebar() {
         if (sidebar && sidebarOverlay) {
-            sidebar.classList.remove('-translate-x-full');
+            sidebar.classList.remove(isRTL ? 'translate-x-full' : '-translate-x-full');
             sidebarOverlay.classList.remove('opacity-0');
-             sidebarOverlay.classList.add('opacity-50'); // Make overlay visible
+            sidebarOverlay.classList.add('opacity-50'); // Make overlay visible
         }
     }
 
     function closeSidebar() {
         if (sidebar && sidebarOverlay) {
-            sidebar.classList.add('-translate-x-full');
+            sidebar.classList.add(isRTL ? 'translate-x-full' : '-translate-x-full');
             sidebarOverlay.classList.remove('opacity-50');
-             sidebarOverlay.classList.add('opacity-0'); // Hide overlay
+            sidebarOverlay.classList.add('opacity-0'); // Hide overlay
         }
     }
 
