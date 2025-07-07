@@ -6,9 +6,9 @@ return [
     'Dashboard' => 'داشبورد',
 
     // Dashboard specific labels
-    'welcome'    => 'حوش آمدید',
-    'inout'      => 'In/Out',
-    'partners'   => 'Partners',
-    'expenses'   => 'Expenses',
-    'conversion' => 'Conversion',
+    'welcome'    => 'خوش آمدید',
+    'inout'      => 'ورودی / خروجی',
+    'partners'   => 'همکاران',
+    'expenses'   => 'هزینه ها',
+    'conversion' => 'تبدیل',
 ];
