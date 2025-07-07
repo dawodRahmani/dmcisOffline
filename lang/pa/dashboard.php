@@ -1,15 +1,10 @@
 <?php
-
-
 return [
-    // Generic label
-    'dashboard' => 'Dashboard',
-    'Dashboard' => 'Dashboard',
-
-    // Dashboard specific labels
-    'welcome'    => 'pashto',
-    'inout'      => 'In/Out',
-    'partners'   => 'Partners',
-    'expenses'   => 'Expenses',
-    'conversion' => 'Conversion',
+    'dashboard' => 'ډشبورډ',
+    'Dashboard' => 'ډشبورډ',
+    'welcome'    => 'ښه راغلاست',
+    'inout'      => 'ورود/وتل',
+    'partners'   => 'شریکان',
+    'expenses'   => 'لګښتونه',
+    'conversion' => 'بدلون',
 ];
