@@ -6,7 +6,7 @@
       - `transform`, `transition-transform`: For smooth sliding animation
       - `z-40`: Ensure it's above the main content but below potential modals/dropdowns if needed
     --}}
-  <aside id="sidebar" x-cloak x-bind:class="sidebarOpen ? 'translate-x-0 lg:relative' : '-translate-x-full lg:absolute'" class="fixed inset-y-0 left-0 z-40 w-64 bg-[#1e2a3a] dark:bg-[#161f2b] text-white p-6 flex flex-col gap-6 transform transition-transform duration-300 ease-in-out">
+  <aside id="sidebar" x-cloak x-bind:class="sidebarOpen ? 'translate-x-0 lg:relative' : 'ltr:-translate-x-full rtl:translate-x-full lg:absolute'" class="fixed inset-y-0 ltr:left-0 rtl:right-0 z-40 w-64 bg-[#1e2a3a] dark:bg-[#161f2b] text-white p-6 flex flex-col gap-6 transform transition-transform duration-500 ease-in-out">
       <div class="flex justify-between items-center md:justify-start"> {{-- Add container for title and close button on mobile --}}
           <h1 class="text-xl font-bold">{{ __('dashboard.welcome') }}</h1>
           {{-- Close button only visible on mobile when sidebar is open --}}
@@ -67,7 +67,7 @@
                 <span class="text-sm font-medium flex-1 text-left">{{ __('sidebar.access_control') }}</span>
                 <span class="text-xs ml-auto">▼</span>
             </button>
-            <div id="access-control-menu" class="hidden flex flex-col mt-1 ltr:ml-4 rtl:mr-4">
+            <div id="access-control-menu" class="hidden flex flex-col mt-1 ltr:ml-2 rtl:mr-2">
                 <a href="{{route('Users.index')}}" class="flex items-center gap-3 p-2 hover:bg-[#2d3b50] dark:hover:bg-[#253141] rounded-lg transition text-white">
                     <span class="text-lg">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
