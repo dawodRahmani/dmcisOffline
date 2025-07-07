@@ -3,6 +3,9 @@
 return [
 
     'backup' => [
+
+        // 'database_dump_binary_path' => 'C:\\xampp\\mysql\\bin',
+
         /*
          * The name of this application. You can use this name to monitor
          * the backups.
@@ -115,6 +118,9 @@ return [
          */
         'database_dump_file_extension' => '',
 
+        // i added this to wrok with xampp 
+/////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////
         'destination' => [
             /*
              * The compression algorithm to be used for creating the zip archive.

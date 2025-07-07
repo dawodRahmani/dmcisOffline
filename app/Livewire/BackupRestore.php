@@ -47,8 +47,14 @@ class BackupRestore extends Component
 
     public function runBackup()
     {
+        logger('Livewire backup:run triggered'); // ✅ confirm it runs
+
         Artisan::call('backup:run');
+        $output = Artisan::output();
+        logger('Artisan output: ' . $output); // ✅ capture output in log
+    
         $this->loadBackups();
+    
         session()->flash('message', 'Backup created successfully.');
     }
 

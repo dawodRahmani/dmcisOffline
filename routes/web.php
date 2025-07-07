@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\App;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\Authcontroller;
 use App\Http\Controllers\Appointment;
+use Illuminate\Support\Facades\Artisan;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -53,8 +54,11 @@ Route::get('/laboratories/{laboratory}/orders/{order}/edit', [Appointment::class
         return view('admin.Settings');
     })->name('settings.index');
 
-
-
+    Route::get('/test-backup', function () {
+        $pathToArtisan = base_path('artisan'); // full path to artisan file
+        $output = shell_exec("php \"$pathToArtisan\" backup:run");
+        return "<pre>$output</pre>";
+    });
 
 Route::get('lang/{locale}', function ($locale) {
         if (!in_array($locale, ['en', 'fa', 'pa'])) {
