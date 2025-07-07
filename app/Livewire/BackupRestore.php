@@ -7,6 +7,7 @@ use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use App\Services\BackupService;
 use ZipArchive;
 
@@ -67,8 +68,8 @@ class BackupRestore extends Component
         }
     
         $path = $this->backupFile->store('uploaded-backups');
-        $zip = new ZipArchive;
-        $fullPath = storage_path('app/' . $path);
+        $fullPath = Storage::disk('local')->path($path);
+        $zip = new ZipArchive();
     
         if ($zip->open($fullPath) === true) {
             $extractPath = storage_path('app/restore-temp');
@@ -94,10 +95,13 @@ class BackupRestore extends Component
                 }
             }
     
-            // Restore storage files
-            $sourceStorage = $extractPath . '/storage/app';
-            $targetStorage = storage_path('app');
+            // // Restore storage files
+            // $sourceStorage = $extractPath . '/storage/app';
+            // $targetStorage = storage_path('app');
     
+            // Restore storage files from zip
+            $sourceStorage = $extractPath . '/storage';
+            $targetStorage = storage_path('app/public');
             if (File::isDirectory($sourceStorage)) {
                 File::copyDirectory($sourceStorage, $targetStorage);
             }
@@ -108,6 +112,7 @@ class BackupRestore extends Component
     
             session()->flash('message', 'Backup restored successfully.');
         } else {
+            Log::error('Restore failed: unable to open zip ' . $fullPath);
             session()->flash('message', 'Unable to open the backup file.');
         }
     }
