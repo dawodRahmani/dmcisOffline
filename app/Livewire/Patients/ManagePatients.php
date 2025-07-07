@@ -83,11 +83,11 @@ $this->reset([
     'patient_code', 
     'CreateModal', 
     'showModal'
-]);            $this->successMessage = 'Patient created successfully!';
+]);            $this->successMessage = __('patient.patient_created_successfully');
         } catch (\Exception $e) {
             // Log the exception if needed but keep the component running so the
             // error message can be displayed to the user.
-            $this->errorMessage = 'Something went wrong. Please try again.';
+            $this->errorMessage = __('patient.error_generic');
         }
         
     }
@@ -110,7 +110,7 @@ $this->reset([
     ]);
 
     $this->showModal = false;
-    $this->successMessageUpdate = 'Patient updated successfully!';
+    $this->successMessageUpdate = __('patient.patient_updated_successfully');
 $this->reset([
     'full_name', 
     'surname', 
@@ -206,7 +206,7 @@ $this->reset([
         try {
             $patient = Patient::findOrFail($id);
             $patient->delete();
-            $this->successMessage = 'Patient deleted successfully.';
+            $this->successMessage = __('patient.patient_deleted_successfully');
         } catch (\Exception $e) {
             $this->errorMessage = 'Error deleting patient: ' . $e->getMessage();
         }

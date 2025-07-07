@@ -5,12 +5,12 @@
             <table id="dataTable" class="min-w-max w-full" wire:loading.class="opacity-50" wire:target="search,fromDate,toDate">
                 <thead class="bg-gray-100 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600">
                     <tr>
-                        <th class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">No</th>
-                        <th class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">Full Name</th>
-                        <th class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">Surname</th>
-                        <th class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">Sex</th>
-                        <th class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">Age</th>
-                        <th class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">Date</th>
+                        <th class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">{{ __('patient.no') }}</th>
+                        <th class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">{{ __('patient.full_name') }}</th>
+                        <th class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">{{ __('patient.surname') }}</th>
+                        <th class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">{{ __('patient.sex') }}</th>
+                        <th class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">{{ __('patient.age') }}</th>
+                        <th class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">{{ __('patient.date') }}</th>
                         <th class="px-4 sm:px-6 py-3"></th>
                     </tr>
                 </thead>
@@ -39,7 +39,7 @@
                                         </svg>
                                     </a>
                                     <button wire:click="delete({{ $patient->id }})"
-                                        onclick="return confirm('Are you sure you want to delete this patient?')"
+                                        onclick="return confirm('{{ __('patient.delete_confirmation') }}')"
                                         class="p-1 text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300 transition rounded-full hover:bg-red-50 dark:hover:bg-red-900/20">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                                             <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
@@ -52,7 +52,7 @@
                         <tr>
                             <td colspan="7"
                                 class="px-4 py-2 border text-center text-gray-600 dark:text-gray-300 dark:border-gray-700">
-                                No patients found.
+                                {{ __('patient.no_patients_found') }}
                             </td>
                         </tr>
                     @endforelse
