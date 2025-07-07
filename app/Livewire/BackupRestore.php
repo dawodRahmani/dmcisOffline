@@ -7,6 +7,7 @@ use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use ZipArchive;
 
 class BackupRestore extends Component
@@ -14,6 +15,28 @@ class BackupRestore extends Component
     use WithFileUploads;
 
     public $backupFile;
+    public $backups = [];
+
+    public function mount()
+    {
+        $this->loadBackups();
+    }
+
+    private function loadBackups(): void
+    {
+        $files = Storage::disk('local')->allFiles();
+
+        $this->backups = collect($files)
+            ->filter(fn($file) => str_ends_with($file, '.zip'))
+            ->map(fn($file) => [
+                'path' => $file,
+                'name' => basename($file),
+                'date' => Storage::disk('local')->lastModified($file),
+            ])
+            ->sortByDesc('date')
+            ->values()
+            ->all();
+    }
 
     protected function rules()
     {
@@ -25,6 +48,7 @@ class BackupRestore extends Component
     public function runBackup()
     {
         Artisan::call('backup:run');
+        $this->loadBackups();
         session()->flash('message', 'Backup created successfully.');
     }
 
@@ -65,6 +89,18 @@ class BackupRestore extends Component
         } else {
             session()->flash('message', 'Unable to open the backup file.');
         }
+    }
+
+    public function downloadBackup(string $path)
+    {
+        return Storage::disk('local')->download($path);
+    }
+
+    public function deleteBackup(string $path)
+    {
+        Storage::disk('local')->delete($path);
+        $this->loadBackups();
+        session()->flash('message', 'Backup deleted successfully.');
     }
 
     public function render()

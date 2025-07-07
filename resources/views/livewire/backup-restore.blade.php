@@ -11,6 +11,27 @@
         </button>
     </div>
 
+    @if (count($backups) > 0)
+        <div class="mt-6">
+            <h3 class="text-lg font-medium mb-2">Available Backups</h3>
+            <ul class="divide-y divide-gray-200">
+                @foreach ($backups as $backup)
+                    <li class="py-2 flex items-center justify-between">
+                        <span>{{ $backup['name'] }}</span>
+                        <div class="space-x-2">
+                            <button wire:click="downloadBackup('{{ $backup['path'] }}')" class="px-2 py-1 text-sm bg-gray-200 rounded">
+                                Download
+                            </button>
+                            <button wire:click="deleteBackup('{{ $backup['path'] }}')" class="px-2 py-1 text-sm bg-red-600 text-white rounded">
+                                Delete
+                            </button>
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <div class="mt-4">
         <form wire:submit.prevent="restore" class="space-y-3">
             <input type="file" wire:model="backupFile" class="block w-full" />
