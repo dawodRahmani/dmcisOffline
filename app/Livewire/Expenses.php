@@ -59,7 +59,7 @@ class Expenses extends Component
         ]);
 
         $this->reset(['title', 'description', 'amount', 'expense_date', 'payment_method']);
-        session()->flash('message', 'Expense created successfully.');
+        session()->flash('message', __('expense.expense_created'));
     }
 
     public function edit($id)
@@ -88,13 +88,13 @@ class Expenses extends Component
         ]);
 
         $this->reset(['title', 'description', 'amount', 'expense_date', 'payment_method', 'editingExpenseId', 'isEditing']);
-        session()->flash('message', 'Expense updated successfully.');
+        session()->flash('message', __('expense.expense_updated'));
     }
 
     public function delete($id)
     {
         Expense::find($id)->delete();
-        session()->flash('message', 'Expense deleted successfully.');
+        session()->flash('message', __('expense.expense_deleted'));
     }
 
     public function approve($id)
@@ -105,7 +105,7 @@ class Expenses extends Component
             'approved_by' => Auth::id(),
             'approved_at' => now()
         ]);
-        session()->flash('message', 'Expense approved successfully.');
+        session()->flash('message', __('expense.expense_approved'));
     }
 
     public function reject($id)
@@ -116,7 +116,7 @@ class Expenses extends Component
             'approved_by' => Auth::id(),
             'approved_at' => now()
         ]);
-        session()->flash('message', 'Expense rejected successfully.');
+        session()->flash('message', __('expense.expense_rejected'));
     }
 
     public function openReportModal()
