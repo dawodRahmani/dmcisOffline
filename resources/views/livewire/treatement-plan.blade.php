@@ -22,7 +22,7 @@
   </style>
    
     <div class="max-w-5xl mx-auto">
-        <h1 class="text-2xl font-bold text-center mb-2">Teeth chart</h1>
+        <h1 class="text-2xl font-bold text-center mb-2">{{ __('treatment_plan.teeth_chart') }}</h1>
         <h2 class="text-xl text-center mb-6 text-gray-600"></h2>
         <!-- Flash Messages -->
         @if (session()->has('message'))
@@ -42,7 +42,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <!-- Start Date -->
                 <div>
-                    <label for="start_date" class="block text-sm font-medium text-gray-700">Start Date</label>
+                    <label for="start_date" class="block text-sm font-medium text-gray-700">{{ __('treatment_plan.start_date') }}</label>
                     <input type="date" wire:model="start_date" id="start_date" 
                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
                     @error('start_date') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
@@ -50,7 +50,7 @@
 
                 <!-- End Date -->
                 <div>
-                    <label for="end_date" class="block text-sm font-medium text-gray-700">End Date</label>
+                    <label for="end_date" class="block text-sm font-medium text-gray-700">{{ __('treatment_plan.end_date') }}</label>
                     <input type="date" wire:model="end_date" id="end_date" 
                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
                     @error('end_date') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
@@ -58,10 +58,10 @@
 
                 <!-- Doctor -->
                 <div>
-                    <label for="doctor" class="block text-sm font-medium text-gray-700">Doctor</label>
+                    <label for="doctor" class="block text-sm font-medium text-gray-700">{{ __('treatment_plan.doctor') }}</label>
                     <select wire:model="doctor" id="doctor" 
                             class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                        <option value="">Select Doctor</option>
+                        <option value="">{{ __('treatment_plan.select_doctor') }}</option>
                         @foreach($doctors as $doctor)
                             <option value="{{ $doctor->id }}">{{ $doctor->name }}</option>
                         @endforeach
@@ -85,10 +85,10 @@
 
                 <!-- Status -->
                 <div>
-                    <label for="status" class="block text-sm font-medium text-gray-700">Status</label>
+                    <label for="status" class="block text-sm font-medium text-gray-700">{{ __('treatment_plan.status') }}</label>
                     <select wire:model="status" id="status" 
                             class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                        <option value="">Select Status</option>
+                        <option value="">{{ __('treatment_plan.select_status') }}</option>
                         @foreach($statuses as $status)
                             <option value="{{ $status }}">{{ ucfirst(str_replace('_', ' ', $status)) }}</option>
                         @endforeach
@@ -99,20 +99,20 @@
 
             <!-- Treatment Description -->
             <div class="mt-6">
-                <label for="treatment_description" class="block text-sm font-medium text-gray-700">Treatment Description</label>
+                <label for="treatment_description" class="block text-sm font-medium text-gray-700">{{ __('treatment_plan.treatment_description') }}</label>
                 <textarea wire:model="treatment_description" id="treatment_description" rows="3" 
                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                          placeholder="Enter a detailed description of the treatment plan..."></textarea>
+                          placeholder="{{ __('treatment_plan.treatment_description_placeholder') }}"></textarea>
                 @error('treatment_description') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
             </div>
 
             <!-- General Services Section -->
             <div class="mt-6">
                 <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-lg font-medium text-gray-900">Additional Services</h3>
+                    <h3 class="text-lg font-medium text-gray-900">{{ __('treatment_plan.additional_services') }}</h3>
                     <button wire:click="addGeneralService" 
                             class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
-                        Add Service
+                        {{ __('treatment_plan.add_service') }}
                     </button>
                 </div>
 
@@ -324,7 +324,7 @@
             
           </div>
           <button wire:click="SaveTreatement" class="mt-4 bg-blue-500  text-white px-4 py-2 rounded-md">
-            Save The Treatment
+            {{ __('treatment_plan.save_treatment') }}
           </button>
         </div>
       </div>
@@ -387,13 +387,13 @@
                 <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
                     <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                         <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
-                            Treatment for {{ $selectedQuadrant }}-{{ $selectedTeeth }}
+                            {{ __('treatment_plan.treatment_for') }} {{ $selectedQuadrant }}-{{ $selectedTeeth }}
                         </h3>
 
                         <div class="mb-4">
-                            <label for="treatmentNotes" class="block text-sm font-medium text-gray-700">Services</label>
+                            <label for="treatmentNotes" class="block text-sm font-medium text-gray-700">{{ __('treatment_plan.services') }}</label>
                             <select wire:model="servicesid" name="" id="" required>
-                                <option  value="">Select Treatment</option>
+                                <option  value="">{{ __('treatment_plan.select_treatment') }}</option>
                                 @foreach($services as $treatment)
                                     <option value="{{ $treatment->id }}">{{ $treatment->name }}</option>
                                 @endforeach
@@ -401,7 +401,7 @@
                         </div>
                         
                         <div class="mb-4">
-                            <label for="treatmentNotes" class="block text-sm font-medium text-gray-700">Notes</label>
+                            <label for="treatmentNotes" class="block text-sm font-medium text-gray-700">{{ __('treatment_plan.notes') }}</label>
                             <textarea wire:model="note" id="treatmentNotes" rows="4" 
                                       class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"></textarea>
                         </div>
@@ -410,11 +410,11 @@
                     <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
                         <button wire:click="addTreatement" type="button" 
                                 class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto sm:text-sm">
-                            Save
+                            {{ __('patient.save') }}
                         </button>
                         <button wire:click="closeModal" type="button" 
                                 class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
-                            Cancel
+                            {{ __('patient.cancel') }}
                         </button>
                     </div>
                 </div>
@@ -434,14 +434,14 @@
             <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
                 <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                     <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
-                        Add Service
+                        {{ __('treatment_plan.add_service') }}
                     </h3>
 
                     <div class="mb-4">
-                        <label for="servicesid" class="block text-sm font-medium text-gray-700">Service</label>
+                        <label for="servicesid" class="block text-sm font-medium text-gray-700">{{ __('treatment_plan.service') }}</label>
                         <select wire:model="servicesid" id="servicesid" 
                                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                            <option value="">Select Service</option>
+                            <option value="">{{ __('treatment_plan.select_service') }}</option>
                             @foreach($services as $service)
                                 <option value="{{ $service->id }}">{{ $service->name }}</option>
                             @endforeach
@@ -450,10 +450,10 @@
                     </div>
 
                     <div class="mb-4">
-                        <label for="note" class="block text-sm font-medium text-gray-700">Notes</label>
+                        <label for="note" class="block text-sm font-medium text-gray-700">{{ __('treatment_plan.notes') }}</label>
                         <textarea wire:model="note" id="note" rows="4" 
                                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                                  placeholder="Enter notes about this service..."></textarea>
+                                  placeholder="{{ __('treatment_plan.service_notes_placeholder') }}"></textarea>
                         @error('note') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
                 </div>
@@ -461,11 +461,11 @@
                 <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
                     <button wire:click="saveGeneralService" type="button" 
                             class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm">
-                        Save
+                        {{ __('patient.save') }}
                     </button>
                     <button wire:click="closeGeneralServiceModal" type="button" 
                             class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
-                        Cancel
+                        {{ __('patient.cancel') }}
                     </button>
                 </div>
             </div>

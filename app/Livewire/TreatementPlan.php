@@ -243,14 +243,14 @@ class TreatementPlan extends Component
                 'generalServices'
             ]);
 
-            session()->flash('message', 'Treatment plan and payment record created successfully!');
+            session()->flash('message', __('treatment_plan.plan_created_successfully'));
             
             // Redirect to patient show page
             return redirect()->route('patients.show', $this->recordId);
 
         } catch (\Exception $e) {
             \DB::rollBack();
-            session()->flash('error', 'Error creating treatment plan: ' . $e->getMessage());
+            session()->flash('error', __('treatment_plan.plan_create_error') . ' ' . $e->getMessage());
         }
     }
     public function hasDataForTooth($qu, $to)
