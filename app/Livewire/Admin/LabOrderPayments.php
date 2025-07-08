@@ -63,7 +63,7 @@ class LabOrderPayments extends Component
 
         $this->order->refresh();
         $this->isModalOpen = false;
-        session()->flash('message', 'Payment recorded successfully.');
+        session()->flash('message', __('lab.payment_recorded_successfully'));
     }
 
     public function downloadInvoice($paymentId)

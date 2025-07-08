@@ -1,16 +1,16 @@
 <div class="container mx-auto px-4 sm:px-6 lg:px-8">
     <div class="flex justify-between items-center mb-6">
-        <h1 class="text-2xl font-semibold text-gray-900">Order {{ $order->order_number }}</h1>
+        <h1 class="text-2xl font-semibold text-gray-900">{{ __('lab.order_number') }} {{ $order->order_number }}</h1>
         <div>
-            <a href="{{ route('LabOrders.edit', [$lab->id, $order->id]) }}" class="text-indigo-600 hover:text-indigo-900 mr-4">Edit</a>
-            <a href="{{ route('Laboratories.orders', $lab->id) }}" class="text-gray-600 hover:text-gray-900">Back</a>
+            <a href="{{ route('LabOrders.edit', [$lab->id, $order->id]) }}" class="text-indigo-600 hover:text-indigo-900 mr-4">{{ __('lab.edit') }}</a>
+            <a href="{{ route('Laboratories.orders', $lab->id) }}" class="text-gray-600 hover:text-gray-900">{{ __('lab.back') }}</a>
         </div>
     </div>
     <div class="bg-white shadow rounded-lg p-6 mb-4">
-        <p class="mb-2"><strong>Patient:</strong> {{ $order->patient->full_name ?? 'N/A' }}</p>
-        <p class="mb-2"><strong>Order Date:</strong> {{ $order->order_date->format('Y-m-d') }}</p>
-        <p class="mb-2"><strong>Due Date:</strong> {{ optional($order->due_date)->format('Y-m-d') }}</p>
-        <p class="mb-2"><strong>Status:</strong>
+        <p class="mb-2"><strong>{{ __('lab.patient') }}:</strong> {{ $order->patient->full_name ?? 'N/A' }}</p>
+        <p class="mb-2"><strong>{{ __('lab.order_date') }}:</strong> {{ $order->order_date->format('Y-m-d') }}</p>
+        <p class="mb-2"><strong>{{ __('lab.due_date') }}:</strong> {{ optional($order->due_date)->format('Y-m-d') }}</p>
+        <p class="mb-2"><strong>{{ __('lab.status') }}:</strong>
             @php
                 $color = match($order->status) {
                     'completed', 'delivered' => 'bg-green-100 text-green-800',
@@ -27,11 +27,11 @@
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Service</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Teeth</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Qty</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('lab.service') }}</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('lab.teeth') }}</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('lab.qty') }}</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('lab.price') }}</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('lab.total') }}</th>
                 </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
@@ -48,8 +48,8 @@
         </table>
     </div>
     <div class="mt-4">
-        <p class="text-sm">Subtotal: AFG{{ number_format($order->subtotal, 2) }}</p>
-        <p class="text-sm font-semibold">Total: AFG{{ number_format($order->total_amount, 2) }}</p>
+        <p class="text-sm">{{ __('lab.subtotal') }}: AFG{{ number_format($order->subtotal, 2) }}</p>
+        <p class="text-sm font-semibold">{{ __('lab.total') }}: AFG{{ number_format($order->total_amount, 2) }}</p>
     </div>
     <div class="mt-8">
         <livewire:admin.lab-order-payments :lab="$lab" :order="$order" />

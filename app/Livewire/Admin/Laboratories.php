@@ -92,7 +92,7 @@ class Laboratories extends Component
             ]
         );
 
-        session()->flash('message', $this->lab_id ? 'Laboratory updated.' : 'Laboratory created.');
+        session()->flash('message', __($this->lab_id ? 'lab.laboratory_updated' : 'lab.laboratory_created'));
         $this->closeModal();
     }
 
@@ -106,7 +106,7 @@ class Laboratories extends Component
     {
         Laboratory::find($this->lab_id)->delete();
         $this->isDeleteModalOpen = false;
-        session()->flash('message', 'Laboratory deleted.');
+        session()->flash('message', __('lab.laboratory_deleted'));
     }
 
     public function closeModal()

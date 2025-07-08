@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Lab Payment Invoice</title>
+    <title>{{ __('lab.lab_payment_invoice') }}</title>
     <style>
         body { font-family: Arial, sans-serif; font-size: 12px; }
         table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
@@ -24,17 +24,17 @@
         <p>{{ $setting->phone_number }} {{ $setting->email ? ' | ' . $setting->email : '' }}</p>
     </div>
 <div class="header">
-    <h2>Lab Payment #{{ $payment->id }}</h2>
-    <p>Laboratory: {{ $payment->laboratory->name }}</p>
-    <p>Patient: {{ $payment->order->patient->full_name ?? '' }}</p>
-    <p>Date: {{ $payment->payment_date->format('Y-m-d') }}</p>
+    <h2>{{ __('lab.lab_payment_number', ['id' => $payment->id]) }}</h2>
+    <p>{{ __('lab.laboratory_label') }}: {{ $payment->laboratory->name }}</p>
+    <p>{{ __('lab.patient') }}: {{ $payment->order->patient->full_name ?? '' }}</p>
+    <p>{{ __('lab.payment_date') }}: {{ $payment->payment_date->format('Y-m-d') }}</p>
 </div>
 <table>
     <tr>
-        <th>Order #</th>
-        <th>Total Amount</th>
-        <th>Paid To Date</th>
-        <th>Balance Due</th>
+        <th>{{ __('lab.order_number') }}</th>
+        <th>{{ __('lab.total_amount') }}</th>
+        <th>{{ __('lab.paid_to_date') }}</th>
+        <th>{{ __('lab.balance_due_label') }}</th>
     </tr>
     <tr>
         <td>{{ $payment->order->order_number }}</td>
@@ -44,8 +44,8 @@
     </tr>
 </table>
 @if($payment->notes)
-<p><strong>Notes:</strong> {{ $payment->notes }}</p>
+<p><strong>{{ __('lab.notes_label') }}:</strong> {{ $payment->notes }}</p>
 @endif
-<p>Generated on: {{ now()->format('Y-m-d H:i:s') }}</p>
+<p>{{ __('lab.generated_on') }}: {{ now()->format('Y-m-d H:i:s') }}</p>
 </body>
 </html>
