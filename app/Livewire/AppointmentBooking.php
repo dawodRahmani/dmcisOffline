@@ -24,9 +24,15 @@ class AppointmentBooking extends Component
         'status' => 'in:scheduled,completed,cancelled',
     ];
 
-    protected $messages = [
+    // protected $messages = [
+    //     'appointmentDate.after_or_equal' => __('appointment.date_future'),
+    // ];
+    public function messages()
+{
+    return [
         'appointmentDate.after_or_equal' => __('appointment.date_future'),
     ];
+}
 
     public function mount()
     {
