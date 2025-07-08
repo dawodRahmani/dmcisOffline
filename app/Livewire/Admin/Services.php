@@ -74,7 +74,7 @@ class Services extends Component
                 'base_price' => $this->base_price,
                 'is_active' => (bool) $this->is_active,
             ]);
-            session()->flash('message', 'Service updated successfully.');
+            session()->flash('message', __('service.service_updated'));
         } else {
             Service::create([
                 'code' => $this->code,
@@ -83,7 +83,7 @@ class Services extends Component
                 'base_price' => $this->base_price,
                 'is_active' => (bool) $this->is_active,
             ]);
-            session()->flash('message', 'Service created successfully.');
+            session()->flash('message', __('service.service_created'));
         }
 
         $this->closeModal();
@@ -99,7 +99,7 @@ class Services extends Component
     {
         Service::find($this->service_id)->delete();
         $this->isDeleteModalOpen = false;
-        session()->flash('message', 'Service deleted successfully.');
+        session()->flash('message', __('service.service_deleted'));
     }
 
     public function closeModal()
