@@ -25,7 +25,7 @@ class AppointmentBooking extends Component
     ];
 
     protected $messages = [
-        'appointmentDate.after_or_equal' => 'Appointment date must be today or a future date.',
+        'appointmentDate.after_or_equal' => __('appointment.date_future'),
     ];
 
     public function mount()
@@ -58,7 +58,7 @@ class AppointmentBooking extends Component
             ->doesntExist();
 
         if (!$isSlotAvailable) {
-            $this->addError('appointmentTime', 'This time slot is already booked. Please choose another time.');
+            $this->addError('appointmentTime', __('appointment.slot_unavailable'));
             return;
         }
 
@@ -74,14 +74,14 @@ class AppointmentBooking extends Component
             ]);
 
             DB::commit();
-            session()->flash('message', 'Appointment scheduled successfully!');
+            session()->flash('message', __('appointment.success_create'));
             $this->reset(['appointmentDate', 'appointmentTime', 'patientId', 'dentistId', 'status']);
             $this->loadAppointments();
 
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Appointment creation failed: ' . $e->getMessage());
-            session()->flash('error', 'Failed to schedule appointment. Please try again.');
+            session()->flash('error', __('appointment.error_create'));
         }
     }
 
@@ -91,10 +91,10 @@ class AppointmentBooking extends Component
             $appointment = Appointment::findOrFail($appointmentId);
             $appointment->update(['status' => $newStatus]);
             $this->loadAppointments();
-            session()->flash('message', 'Appointment status updated successfully!');
+            session()->flash('message', __('appointment.success_update'));
         } catch (\Exception $e) {
             Log::error('Appointment status update failed: ' . $e->getMessage());
-            session()->flash('error', 'Failed to update appointment status. Please try again.');
+            session()->flash('error', __('appointment.error_update'));
         }
     }
 
