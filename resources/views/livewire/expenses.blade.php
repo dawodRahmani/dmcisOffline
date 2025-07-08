@@ -11,31 +11,31 @@
             <li class="mr-2">
                 <button wire:click="$set('activeTab', 'general')"
                     class="inline-block p-4 {{ $activeTab === 'general' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700' }}">
-                    General Expenses
+                    {{ __('expense.tabs.general') }}
                 </button>
             </li>
             <li class="mr-2">
                 <button wire:click="$set('activeTab', 'clinic_purchase')"
                     class="inline-block p-4 {{ $activeTab === 'clinic_purchase' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700' }}">
-                    Clinic Purchases
+                    {{ __('expense.tabs.clinic_purchase') }}
                 </button>
             </li>
             <li class="mr-2">
                 <button wire:click="$set('activeTab', 'staff')"
                     class="inline-block p-4 {{ $activeTab === 'staff' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700' }}">
-                    Staff Expenses
+                    {{ __('expense.tabs.staff') }}
                 </button>
             </li>
         </ul>
         <button wire:click="openReportModal" class="px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600">
-            Download Report
+            {{ __('expense.download_report') }}
         </button>
     </div>
 
     <!-- Filters -->
     <div class="mb-6 grid grid-cols-1 md:grid-cols-4 gap-4">
         <div>
-            <input type="text" wire:model.live="search" placeholder="Search expenses..." class="w-full rounded-md border-gray-300 shadow-sm">
+            <input type="text" wire:model.live="search" placeholder="{{ __('expense.search_expenses') }}" class="w-full rounded-md border-gray-300 shadow-sm">
         </div>
         <div>
             <input type="date" wire:model.live="dateFrom" class="w-full rounded-md border-gray-300 shadow-sm">
@@ -45,55 +45,55 @@
         </div>
         <div>
             <select wire:model.live="statusFilter" class="w-full rounded-md border-gray-300 shadow-sm">
-                <option value="">All Status</option>
-                <option value="pending">Pending</option>
-                <option value="approved">Approved</option>
-                <option value="rejected">Rejected</option>
+                <option value="">{{ __('expense.all_status') }}</option>
+                <option value="pending">{{ __('expense.status_options.pending') }}</option>
+                <option value="approved">{{ __('expense.status_options.approved') }}</option>
+                <option value="rejected">{{ __('expense.status_options.rejected') }}</option>
             </select>
         </div>
     </div>
 
     <!-- Add/Edit Form -->
     <div class="mb-6 bg-white rounded-lg shadow p-6">
-        <h2 class="text-lg font-semibold mb-4">{{ $isEditing ? 'Edit Expense' : 'Add New Expense' }}</h2>
+        <h2 class="text-lg font-semibold mb-4">{{ $isEditing ? __('expense.edit_expense') : __('expense.add_new_expense') }}</h2>
         <form wire:submit="create">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Title</label>
+                    <label class="block text-sm font-medium text-gray-700">{{ __('expense.title') }}</label>
                     <input type="text" wire:model="title" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
                     @error('title') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Amount</label>
+                    <label class="block text-sm font-medium text-gray-700">{{ __('expense.amount') }}</label>
                     <input type="number" step="0.01" wire:model="amount" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
                     @error('amount') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Date</label>
+                    <label class="block text-sm font-medium text-gray-700">{{ __('expense.date') }}</label>
                     <input type="date" wire:model="expense_date" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
                     @error('expense_date') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Payment Method</label>
+                    <label class="block text-sm font-medium text-gray-700">{{ __('expense.payment_method') }}</label>
                     <select wire:model="payment_method" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
-                        <option value="">Select Payment Method</option>
-                        <option value="cash">Cash</option>
-                        <option value="bank_transfer">Bank Transfer</option>
-                        <option value="credit_card">Credit Card</option>
+                        <option value="">{{ __('expense.select_payment_method') }}</option>
+                        <option value="cash">{{ __('expense.cash') }}</option>
+                        <option value="bank_transfer">{{ __('expense.bank_transfer') }}</option>
+                        <option value="credit_card">{{ __('expense.credit_card') }}</option>
                     </select>
                     @error('payment_method') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                 </div>
                 <div class="md:col-span-2">
-                    <label class="block text-sm font-medium text-gray-700">Description</label>
+                    <label class="block text-sm font-medium text-gray-700">{{ __('expense.description') }}</label>
                     <textarea wire:model="description" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"></textarea>
                 </div>
             </div>
             <div class="mt-4 flex justify-end space-x-2">
                 @if($isEditing)
-                    <button type="button" wire:click="$reset(['isEditing', 'editingExpenseId'])" class="px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600">Cancel</button>
+                    <button type="button" wire:click="$reset(['isEditing', 'editingExpenseId'])" class="px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600">{{ __('expense.cancel') }}</button>
                 @endif
                 <button type="submit" class="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600">
-                    {{ $isEditing ? 'Update Expense' : 'Add Expense' }}
+                    {{ $isEditing ? __('expense.update_expense') : __('expense.add_expense') }}
                 </button>
             </div>
         </form>
@@ -102,17 +102,17 @@
     <!-- Expenses List -->
     <div class="bg-white rounded-lg shadow overflow-hidden">
         <div class="p-4">
-            <h2 class="text-lg font-semibold">Expenses List</h2>
+            <h2 class="text-lg font-semibold">{{ __('expense.expenses_list') }}</h2>
     </div>
     <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50">
                     <tr>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('expense.title') }}</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('expense.amount') }}</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('expense.date') }}</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('expense.status') }}</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('expense.actions') }}</th>
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
@@ -124,7 +124,7 @@
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <div class="text-sm text-gray-900">AFG{{ number_format($expense->amount, 2) }}</div>
-                                <div class="text-sm text-gray-500">{{ $expense->payment_method }}</div>
+                                <div class="text-sm text-gray-500">{{ __('expense.' . $expense->payment_method) }}</div>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <div class="text-sm text-gray-900">{{ $expense->expense_date->format('M d, Y') }}</div>
@@ -134,16 +134,16 @@
                                     {{ $expense->status === 'approved' ? 'bg-green-100 text-green-800' : 
                                        ($expense->status === 'rejected' ? 'bg-red-100 text-red-800' : 
                                         'bg-yellow-100 text-yellow-800') }}">
-                                    {{ ucfirst($expense->status) }}
+                                    {{ __('expense.status_options.' . $expense->status) }}
                                 </span>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                <button wire:click="edit({{ $expense->id }})" class="text-indigo-600 hover:text-indigo-900 mr-3">Edit</button>
+                                <button wire:click="edit({{ $expense->id }})" class="text-indigo-600 hover:text-indigo-900 mr-3">{{ __('expense.edit') }}</button>
                                 @if($expense->status === 'pending')
-                                    <button wire:click="approve({{ $expense->id }})" class="text-green-600 hover:text-green-900 mr-3">Approve</button>
-                                    <button wire:click="reject({{ $expense->id }})" class="text-red-600 hover:text-red-900 mr-3">Reject</button>
+                                    <button wire:click="approve({{ $expense->id }})" class="text-green-600 hover:text-green-900 mr-3">{{ __('expense.approve') }}</button>
+                                    <button wire:click="reject({{ $expense->id }})" class="text-red-600 hover:text-red-900 mr-3">{{ __('expense.reject') }}</button>
                                 @endif
-                                <button wire:click="delete({{ $expense->id }})" class="text-red-600 hover:text-red-900" onclick="return confirm('Are you sure?')">Delete</button>
+                                <button wire:click="delete({{ $expense->id }})" class="text-red-600 hover:text-red-900" onclick="return confirm('Are you sure?')">{{ __('expense.delete') }}</button>
                             </td>
                         </tr>
                     @endforeach
@@ -163,38 +163,38 @@
                 <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
                     <form wire:submit.prevent="downloadReport">
                         <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                            <h3 class="text-lg font-medium text-gray-900 mb-4">Generate Expense Report</h3>
+                            <h3 class="text-lg font-medium text-gray-900 mb-4">{{ __('expense.generate_expense_report') }}</h3>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700">From</label>
+                                    <label class="block text-sm font-medium text-gray-700">{{ __('expense.from') }}</label>
                                     <input type="date" wire:model="reportFrom" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700">To</label>
+                                    <label class="block text-sm font-medium text-gray-700">{{ __('expense.to') }}</label>
                                     <input type="date" wire:model="reportTo" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
                                 </div>
                             </div>
                             <div class="mb-4">
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Categories</label>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('expense.categories') }}</label>
                                 <div class="flex space-x-4">
                                     <label class="inline-flex items-center">
                                         <input type="checkbox" value="general" wire:model="reportCategories" class="rounded">
-                                        <span class="ml-2">General</span>
+                                        <span class="ml-2">{{ __('expense.general') }}</span>
                                     </label>
                                     <label class="inline-flex items-center">
                                         <input type="checkbox" value="clinic_purchase" wire:model="reportCategories" class="rounded">
-                                        <span class="ml-2">Clinic Purchases</span>
+                                        <span class="ml-2">{{ __('expense.clinic_purchases') }}</span>
                                     </label>
                                     <label class="inline-flex items-center">
                                         <input type="checkbox" value="staff" wire:model="reportCategories" class="rounded">
-                                        <span class="ml-2">Staff</span>
+                                        <span class="ml-2">{{ __('expense.staff') }}</span>
                                     </label>
                                 </div>
                             </div>
                         </div>
                         <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                            <button type="submit" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm">Generate</button>
-                            <button type="button" wire:click="closeReportModal" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">Cancel</button>
+                            <button type="submit" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm">{{ __('expense.generate') }}</button>
+                            <button type="button" wire:click="closeReportModal" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">{{ __('expense.cancel') }}</button>
                         </div>
                     </form>
                 </div>
