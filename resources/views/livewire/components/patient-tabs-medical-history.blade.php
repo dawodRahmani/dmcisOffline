@@ -2,7 +2,7 @@
     <!-- Add New Button -->
     <div class="mb-4">
         <button wire:click="openModal" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-            Add New Medical History
+            {{ __('patient.tab_titles.add_new_medical_history') }}
         </button>
     </div>
 
@@ -56,7 +56,7 @@
             <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white dark:bg-gray-800">
                 <div class="mt-3">
                     <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-gray-200 mb-4">
-                        {{ $editing ? 'Edit Medical History' : 'Add New Medical History' }}
+                        {{ $editing ? __('patient.tab_titles.edit_medical_history') : __('patient.tab_titles.add_new_medical_history') }}
                     </h3>
                     
                     <form wire:submit.prevent="save">

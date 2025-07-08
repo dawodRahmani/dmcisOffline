@@ -1,6 +1,6 @@
 <div>
     <div class="flex justify-between items-center mb-4">
-        <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200">Prescriptions</h3>
+        <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200">{{ __('patient.tab_titles.prescriptions') }}</h3>
         <button wire:click="openModal" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded">Create Prescription</button>
     </div>
 

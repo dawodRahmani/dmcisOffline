@@ -1,6 +1,6 @@
 <div class="space-y-6">
     <div class="flex justify-between items-center">
-        <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200">Medical Files & X-Rays</h3>
+        <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200">{{ __('patient.tab_titles.medical_files_xrays') }}</h3>
         <button wire:click="openModal" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800 text-white rounded-lg text-sm font-medium">
             Upload New File
         </button>

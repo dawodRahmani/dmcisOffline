@@ -3,7 +3,7 @@
         <!-- Header -->
         <div class="px-4 py-5 border-b border-gray-200 dark:border-gray-700 sm:px-6">
             <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-gray-100">
-                Treatment Plans
+                {{ __('patient.tab_titles.treatment_plans') }}
             </h3>
         </div>
 
