@@ -7,13 +7,13 @@
 
     <form wire:submit.prevent="save" class="space-y-4">
         <div>
-            <label class="block text-sm font-medium text-gray-700">Clinic Name</label>
+            <label class="block text-sm font-medium text-gray-700">{{ __('settings.clinic_name') }}</label>
             <input type="text" wire:model.defer="clinic_name" class="mt-1 block w-full rounded-md border-gray-300" />
             @error('clinic_name')<span class="text-red-600 text-sm">{{ $message }}</span>@enderror
         </div>
 
         <div>
-            <label class="block text-sm font-medium text-gray-700">Logo</label>
+            <label class="block text-sm font-medium text-gray-700">{{ __('settings.logo') }}</label>
             @if ($current_logo_path)
                 <img src="{{ Storage::url($current_logo_path) }}" alt="Logo" class="h-16 mb-2">
             @endif
@@ -22,19 +22,19 @@
         </div>
 
         <div>
-            <label class="block text-sm font-medium text-gray-700">Clinic Address</label>
+            <label class="block text-sm font-medium text-gray-700">{{ __('settings.clinic_address') }}</label>
             <input type="text" wire:model.defer="clinic_address" class="mt-1 block w-full rounded-md border-gray-300" />
             @error('clinic_address')<span class="text-red-600 text-sm">{{ $message }}</span>@enderror
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-                <label class="block text-sm font-medium text-gray-700">Phone Number</label>
+                <label class="block text-sm font-medium text-gray-700">{{ __('settings.phone_number') }}</label>
                 <input type="text" wire:model.defer="phone_number" class="mt-1 block w-full rounded-md border-gray-300" />
                 @error('phone_number')<span class="text-red-600 text-sm">{{ $message }}</span>@enderror
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700">Email</label>
+                <label class="block text-sm font-medium text-gray-700">{{ __('settings.email') }}</label>
                 <input type="email" wire:model.defer="email" class="mt-1 block w-full rounded-md border-gray-300" />
                 @error('email')<span class="text-red-600 text-sm">{{ $message }}</span>@enderror
             </div>
@@ -42,7 +42,7 @@
 
 
         <div class="text-right">
-            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md">Save Settings</button>
+            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md">{{ __('settings.save_settings') }}</button>
         </div>
     </form>
 </div>

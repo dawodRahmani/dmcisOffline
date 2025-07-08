@@ -53,7 +53,7 @@ class BackupRestore extends Component
 
         $this->loadBackups();
 
-        session()->flash('message', 'Backup created successfully.');
+        session()->flash('message', __('settings.backup_created'));
     }
 
     public function restore()
@@ -63,7 +63,7 @@ class BackupRestore extends Component
         ]);
     
         if (!$this->backupFile) {
-            session()->flash('message', 'Please select a backup file.');
+            session()->flash('message', __('settings.please_select_backup'));
             return;
         }
     
@@ -90,7 +90,7 @@ class BackupRestore extends Component
                     DB::unprepared(File::get($sqlFile->getRealPath()));
                 } catch (\Exception $e) {
                     Log::error('SQL Restore Failed: ' . $e->getMessage());
-                    session()->flash('message', 'Database restore failed.');
+                    session()->flash('message', __('settings.database_restore_failed'));
                     return;
                 }
             }
@@ -110,10 +110,10 @@ class BackupRestore extends Component
             File::delete($fullPath);
             File::deleteDirectory($extractPath);
     
-            session()->flash('message', 'Backup restored successfully.');
+            session()->flash('message', __('settings.backup_restored'));
         } else {
             Log::error('Restore failed: unable to open zip ' . $fullPath);
-            session()->flash('message', 'Unable to open the backup file.');
+            session()->flash('message', __('settings.unable_to_open_backup'));
         }
     }
     
@@ -132,9 +132,9 @@ public function deleteBackup(string $path)
     if (File::exists($fullPath)) {
         File::delete($fullPath);
         $this->loadBackups();
-        session()->flash('message', 'Backup deleted successfully.');
+        session()->flash('message', __('settings.backup_deleted'));
     } else {
-        session()->flash('error', 'Backup file not found.');
+        session()->flash('error', __('settings.backup_file_not_found'));
     }
 }
     public function render()
