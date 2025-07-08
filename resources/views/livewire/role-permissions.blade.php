@@ -2,15 +2,15 @@
     <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-3xl">
         <div class="bg-white shadow-md rounded-lg p-6">
             <div class="mb-4">
-                <label for="role" class="block text-sm font-medium text-gray-700">Select Role</label>
+                <label for="role" class="block text-sm font-medium text-gray-700">{{ __('access.select_role') }}</label>
                 <div class="flex gap-2">
                     <select id="role" wire:model="roleId" class="flex-1 mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                        <option value="">Choose role</option>
+                        <option value="">{{ __('access.choose_role') }}</option>
                         @foreach($roles as $role)
                             <option value="{{ $role->id }}">{{ ucfirst($role->name) }}</option>
                         @endforeach
                     </select>
-                    <button wire:click="loadRole" class="mt-1 px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">Load</button>
+                    <button wire:click="loadRole" class="mt-1 px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">{{ __('access.load') }}</button>
                 </div>
             </div>
 
@@ -25,7 +25,7 @@
                 </div>
 
                 <div class="mt-4">
-                    <button wire:click="save" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">Update Permissions</button>
+                    <button wire:click="save" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">{{ __('access.update_permissions') }}</button>
                 </div>
             @endif
 
