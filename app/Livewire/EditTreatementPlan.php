@@ -131,7 +131,7 @@ class EditTreatementPlan extends Component
             }
         });
 
-        session()->flash('message','Treatment updated successfully');
+        session()->flash('message', __('treatment_plan.plan_updated_successfully'));
         return redirect()->route('patients.show',$this->plan->patient_id);
     }
 
