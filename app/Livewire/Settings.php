@@ -56,7 +56,7 @@ class Settings extends Component
         }
 
         $this->current_logo_path = $setting->logo_path;
-        session()->flash('message', 'Settings updated successfully.');
+        session()->flash('message', __('settings.settings_updated'));
     }
 
     public function render()
