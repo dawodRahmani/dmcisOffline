@@ -155,7 +155,7 @@ class LabOrders extends Component
         }
 
         $this->isModalOpen = false;
-        session()->flash('message', 'Order created successfully.');
+        session()->flash('message', __('lab.order_created_successfully'));
     }
 }
 

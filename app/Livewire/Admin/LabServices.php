@@ -91,10 +91,10 @@ class LabServices extends Component
 
         if ($this->service_id) {
             LabService::find($this->service_id)->update($data);
-            session()->flash('message', 'Service updated.');
+            session()->flash('message', __('lab.service_updated'));
         } else {
             LabService::create($data);
-            session()->flash('message', 'Service created.');
+            session()->flash('message', __('lab.service_created'));
         }
 
         $this->closeModal();
@@ -110,7 +110,7 @@ class LabServices extends Component
     {
         LabService::find($this->service_id)->delete();
         $this->isDeleteModalOpen = false;
-        session()->flash('message', 'Service deleted.');
+        session()->flash('message', __('lab.service_deleted'));
     }
 
     public function closeModal()

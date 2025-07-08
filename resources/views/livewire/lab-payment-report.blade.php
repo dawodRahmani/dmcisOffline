@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Lab Payment Report</title>
+    <title>{{ __('lab.payment_report_title') }}</title>
     <style>
         body { font-family: Arial, sans-serif; font-size: 12px; }
         table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
@@ -22,15 +22,15 @@
         <p>{{ $setting->clinic_address }}</p>
         <p>{{ $setting->phone_number }} {{ $setting->email ? ' | ' . $setting->email : '' }}</p>
     </div>
-<h2>Payment Report for Order {{ $order->order_number }}</h2>
-<p>Patient: {{ $order->patient->full_name ?? '' }}</p>
-<p>Generated on: {{ now()->format('Y-m-d') }}</p>
+<h2>{{ __('lab.payment_report_for_order', ['number' => $order->order_number]) }}</h2>
+<p>{{ __('lab.patient') }}: {{ $order->patient->full_name ?? '' }}</p>
+<p>{{ __('lab.generated_on') }}: {{ now()->format('Y-m-d') }}</p>
 <table>
     <thead>
         <tr>
-            <th>Date</th>
-            <th>Amount</th>
-            <th>Method</th>
+            <th>{{ __('lab.payment_date') }}</th>
+            <th>{{ __('lab.amount') }}</th>
+            <th>{{ __('lab.method') }}</th>
         </tr>
     </thead>
     <tbody>
@@ -43,7 +43,7 @@
         @endforeach
     </tbody>
 </table>
-<p><strong>Total Paid:</strong> AFG{{ number_format($order->paid_amount,2) }}</p>
-<p><strong>Balance Due:</strong> AFG{{ number_format($order->balance_due,2) }}</p>
+<p><strong>{{ __('lab.total_paid') }}:</strong> AFG{{ number_format($order->paid_amount,2) }}</p>
+<p><strong>{{ __('lab.balance_due_label') }}:</strong> AFG{{ number_format($order->balance_due,2) }}</p>
 </body>
 </html>

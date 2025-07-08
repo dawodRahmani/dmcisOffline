@@ -80,7 +80,7 @@
                                 <label for="file_type" class="block text-sm font-medium text-gray-700 dark:text-gray-300">File Type</label>
                                 <select wire:model="file_type" id="file_type" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                                     <option value="xray">X-Ray</option>
-                                    <option value="lab_result">Lab Result</option>
+                                    <option value="lab_result">{{ __('lab.service') }}</option>
                                     <option value="other">Other</option>
                                 </select>
                                 @error('file_type') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
