@@ -4,6 +4,9 @@
 
   @php
         $setting = \App\Models\Setting::first();
+        $appName = $setting && is_string($setting->clinic_name)
+            ? $setting->clinic_name
+            : config('app.name');
     @endphp
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,7 +14,7 @@
     <link rel="icon" type="image/png" href="{{ asset('storage/' . $setting->logo_path) }}">
 @endif
 
-<title>{{ $setting->clinic_name ?? '' }}</title>
+<title>{{ $appName }}</title>
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fa">
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111827">
     @vite(['resources/css/app.css', 'resources/js/app.js'])

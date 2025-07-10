@@ -7,8 +7,9 @@
 
         @php
             $setting = \App\Models\Setting::first();
-            $appName = $setting->clinic_name ?? config('app.name', 'Laravel');
-        @endphp
+            $appName = $setting && is_string($setting->clinic_name)
+                ? $setting->clinic_name
+                : config('app.name', 'Laravel');        @endphp
         <title>{{ $appName }}</title>
 
         <!-- Fonts -->
