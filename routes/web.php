@@ -10,7 +10,9 @@ use Illuminate\Support\Facades\Artisan;
 
 Route::get('/', function () {
     return redirect()->route('login');
-}); 
+});
+
+Route::view('/about', 'about')->name('about');
 
 // Route::Post('/register', [\App\Http\Controllers\Authcontroller::class, 'register'])
 //     ->name('register');
