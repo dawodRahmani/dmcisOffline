@@ -24,9 +24,9 @@
                   <button onclick="toggleDropdown('langMenu')" class="px-3 py-2 bg-gray-800 dark:bg-gray-700 hover:bg-gray-700 dark:hover:bg-gray-600 rounded-lg text-gray-200 dark:text-gray-300 text-lg focus:outline-none">🌐</button>
                   {{-- Use higher z-index for dropdowns --}}
                   <div id="langMenu" class="absolute ltr:right-0 rtl:left-0  mt-2 w-32 bg-white dark:bg-gray-800 text-black dark:text-gray-200 rounded shadow-lg hidden z-50 ring-1 ring-black ring-opacity-5 dark:ring-gray-700">
-                      <a href="{{ route('setLocale', 'en') }}" class="block px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700">English</a>
-                      <a href="{{ route('setLocale', 'fa') }}" class="block px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700">فارسی</a>
-                      <a href="{{ route('setLocale', 'pa') }}" class="block px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700">بشتو</a>
+                      <a href="{{ route('setLocale', 'en') }}" class="block text-left px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700">English</a>
+                      <a href="{{ route('setLocale', 'fa') }}" class="block text-left px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700">فارسی</a>
+                      <a href="{{ route('setLocale', 'pa') }}" class="block text-left px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700">بشتو</a>
                   </div>
               </div>
 
@@ -46,7 +46,7 @@
                      aria-labelledby="user-menu-trigger"
                      tabindex="-1">
                      
-                    <a href="{{ route('profile') }}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700" role="menuitem" tabindex="-1">
+                    <a href="{{ route('profile') }}" class="block text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700" role="menuitem" tabindex="-1">
                         Account settings
                     </a>
                     <form method="POST" action="{{ route('logout') }}" role="none">
