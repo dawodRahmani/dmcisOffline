@@ -34,6 +34,7 @@ Route::get('/Appointment', [Appointment::class , 'index'])->name('Appointment.in
 Route::get('/Services', [Appointment::class , 'Services'])->name('Services.index'); // Add this line
 
 Route::get('/Users', [Appointment::class , 'Users'])->name('Users.index'); // Add this line
+Route::view('/profile', 'admin.profile')->name('profile');
 Route::get('/roles', function () {
     return view('admin.Roles');
 })->name('roles.index');
