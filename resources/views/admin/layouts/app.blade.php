@@ -49,10 +49,10 @@
         @yield('content')
 
     </div>
+    <x-footer />
 
         </main>
           <!-- Footer Section -->
-          <x-footer />
     </div>
 
     <!-- Add your JS files here -->

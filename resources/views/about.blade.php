@@ -10,17 +10,27 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
             <section>
                 <h2 class="text-2xl font-bold mb-4">About the Project</h2>
-                <p class="text-gray-700">This dashboard is built with Laravel and Livewire to provide a modern, reactive experience. It helps businesses manage daily operations efficiently while remaining easy to extend.</p>
+                <p class="text-gray-700">
+                    This dashboard is developed using Laravel and Livewire, offering a modern and reactive user experience. It is designed to streamline and simplify business operations, making it ideal for companies looking for an efficient and extendable management tool.
+
+                </p>
             </section>
 
             <section>
                 <h2 class="text-2xl font-bold mb-4">About the Developer</h2>
-                <p class="text-gray-700">Mohammad Dawod Rahmani is a Full-Stack Developer passionate about creating useful tools. He has extensive experience with Laravel and modern web stacks.</p>
+                <p class="text-gray-700">
+                    Mohammad Dawod Rahmani is a skilled Full-Stack Developer with a strong background in Laravel and modern web technologies. He is passionate about building practical and scalable solutions that meet real-world needs.                </p>
             </section>
 
             <section>
                 <h2 class="text-2xl font-bold mb-4">About Our Company</h2>
-                <p class="text-gray-700">Rahmani Web Solutions is a solo dev brand focused on helping small businesses succeed with clean and affordable web applications.</p>
+                <p class="text-gray-700">
+                    Hadafe Barter ICT is a technology company specializing in web development and a range of IT services. Our mission is to empower businesses by delivering clean, reliable, and affordable digital solutions tailored to their unique goals. Whether you're launching a new website, upgrading an internal system, or in need of ongoing tech support—we're here to help.
+                    Contact Us
+                    📧 Email: info@unionhook.com
+                    📞 Phone: +93 789498914
+                    🌐 Website: www.toptargettechnology.com / unionhook.com
+                </p>
             </section>
         </div>
     </div>
