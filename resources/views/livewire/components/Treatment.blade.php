@@ -11,28 +11,28 @@
         <div class="divide-y divide-gray-200 dark:divide-gray-700">
             @forelse($patient->treatement_plans as $plan)
                 <div class="p-4 hover:bg-gray-50 dark:hover:bg-gray-700">
-                    <div class="flex justify-between items-start">
-                        <div>
+                    <div class="flex flex-col sm:flex-row justify-between items-start">
+                        <div class="w-full sm:w-auto">
                             <h4 class="text-lg font-medium text-gray-900 dark:text-gray-100">
                                 Treatment Plan #{{ $plan->id }}
                             </h4>
                             <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
                                 {{ $plan->description }}
                             </p>
-                            <div class="mt-2 flex items-center space-x-4 text-sm text-gray-500 dark:text-gray-400">
-                                <div class="flex items-center">
+                            <div class="mt-2 flex flex-col sm:flex-row sm:items-center sm:space-x-4 text-sm text-gray-500 dark:text-gray-400">
+                                <div class="flex items-center mt-2 sm:mt-0">
                                     <svg class="h-5 w-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                     </svg>
                                     {{ $plan->start_date->format('M d, Y') }} - {{ $plan->end_date->format('M d, Y') }}
                                 </div>
-                                <div class="flex items-center">
+                                <div class="flex items-center mt-2 sm:mt-0">
                                     <svg class="h-5 w-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                     </svg>
                                     Dr. {{ $plan->doctor->name }}
                                 </div>
-                                <div class="flex items-center">
+                                <div class="flex items-center mt-2 sm:mt-0">
                                     <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
                                         {{ $plan->status === 'completed' ? 'bg-green-100 text-green-800' : 
                                            ($plan->status === 'in_progress' ? 'bg-blue-100 text-blue-800' : 
@@ -43,12 +43,12 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="text-right space-y-1">
+                        <div class="text-left sm:text-right space-y-1 mt-4 sm:mt-0">
                             <p class="text-lg font-semibold text-gray-900 dark:text-gray-100">
                                 AFG{{ number_format($plan->total_amount, 2) }}
                             </p>
                             <p class="text-sm text-gray-500 dark:text-gray-400">Total Amount</p>
-                            <div class="flex items-center justify-end space-x-2 mt-1">
+                            <div class="flex items-center justify-start sm:justify-end space-x-2 mt-1">
                                 <a href="{{ route('treatment-plan.edit', $plan->id) }}" class="text-blue-600 hover:text-blue-800" title="Edit">
                                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -68,7 +68,7 @@
                         <h5 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Treatment Items:</h5>
                         <div class="space-y-2">
                             @foreach($plan->treatement_plan_items as $item)
-                                <div class="flex justify-between items-center text-sm">
+                                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center text-sm">
                                     <div class="flex items-center">
                                         @if(!$item->is_general_service)
                                             <span class="mr-2 px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded">
@@ -77,7 +77,7 @@
                                         @endif
                                         <span>{{ $item->service->name }}</span>
                                     </div>
-                                    <span class="text-gray-600 dark:text-gray-400">AFG{{ number_format($item->services_price, 2) }}</span>
+                                    <span class="text-gray-600 dark:text-gray-400 mt-1 sm:mt-0">AFG{{ number_format($item->services_price, 2) }}</span>
                                 </div>
                             @endforeach
                         </div>

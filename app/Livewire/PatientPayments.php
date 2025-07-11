@@ -68,6 +68,19 @@ class PatientPayments extends Component
         }, 'invoice-' . $payment->id . '.pdf');
     }
 
+    public function printInvoice($paymentId)
+    {
+        $payment = Payment::with('treatmentPlan.patient')->findOrFail($paymentId);
+
+        $pdf = Pdf::loadView('livewire.thermal-invoice', [
+            'payment' => $payment,
+        ])->setPaper([0, 0, 226.77, 500], 'portrait');
+
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->output();
+        }, 'invoice-' . $payment->id . '.pdf');
+    }
+
     public function render()
     {
         return view('livewire.components.patient-tabs-payment');

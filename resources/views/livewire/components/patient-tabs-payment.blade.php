@@ -12,7 +12,7 @@
 
         <!-- Payment Summary -->
         <div class="px-4 py-5 sm:p-6">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                 <div class="bg-blue-50 dark:bg-blue-900 p-4 rounded-lg">
                     <h4 class="text-sm font-medium text-blue-800 dark:text-blue-200">Total Amount</h4>
                     <p class="mt-1 text-2xl font-semibold text-blue-900 dark:text-blue-100">
@@ -38,30 +38,30 @@
         <div class="divide-y divide-gray-200 dark:divide-gray-700">
             @forelse($patient->payments as $payment)
                 <div class="p-4 hover:bg-gray-50 dark:hover:bg-gray-700">
-                    <div class="flex justify-between items-start">
-                        <div>
+                    <div class="flex flex-col sm:flex-row justify-between items-start">
+                        <div class="w-full sm:w-auto">
                             <h4 class="text-lg font-medium text-gray-900 dark:text-gray-100">
                                 Payment #{{ $payment->id }}
                             </h4>
                             <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
                                 For Treatment Plan #{{ $payment->treatment_plan_id }}
                             </p>
-                            <div class="mt-2 flex items-center space-x-4 text-sm text-gray-500 dark:text-gray-400">
-                                <div class="flex items-center">
+                            <div class="mt-2 flex flex-col sm:flex-row sm:items-center sm:space-x-4 text-sm text-gray-500 dark:text-gray-400">
+                                <div class="flex items-center mt-2 sm:mt-0">
                                     <svg class="h-5 w-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                     </svg>
                                     {{ $payment->created_at->format('M d, Y') }}
                                 </div>
-                                <div class="flex items-center">
+                                <div class="flex items-center mt-2 sm:mt-0">
                                     <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $payment->status === 'paid' ? 'bg-green-100 text-green-800' : ($payment->status === 'partial' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800') }}">
                                         {{ ucfirst($payment->status) }}
                                     </span>
                                 </div>
                             </div>
                         </div>
-                        <div class="text-right space-y-2">
-                            <div class="space-y-1">
+                        <div class="text-left sm:text-right space-y-2 mt-4 sm:mt-0">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-x-4 gap-y-2">
                                 <div>
                                     <p class="text-sm text-gray-500 dark:text-gray-400">Total Amount</p>
                                     <p class="text-lg font-semibold text-gray-900 dark:text-gray-100">
@@ -81,9 +81,10 @@
                                     </p>
                                 </div>
                             </div>
-                            <div class="flex justify-end space-x-2">
+                            <div class="flex justify-start sm:justify-end space-x-2 mt-2">
                                 <button wire:click="openPaymentModal({{ $payment->id }})" class="px-3 py-1 bg-blue-600 text-white rounded text-sm">Record Payment</button>
                                 <button wire:click="downloadInvoice({{ $payment->id }})" class="px-3 py-1 bg-green-600 text-white rounded text-sm">Download Invoice</button>
+                                <button wire:click="printInvoice({{ $payment->id }})" class="px-3 py-1 bg-gray-600 text-white rounded text-sm">Print Invoice</button>
                             </div>
                         </div>
                     </div>

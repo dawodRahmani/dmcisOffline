@@ -56,10 +56,7 @@
               <span class="text-sm font-medium">{{ __('sidebar.appointments') }}</span>
           </a>
 
-          <a href="#" class="{{ $inactiveLink }} {{ $baseLink }}">
-              <span class="text-lg">👥</span>
-              <span class="text-sm font-medium">{{ __('sidebar.doctors') }}</span>
-          </a>
+          
           <a href="{{route('Services.index')}}" class="{{ request()->routeIs('Services.index') ? $activeLink : $inactiveLink }} {{ $baseLink }}">
                <span class="text-lg">🛠️</span> {{-- Changed icon --}}
               <span class="text-sm font-medium">{{ __('sidebar.services') }}</span>

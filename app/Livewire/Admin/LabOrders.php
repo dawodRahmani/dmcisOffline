@@ -31,6 +31,7 @@ class LabOrders extends Component
 
     public $isModalOpen = false;
     public $search = '';
+    public $patientSearch = '';
 
     public function mount(Laboratory $lab)
     {
@@ -61,7 +62,7 @@ class LabOrders extends Component
 
         return view('livewire.admin.lab-orders', [
             'orders' => $orders,
-            'patients' => Patient::all(),
+            'patients' => Patient::where('full_name', 'like', '%'.$this->patientSearch.'%')->get(),
             'services' => $this->lab->services()->where('is_active', true)->get(),
         ]);
     }

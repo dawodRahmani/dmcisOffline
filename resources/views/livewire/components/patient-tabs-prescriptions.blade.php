@@ -7,12 +7,12 @@
     <div class="bg-white dark:bg-gray-800 shadow-md rounded-lg overflow-hidden mb-6">
         <div class="divide-y divide-gray-200 dark:divide-gray-700">
             @forelse($prescriptions as $prescription)
-                <div class="p-4 flex justify-between items-start">
-                    <div>
+                <div class="p-4 flex flex-col sm:flex-row justify-between items-start">
+                    <div class="w-full sm:w-auto">
                         <p class="text-sm text-gray-500 dark:text-gray-400">{{ $prescription->date->format('Y-m-d') }}</p>
-                        <p class="text-gray-800 dark:text-gray-200">{{ \Illuminate\Support\Str::limit($prescription->instructions, 50) }}</p>
+                        <p class="text-gray-800 dark:text-gray-200 mt-1">{{ \Illuminate\Support\Str::limit($prescription->instructions, 50) }}</p>
                     </div>
-                    <button wire:click="downloadPdf({{ $prescription->id }})" class="px-3 py-1 bg-green-600 text-white rounded text-sm">Download PDF</button>
+                    <button wire:click="downloadPdf({{ $prescription->id }})" class="mt-2 sm:mt-0 px-3 py-1 bg-green-600 text-white rounded text-sm self-start sm:self-center">Download PDF</button>
                 </div>
             @empty
                 <div class="p-4 text-center text-gray-500 dark:text-gray-400">No prescriptions found.</div>
@@ -37,14 +37,14 @@
                         <div class="space-y-2">
                             <h4 class="font-semibold text-gray-800 dark:text-gray-200">Medications</h4>
                             @foreach($items as $index => $item)
-                                <div class="grid grid-cols-5 gap-2">
-                                    <input type="text" wire:model="items.{{ $index }}.medicine_name" placeholder="Medicine" class="col-span-1 border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
-                                    <input type="text" wire:model="items.{{ $index }}.dosage" placeholder="Dosage" class="col-span-1 border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
-                                    <input type="text" wire:model="items.{{ $index }}.frequency" placeholder="Frequency" class="col-span-1 border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
-                                    <input type="text" wire:model="items.{{ $index }}.duration" placeholder="Duration" class="col-span-1 border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
-                                    <input type="text" wire:model="items.{{ $index }}.note" placeholder="Note" class="col-span-1 border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
-                                    <button type="button" wire:click="removeItem({{ $index }})" class="text-red-500">&times;</button>
-                                    @error('items.'.$index.'.medicine_name') <span class="text-sm text-red-600">{{ $message }}</span> @enderror
+                                <div class="grid grid-cols-1 sm:grid-cols-6 gap-2 items-center">
+                                    <input type="text" wire:model="items.{{ $index }}.medicine_name" placeholder="Medicine" class="sm:col-span-1 border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                                    <input type="text" wire:model="items.{{ $index }}.dosage" placeholder="Dosage" class="sm:col-span-1 border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                                    <input type="text" wire:model="items.{{ $index }}.frequency" placeholder="Frequency" class="sm:col-span-1 border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                                    <input type="text" wire:model="items.{{ $index }}.duration" placeholder="Duration" class="sm:col-span-1 border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                                    <input type="text" wire:model="items.{{ $index }}.note" placeholder="Note" class="sm:col-span-1 border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                                    <button type="button" wire:click="removeItem({{ $index }})" class="text-red-500 justify-self-center sm:justify-self-auto">&times;</button>
+                                    @error('items.'.$index.'.medicine_name') <span class="text-sm text-red-600 sm:col-span-full">{{ $message }}</span> @enderror
                                 </div>
                             @endforeach
                             <button type="button" wire:click="addItem" class="mt-2 px-3 py-1 bg-gray-200 dark:bg-gray-700 text-sm rounded">Add Medicine</button>

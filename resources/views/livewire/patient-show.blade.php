@@ -63,7 +63,7 @@
             <div class="border-t border-gray-200 dark:border-gray-700">
                 <nav class="-mb-px flex flex-wrap justify-center sm:flex-nowrap sm:justify-start sm:overflow-x-auto">
                     @foreach($tabs as $key => $label)
-                        <button wire:click="setActiveTab('{{ $key }}')" 
+                        <button wire:click.prevent="setActiveTab('{{ $key }}')" 
                                 class="whitespace-nowrap sm:flex-shrink-0 py-4 px-4 border-b-2 font-medium text-sm focus:outline-none 
                                 {{ $activeTab === $key ? 'border-blue-500 text-blue-600 dark:border-blue-400 dark:text-blue-300' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300 dark:hover:border-gray-600' }}">
                             {{ $label }}

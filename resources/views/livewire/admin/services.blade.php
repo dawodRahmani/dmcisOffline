@@ -21,9 +21,9 @@
         @endif
 
         <!-- Services Table -->
-        <div class="bg-white shadow-md rounded-lg overflow-hidden">
+        <div class="bg-white shadow-md rounded-lg overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-gray-50">
+                <thead class="bg-gray-50 hidden sm:table-header-group">
                     <tr>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('service.code') }}</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('service.name') }}</th>
@@ -34,16 +34,16 @@
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
                     @foreach ($services as $service)
-                        <tr>
-                            <td class="px-6 py-4 whitespace-nowrap">{{ $service->code }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap">{{ $service->name }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap">AFG{{ number_format($service->base_price, 2) }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap">
+                        <tr class="block sm:table-row border-b sm:border-none">
+                            <td class="px-6 py-4 whitespace-nowrap block sm:table-cell" data-label="{{ __('service.code') }}">{{ $service->code }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap block sm:table-cell" data-label="{{ __('service.name') }}">{{ $service->name }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap block sm:table-cell" data-label="{{ __('service.base_price') }}">AFG{{ number_format($service->base_price, 2) }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap block sm:table-cell" data-label="{{ __('service.status') }}">
                                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $service->is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
                                     {{ $service->is_active ? __('service.active') : __('service.inactive') }}
                                 </span>
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium block sm:table-cell" data-label="{{ __('service.actions') }}">
                                 <button wire:click="edit({{ $service->id }})" class="text-indigo-600 hover:text-indigo-900 mr-3">{{ __('service.edit') }}</button>
                                 <button wire:click="delete({{ $service->id }})" class="text-red-600 hover:text-red-900">{{ __('service.delete') }}</button>
                             </td>
