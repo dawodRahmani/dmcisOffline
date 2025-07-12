@@ -14,6 +14,7 @@
 const langMenu = document.getElementById('langMenu');
 const accessControlTrigger = document.getElementById('access-control-trigger');
 const accessControlMenu = document.getElementById('access-control-menu');
+const notifMenu = document.getElementById('notifMenu');
 const htmlElement = document.documentElement;
 
     // --- Sidebar Logic ---
@@ -66,7 +67,7 @@ const htmlElement = document.documentElement;
 
     // Close all dropdowns except the one specified (if any)
     function closeAllDropdowns(excludeMenuId = null) {
-        const dropdowns = [langMenu, userMenuDropdown, accessControlMenu]; // Add any other dropdowns here
+        const dropdowns = [langMenu, userMenuDropdown, accessControlMenu, notifMenu]; // Add any other dropdowns here
         dropdowns.forEach(menu => {
             if (menu && menu.id !== excludeMenuId && !menu.classList.contains('hidden')) {
                 menu.classList.add('hidden');
@@ -93,6 +94,10 @@ const htmlElement = document.documentElement;
         // Close access control dropdown if click is outside
         if (accessControlMenu && !accessControlMenu.classList.contains('hidden') && !accessControlMenu.contains(event.target) && !(accessControlTrigger && accessControlTrigger.contains(event.target))) {
              toggleDropdown('access-control-menu');
+        }
+        // Close notification dropdown if click is outside
+        if (notifMenu && !notifMenu.classList.contains('hidden') && !notifMenu.contains(event.target) && !event.target.closest('[onclick^="toggleDropdown(\'notifMenu\'"]')) {
+             toggleDropdown('notifMenu');
         }
     });
 

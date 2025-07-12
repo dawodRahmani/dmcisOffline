@@ -30,6 +30,26 @@
                   </div>
               </div>
 
+              <!-- Notifications Dropdown -->
+              <div class="relative">
+                  <button onclick="toggleDropdown('notifMenu')" class="relative px-3 py-2 bg-gray-800 dark:bg-gray-700 hover:bg-gray-700 dark:hover:bg-gray-600 rounded-lg text-gray-200 dark:text-gray-300 text-lg focus:outline-none">
+                      🔔
+                      @php($count = auth()->user()->unreadNotifications()->count())
+                      @if($count)
+                          <span class="absolute -top-1 -right-1 bg-red-600 text-white rounded-full text-xs w-5 h-5 flex items-center justify-center">{{ $count }}</span>
+                      @endif
+                  </button>
+                  <div id="notifMenu" class="absolute ltr:right-0 rtl:left-0 mt-2 w-64 bg-white dark:bg-gray-800 text-black dark:text-gray-200 rounded shadow-lg hidden z-50 ring-1 ring-black ring-opacity-5 dark:ring-gray-700">
+                      @forelse(auth()->user()->unreadNotifications as $notification)
+                          <div class="px-4 py-2 text-sm border-b border-gray-200 dark:border-gray-700">
+                              {{ $notification->data['message'] ?? '' }}
+                          </div>
+                      @empty
+                          <div class="px-4 py-2 text-sm">{{ __('No notifications') }}</div>
+                      @endforelse
+                  </div>
+              </div>
+
               <!-- User Menu Dropdown -->
               <div class="relative">
                 <!-- Trigger Button -->
