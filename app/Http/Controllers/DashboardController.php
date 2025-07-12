@@ -14,6 +14,8 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        abort_unless(auth()->user()->can('dashboard.view'), 403);
+
         $now = Carbon::now();
         $monthStart = $now->copy()->startOfMonth();
         $monthEnd   = $now->copy()->endOfMonth();
