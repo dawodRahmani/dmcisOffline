@@ -5,6 +5,9 @@ namespace App\Livewire;
 use App\Models\Patient;
 use App\Models\User;
 use App\Models\Appointment;
+use App\Notifications\AppointmentNotification;
+use Illuminate\Support\Facades\Notification;
+use Carbon\Carbon;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -65,13 +68,22 @@ class PatientAppointments extends Component
         }
 
         try {
-            Appointment::create([
+            $appointment = Appointment::create([
                 'appointment_date' => $this->appointmentDate,
                 'appointment_time' => $this->appointmentTime,
                 'patient_id' => $this->patient->id,
                 'dentist_id' => $this->dentistId,
                 'status' => $this->status,
             ]);
+
+            $appointmentDateTime = Carbon::parse($this->appointmentDate.' '.$this->appointmentTime);
+            if ($appointmentDateTime->diffInHours(now()) >= 8) {
+                $message = 'New appointment scheduled for '.$appointmentDateTime->format('Y-m-d H:i');
+                $admins = User::role('admin')->get();
+                Notification::send($admins, new AppointmentNotification($appointment, $message));
+                $appointment->dentist?->notify(new AppointmentNotification($appointment, $message));
+                $appointment->patient?->notify(new AppointmentNotification($appointment, $message));
+            }
 
             $this->closeModal();
             session()->flash('message', 'Appointment scheduled successfully!');
