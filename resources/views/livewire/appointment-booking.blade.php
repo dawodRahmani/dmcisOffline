@@ -36,26 +36,40 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <!-- Patient -->
-            <div>
-                <label class="block text-sm font-medium text-gray-700">{{ __('appointment.patient') }}</label>
-                <select wire:model="patientId" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
-                    <option value="">{{ __('appointment.select_patient') }}</option>
-                    @foreach($patients as $patient)
-                        <option value="{{ $patient->id }}">{{ $patient->full_name }}</option>
-                    @endforeach
-                </select>
+            <div x-data="{ open: @entangle('showPatientDropdown') }" @click.away="open = false" class="relative">
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ __('appointment.patient') }}</label>
+                <input type="text" wire:model.live.debounce.300ms="patientSearch" @focus="open = true" 
+                       class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                <div x-show="open" class="absolute z-10 w-full mt-1 bg-white dark:bg-gray-700 rounded-md shadow-lg">
+                    <ul class="max-h-60 rounded-md py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm">
+                        @forelse($patients as $patient)
+                            <li wire:click="selectPatient({{ $patient->id }}, '{{ $patient->full_name }}')" class="text-gray-900 dark:text-white cursor-default select-none relative py-2 pl-3 pr-9 hover:bg-blue-500 hover:text-white">
+                                {{ $patient->full_name }}
+                            </li>
+                        @empty
+                            <li class="text-gray-500 cursor-default select-none relative py-2 pl-3 pr-9">{{ __('appointment.no_patients_found') }}</li>
+                        @endforelse
+                    </ul>
+                </div>
                 @error('patientId') <span class="text-sm text-red-600">{{ $message }}</span> @enderror
             </div>
 
             <!-- Dentist -->
-            <div>
-                <label class="block text-sm font-medium text-gray-700">{{ __('appointment.dentist') }}</label>
-                <select wire:model="dentistId" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
-                    <option value="">{{ __('appointment.select_dentist') }}</option>
-                    @foreach($dentists as $dentist)
-                        <option value="{{ $dentist->id }}">{{ $dentist->name }}</option>
-                    @endforeach
-                </select>
+            <div x-data="{ open: @entangle('showDentistDropdown') }" @click.away="open = false" class="relative">
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">{{ __('appointment.dentist') }}</label>
+                <input type="text" wire:model.live.debounce.300ms="dentistSearch" @focus="open = true"
+                       class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                <div x-show="open" class="absolute z-10 w-full mt-1 bg-white dark:bg-gray-700 rounded-md shadow-lg">
+                    <ul class="max-h-60 rounded-md py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm">
+                        @forelse($dentists as $dentist)
+                            <li wire:click="selectDentist({{ $dentist->id }}, '{{ $dentist->name }}')" class="text-gray-900 dark:text-white cursor-default select-none relative py-2 pl-3 pr-9 hover:bg-blue-500 hover:text-white">
+                                {{ $dentist->name }}
+                            </li>
+                        @empty
+                            <li class="text-gray-500 cursor-default select-none relative py-2 pl-3 pr-9">{{ __('appointment.no_dentists_found') }}</li>
+                        @endforelse
+                    </ul>
+                </div>
                 @error('dentistId') <span class="text-sm text-red-600">{{ $message }}</span> @enderror
             </div>
         </div>
@@ -86,8 +100,13 @@
         <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-6 space-y-4 lg:space-y-0">
             <h3 class="text-2xl font-bold text-gray-800 dark:text-white">{{ __('appointment.appointments') }}</h3>
             <div class="flex items-center space-x-4">
+                <label class="text-lg font-medium text-gray-700 dark:text-gray-300">{{ __('appointment.filter_by_date') }}</label>
+                <input type="date" wire:model.live="filterDate"
+                       class="rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:ring-blue-500 focus:border-blue-500 text-lg">
+            </div>
+            <div class="flex items-center space-x-4">
                 <label class="text-lg font-medium text-gray-700 dark:text-gray-300">{{ __('appointment.filter_by_status') }}</label>
-                <select wire:model="filterStatus" 
+                <select wire:model.live="filterStatus" 
                         class="rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:ring-blue-500 focus:border-blue-500 text-lg">
                     <option value="all">{{ __('appointment.all') }}</option>
                     <option value="scheduled">{{ __('appointment.scheduled') }}</option>
@@ -144,5 +163,6 @@
         </div>
     </div>
 </div>
+
 
         

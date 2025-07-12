@@ -15,6 +15,14 @@ class AppointmentBooking extends Component
     public $appointmentDate, $appointmentTime, $patientId, $dentistId, $status = 'scheduled';
     public $appointments;
     public $filterStatus = 'all';
+    public $filterDate;
+
+    public $patientSearch = '';
+    public $dentistSearch = '';
+    public $selectedPatientName = '';
+    public $selectedDentistName = '';
+    public $showPatientDropdown = false;
+    public $showDentistDropdown = false;
 
     protected $rules = [
         'appointmentDate' => 'required|date|after_or_equal:today',
@@ -24,15 +32,12 @@ class AppointmentBooking extends Component
         'status' => 'in:scheduled,completed,cancelled',
     ];
 
-    // protected $messages = [
-    //     'appointmentDate.after_or_equal' => __('appointment.date_future'),
-    // ];
     public function messages()
-{
-    return [
-        'appointmentDate.after_or_equal' => __('appointment.date_future'),
-    ];
-}
+    {
+        return [
+            'appointmentDate.after_or_equal' => __('appointment.date_future'),
+        ];
+    }
 
     public function mount()
     {
@@ -48,6 +53,10 @@ class AppointmentBooking extends Component
 
         if ($this->filterStatus !== 'all') {
             $query->where('status', $this->filterStatus);
+        }
+
+        if ($this->filterDate) {
+            $query->whereDate('appointment_date', $this->filterDate);
         }
 
         $this->appointments = $query->get();
@@ -82,7 +91,7 @@ class AppointmentBooking extends Component
 
             DB::commit();
             session()->flash('message', __('appointment.success_create'));
-            $this->reset(['appointmentDate', 'appointmentTime', 'patientId', 'dentistId', 'status']);
+            $this->reset(['appointmentDate', 'appointmentTime', 'patientId', 'dentistId', 'status', 'patientSearch', 'dentistSearch', 'selectedPatientName', 'selectedDentistName']);
             $this->loadAppointments();
 
         } catch (\Exception $e) {
@@ -110,11 +119,55 @@ class AppointmentBooking extends Component
         $this->loadAppointments();
     }
 
+    public function updatedFilterDate()
+    {
+        $this->loadAppointments();
+    }
+
+    public function updatedPatientSearch()
+    {
+        $this->showPatientDropdown = true;
+    }
+
+    public function selectPatient($id, $name)
+    {
+        $this->patientId = $id;
+        $this->selectedPatientName = $name;
+        $this->patientSearch = $name;
+        $this->showPatientDropdown = false;
+    }
+
+    public function updatedDentistSearch()
+    {
+        $this->showDentistDropdown = true;
+    }
+
+    public function selectDentist($id, $name)
+    {
+        $this->dentistId = $id;
+        $this->selectedDentistName = $name;
+        $this->dentistSearch = $name;
+        $this->showDentistDropdown = false;
+    }
+
     public function render()
     {
+        $patients = Patient::where('full_name', 'like', '%' . $this->patientSearch . '%')
+            ->select('id', 'full_name')
+            ->orderBy('full_name')
+            ->take(5)
+            ->get();
+
+        $dentists = User::where('rolename', 'doctor')
+            ->where('name', 'like', '%' . $this->dentistSearch . '%')
+            ->select('id', 'name')
+            ->orderBy('name')
+            ->take(5)
+            ->get();
+
         return view('livewire.appointment-booking', [
-            'patients' => Patient::select('id', 'full_name')->orderBy('full_name')->get(),
-            'dentists' => User::where('rolename', 'doctor')->select('id', 'name')->orderBy('name')->get(),
+            'patients' => $patients,
+            'dentists' => $dentists,
         ]);
     }
 }
