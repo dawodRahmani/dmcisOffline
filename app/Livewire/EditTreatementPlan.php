@@ -66,6 +66,7 @@ class EditTreatementPlan extends Component
 
     public function mount($planId)
     {
+        abort_unless(auth()->user()->can('treatment_plan.edit'), 403);
         $this->planId = $planId;
         $this->plan = Treatement_plan::with('treatement_plan_items','payment')->findOrFail($planId);
         $this->start_date = $this->plan->start_date->format('Y-m-d');

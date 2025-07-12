@@ -51,7 +51,7 @@ class ManagePatients extends Component
 
     public function mount()
     {
-        abort_unless(auth()->user()->can('view patient'), 403);
+        abort_unless(auth()->user()->can('patient.view'), 403);
     }
    
     public function save()

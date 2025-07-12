@@ -17,6 +17,11 @@ class Roles extends Component
     public $isDeleteModalOpen = false;
     public $search = '';
 
+    public function mount()
+    {
+        abort_unless(auth()->user()->can('role.view'), 403);
+    }
+
     protected function rules()
     {
         return [

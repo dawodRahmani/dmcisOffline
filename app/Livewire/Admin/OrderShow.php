@@ -13,6 +13,7 @@ class OrderShow extends Component
 
     public function mount(Laboratory $lab, LabOrder $order)
     {
+        abort_unless(auth()->user()->can('lab.orders.view'), 403);
         $this->lab = $lab;
         $this->order = $order->load(['patient', 'items.service']);
     }

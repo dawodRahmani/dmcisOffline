@@ -16,7 +16,7 @@ class PatientShow extends Component
 
     public function mount($patient)
     {
-        abort_unless(auth()->user()->can('view patient'), 403);
+        abort_unless(auth()->user()->can('patient.view'), 403);
         if (is_numeric($patient)) {
             $this->patient = Patient::with([
                 'treatement_plans.treatement_plan_items.service',

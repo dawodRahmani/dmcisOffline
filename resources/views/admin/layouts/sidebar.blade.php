@@ -31,7 +31,7 @@
             </span> {{-- Slightly larger icons --}}
               <span class="text-sm font-medium">{{ __('sidebar.dashboard') }}</span>
           </a>
-          @can('view patient')
+          @can('patient.view')
 
           <a href="{{ route('patients.index') }}" class="{{ request()->routeIs('patients.*') ? $activeLink : $inactiveLink }} {{ $baseLink }}">
               <span class="text-lg">
@@ -45,6 +45,7 @@
               <span class="text-sm font-medium">{{ __('sidebar.patient_management') }}</span>
           </a>
           @endcan
+          @can('appointment.view')
           <a href="{{route('Appointment.index')}}" class="{{ request()->routeIs('Appointment.*', 'treatment-plan.*') ? $activeLink : $inactiveLink }} {{ $baseLink }}">
               <span class="text-lg">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
@@ -55,16 +56,22 @@
               </span>
               <span class="text-sm font-medium">{{ __('sidebar.appointments') }}</span>
           </a>
+          @endcan
 
           
+          @can('service.view')
           <a href="{{route('Services.index')}}" class="{{ request()->routeIs('Services.index') ? $activeLink : $inactiveLink }} {{ $baseLink }}">
                <span class="text-lg">🛠️</span> {{-- Changed icon --}}
               <span class="text-sm font-medium">{{ __('sidebar.services') }}</span>
           </a>
+          @endcan
+          @can('lab.view')
           <a href="{{ route('Laboratories.index') }}" class="{{ request()->routeIs('Laboratories.*', 'LabOrders.*') ? $activeLink : $inactiveLink }} {{ $baseLink }}">
                <span class="text-lg">🏭</span>
                <span class="text-sm font-medium">{{ __('sidebar.labs') }}</span>
           </a>
+          @endcan
+          @can('user.view')
           <div class="relative">
             <button id="access-control-trigger" class="{{ request()->routeIs('Users.index','roles.index','permissions.index','role-permissions.index') ? $activeLink : $inactiveLink }} {{ $baseLink }} w-full">
                 <span class="text-lg">🛡️</span>
@@ -94,7 +101,9 @@
                 </a>
             </div>
           </div>
+          @endcan
 
+            @can('expense.view')
             <a href="{{ route('expense.index') }}" class="{{ request()->routeIs('expense.index') ? $activeLink : $inactiveLink }} {{ $baseLink }}">
                 <span class="text-lg">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
@@ -104,11 +113,14 @@
               </span>
                 <span class="text-sm font-medium">{{ __('sidebar.expense') }}</span>
             </a>
+            @endcan
 
+            @can('setting.view')
             <a href="{{ route('settings.index') }}" class="{{ request()->routeIs('settings.index') ? $activeLink : $inactiveLink }} {{ $baseLink }}">
                 <span class="text-lg">⚙️</span>
                 <span class="text-sm font-medium">{{ __('sidebar.settings') }}</span>
             </a>
+            @endcan
         </nav>
     </aside>
 

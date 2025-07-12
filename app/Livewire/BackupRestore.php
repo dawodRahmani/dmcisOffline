@@ -20,6 +20,7 @@ class BackupRestore extends Component
 
     public function mount()
     {
+        abort_unless(auth()->user()->can('backup.view'), 403);
         $this->loadBackups();
     }
 

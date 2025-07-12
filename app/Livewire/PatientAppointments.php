@@ -33,6 +33,7 @@ class PatientAppointments extends Component
 
     public function mount(Patient $patient)
     {
+        abort_unless(auth()->user()->can('appointment.view'), 403);
         $this->patient = $patient;
     }
 

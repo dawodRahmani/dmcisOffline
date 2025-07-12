@@ -33,6 +33,7 @@ class PatientFiles extends Component
 
     public function mount($patient)
     {
+        abort_unless(auth()->user()->can('patient.files.view'), 403);
         if (is_numeric($patient)) {
             $this->patient = Patient::findOrFail($patient);
         } else {

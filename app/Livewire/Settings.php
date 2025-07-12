@@ -19,6 +19,7 @@ class Settings extends Component
 
     public function mount()
     {
+        abort_unless(auth()->user()->can('setting.view'), 403);
         $setting = Setting::first();
         if ($setting) {
             $this->clinic_name = $setting->clinic_name;

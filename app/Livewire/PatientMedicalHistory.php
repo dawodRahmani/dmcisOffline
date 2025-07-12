@@ -33,6 +33,7 @@ class PatientMedicalHistory extends Component
 
     public function mount(Patient $patient)
     {
+        abort_unless(auth()->user()->can('patient.medical_history.view'), 403);
         $this->patient = $patient;
     }
 

@@ -20,6 +20,7 @@ class PatientPayments extends Component
 
     public function mount(Patient $patient)
     {
+        abort_unless(auth()->user()->can('payment.view'), 403);
         $this->patient = Patient::with(['payments'])->find($patient->id);
     }
 

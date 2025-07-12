@@ -40,6 +40,7 @@ class Expenses extends Component
 
     public function mount()
     {
+        abort_unless(auth()->user()->can('expense.view'), 403);
         $this->expense_date = now()->format('Y-m-d');
     }
 

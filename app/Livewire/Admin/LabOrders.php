@@ -35,6 +35,7 @@ class LabOrders extends Component
 
     public function mount(Laboratory $lab)
     {
+        abort_unless(auth()->user()->can('lab.orders.view'), 403);
         $this->lab = $lab;
     }
 
