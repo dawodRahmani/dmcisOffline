@@ -32,6 +32,7 @@ class Users extends Component
 
     public function mount()
     {
+        abort_unless(auth()->user()->can('user.view'), 403);
         $this->roles = Role::pluck('name')->toArray();
     }
 

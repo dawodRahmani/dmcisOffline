@@ -34,6 +34,7 @@ class PatientFollowUps extends Component
 
     public function mount($patientId)
     {
+        abort_unless(auth()->user()->can('patient.follow_ups.view'), 403);
         $this->patientId = $patientId;
     }
 

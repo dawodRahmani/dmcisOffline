@@ -27,6 +27,7 @@ class LabServices extends Component
 
     public function mount(Laboratory $lab)
     {
+        abort_unless(auth()->user()->can('lab.services.view'), 403);
         $this->lab = $lab;
     }
 

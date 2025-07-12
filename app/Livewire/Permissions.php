@@ -17,6 +17,11 @@ class Permissions extends Component
     public $isDeleteModalOpen = false;
     public $search = '';
 
+    public function mount()
+    {
+        abort_unless(auth()->user()->can('permission.view'), 403);
+    }
+
     protected function rules()
     {
         return [

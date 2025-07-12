@@ -27,6 +27,7 @@ class OrderEdit extends Component
 
     public function mount(Laboratory $lab, LabOrder $order)
     {
+        abort_unless(auth()->user()->can('lab.orders.edit'), 403);
         $this->lab = $lab;
         $this->order = $order->load('items');
         $this->patient_id = $order->patient_id;

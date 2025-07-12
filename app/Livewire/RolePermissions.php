@@ -16,6 +16,7 @@ class RolePermissions extends Component
 
     public function mount()
     {
+        abort_unless(auth()->user()->can('role.edit'), 403);
         $this->roles = Role::all();
         $this->permissions = Permission::all();
     }

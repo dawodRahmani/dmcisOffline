@@ -28,6 +28,7 @@ class PatientPrescriptions extends Component
 
     public function mount(Patient $patient)
     {
+        abort_unless(auth()->user()->can('prescription.view'), 403);
         $this->patient = $patient;
         $this->prescriptionDate = now()->format('Y-m-d');
         $this->items = [

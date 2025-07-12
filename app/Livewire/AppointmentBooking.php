@@ -36,6 +36,7 @@ class AppointmentBooking extends Component
 
     public function mount()
     {
+        abort_unless(auth()->user()->can('appointment.view'), 403);
         $this->loadAppointments();
     }
 
