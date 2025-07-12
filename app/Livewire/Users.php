@@ -174,7 +174,7 @@ class Users extends Component
     public function render()
     {
 
-        $users = User::when($this->search, function ($query) {
+        $users = User::whereNull('deleted_at')->when($this->search, function ($query) {
             $query->where('name', 'like', '%' . $this->search . '%')
                   ->orWhere('email', 'like', '%' . $this->search . '%')
                   ->orWhere('rolename', 'like', '%' . $this->search . '%');
