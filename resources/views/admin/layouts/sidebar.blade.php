@@ -75,8 +75,8 @@
           <div class="relative">
             <button id="access-control-trigger" class="{{ request()->routeIs('Users.index','roles.index','permissions.index','role-permissions.index') ? $activeLink : $inactiveLink }} {{ $baseLink }} w-full">
                 <span class="text-lg">🛡️</span>
-                <span class="text-sm font-medium flex-1 text-left">{{ __('sidebar.access_control') }}</span>
-                <span class="text-xs ml-auto">▼</span>
+                <span class="text-sm font-medium flex-1 text-left rtl:text-right">{{ __('sidebar.access_control') }}  ▼</span>
+                {{-- <span class="text-xs "></span> --}}
             </button>
             <div id="access-control-menu" class="hidden flex flex-col mt-1 ltr:ml-2 rtl:mr-2">
                 <a href="{{route('Users.index')}}" class="{{ request()->routeIs('Users.index') ? $activeLink : $inactiveLink }} flex items-center gap-3 p-2 rounded-lg transition text-white">
