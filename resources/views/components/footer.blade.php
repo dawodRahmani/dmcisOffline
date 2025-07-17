@@ -3,7 +3,7 @@
         <p class="text-sm">&copy; {{ date('Y') }} Hadafe Barter ICT</p>
         <div class="flex items-center space-x-4">
             <a href="{{ route('about') }}" class="text-sm hover:underline">About Us</a>
-            <a href="mailto:info@toptargettechnology.com" class="text-sm hover:underline">info@toptargettechnology.com</a>
+            <a href="mailto:info@toptargettechnology.com" target="blank" class="text-sm hover:underline">info@toptargettechnology.com</a>
             <a href="https://www.facebook.com/toptargetict" class="text-sm hover:underline">Facebook</a>
         </div>
     </div>
