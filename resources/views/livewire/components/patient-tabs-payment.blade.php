@@ -14,19 +14,19 @@
         <div class="px-4 py-5 sm:p-6">
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                 <div class="bg-blue-50 dark:bg-blue-900 p-4 rounded-lg">
-                    <h4 class="text-sm font-medium text-blue-800 dark:text-blue-200">Total Amount</h4>
+                    <h4 class="text-sm font-medium text-blue-800 dark:text-blue-200">{{ __('patient.total_amount') }}</h4>
                     <p class="mt-1 text-2xl font-semibold text-blue-900 dark:text-blue-100">
                         AFG{{ number_format($patient->payments->sum('total_amount'), 2) }}
                     </p>
                 </div>
                 <div class="bg-green-50 dark:bg-green-900 p-4 rounded-lg">
-                    <h4 class="text-sm font-medium text-green-800 dark:text-green-200">Paid Amount</h4>
+                    <h4 class="text-sm font-medium text-green-800 dark:text-green-200">{{ __('patient.paid_amount') }}</h4>
                     <p class="mt-1 text-2xl font-semibold text-green-900 dark:text-green-100">
                         AFG{{ number_format($patient->payments->sum('paid_amount'), 2) }}
                     </p>
                 </div>
                 <div class="bg-yellow-50 dark:bg-yellow-900 p-4 rounded-lg">
-                    <h4 class="text-sm font-medium text-yellow-800 dark:text-yellow-200">Remaining Amount</h4>
+                    <h4 class="text-sm font-medium text-yellow-800 dark:text-yellow-200">{{ __('patient.remaining_amount') }}</h4>
                     <p class="mt-1 text-2xl font-semibold text-yellow-900 dark:text-yellow-100">
                         AFG{{ number_format($patient->payments->sum('remaining_amount'), 2) }}
                     </p>
@@ -41,10 +41,10 @@
                     <div class="flex flex-col sm:flex-row justify-between items-start">
                         <div class="w-full sm:w-auto">
                             <h4 class="text-lg font-medium text-gray-900 dark:text-gray-100">
-                                Payment #{{ $payment->id }}
+                                {{ __('patient.payment_number', ['id' => $payment->id]) }}
                             </h4>
                             <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                                For Treatment Plan #{{ $payment->treatment_plan_id }}
+                                {{ __('patient.for_treatment_plan_number', ['id' => $payment->treatment_plan_id]) }}
                             </p>
                             <div class="mt-2 flex flex-col sm:flex-row sm:items-center sm:space-x-4 text-sm text-gray-500 dark:text-gray-400">
                                 <div class="flex items-center mt-2 sm:mt-0">
@@ -75,29 +75,29 @@
                                     </p>
                                 </div>
                                 <div>
-                                    <p class="text-sm text-gray-500 dark:text-gray-400">Remaining</p>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">{{ __('patient.remaining') }}</p>
                                     <p class="text-lg font-semibold text-yellow-600 dark:text-yellow-400">
                                         AFG{{ number_format($payment->remaining_amount, 2) }}
                                     </p>
                                 </div>
                             </div>
                             <div class="flex justify-start sm:justify-end space-x-2 mt-2">
-                                <button wire:click="openPaymentModal({{ $payment->id }})" class="px-3 py-1 bg-blue-600 text-white rounded text-sm">Record Payment</button>
-                                <button wire:click="downloadInvoice({{ $payment->id }})" class="px-3 py-1 bg-green-600 text-white rounded text-sm">Download Invoice</button>
-                                <button wire:click="printInvoice({{ $payment->id }})" class="px-3 py-1 bg-gray-600 text-white rounded text-sm">Print Invoice</button>
+                                <button wire:click="openPaymentModal({{ $payment->id }})" class="px-3 py-1 bg-blue-600 text-white rounded text-sm">{{ __('patient.record_payment') }}</button>
+                                <button wire:click="downloadInvoice({{ $payment->id }})" class="px-3 py-1 bg-green-600 text-white rounded text-sm">{{ __('patient.download_invoice') }}</button>
+                                <button wire:click="printInvoice({{ $payment->id }})" class="px-3 py-1 bg-gray-600 text-white rounded text-sm">{{ __('patient.print_invoice') }}</button>
                             </div>
                         </div>
                     </div>
                     @if($payment->notes)
                         <div class="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                            <p class="font-medium">Notes:</p>
+                            <p class="font-medium">{{ __('patient.notes_label') }}</p>
                             <p>{{ $payment->notes }}</p>
                         </div>
                     @endif
                 </div>
             @empty
                 <div class="p-4 text-center text-gray-500 dark:text-gray-400">
-                    No payment records found for this patient.
+                    {{ __('patient.no_payment_records') }}
                 </div>
             @endforelse
         </div>
@@ -113,17 +113,17 @@
                     <form wire:submit.prevent="processPayment">
                         <div class="bg-white dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                             <div class="mb-4">
-                                <h3 class="text-lg font-medium text-gray-900 dark:text-gray-200">Add Payment</h3>
+                                <h3 class="text-lg font-medium text-gray-900 dark:text-gray-200">{{ __('patient.add_payment') }}</h3>
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Amount</label>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('patient.amount') }}</label>
                                 <input type="number" step="0.01" wire:model="paymentAmount" class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
                                 @error('paymentAmount') <span class="text-sm text-red-600">{{ $message }}</span> @enderror
                             </div>
                         </div>
                         <div class="bg-gray-50 dark:bg-gray-700 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                            <button type="submit" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm">Save</button>
-                            <button type="button" wire:click="closePaymentModal" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">Cancel</button>
+                            <button type="submit" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm">{{ __('patient.save') }}</button>
+                            <button type="button" wire:click="closePaymentModal" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">{{ __('patient.cancel') }}</button>
                         </div>
                     </form>
                 </div>

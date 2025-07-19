@@ -12,10 +12,7 @@
                    
                 </div>
             </div>
-<script>
-    window.Livewire
 
-</script>
             <!-- Filters -->
             <div class="mb-4 flex flex-col md:flex-row md:items-end gap-4">
     <div class="flex-1 flex items-center">
