@@ -18,10 +18,54 @@
     <form wire:submit.prevent="createAppointment" class="space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <!-- Date -->
-            <div>
+<link type="text/css" rel="stylesheet" href="{{ asset('shamsi_calender/css/persianDatepicker-default.css') }}" />
+<script type="text/javascript" src="{{ asset('shamsi_calender/js/jquery-1.10.1.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('shamsi_calender/js/persianDatepicker.min.js') }}"></script>
+            <div x-data @shamsi-datepicker-ready.window="shamsiDatePicker('#shamsi-datepicker')">
                 <label class="block text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">{{ __('appointment.appointment_date') }}</label>
-                <input type="date" wire:model="appointmentDate"
-                       class="mt-1 block w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:ring-blue-500 focus:border-blue-500 text-lg">
+                @if($calendar_type === 'shamsi')
+                    <input type="text" id="input1" wire:model="appointmentDate" wire:ignore
+                           class="mt-1 block w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:ring-blue-500 focus:border-blue-500 text-lg">
+                <script type="text/javascript">
+                    $(function() {
+                        $("#input1, #span1").persianDatepicker();       
+                    });
+                $("#input1").persianDatepicker({
+     months: ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"],
+        dowTitle: ["شنبه", "یکشنبه", "دوشنبه", "سه شنبه", "چهارشنبه", "پنج شنبه", "جمعه"],
+        shortDowTitle: ["ش", "ی", "د", "س", "چ", "پ", "ج"],
+        showGregorianDate: !1,
+        persianNumbers: !0,
+        formatDate: "YYYY/MM/DD",
+        selectedBefore: !1,
+        selectedDate: null,
+        startDate: null,
+        endDate: null,
+        prevArrow: '\u25c4',
+        nextArrow: '\u25ba',
+        theme: 'default',
+        alwaysShow: !1,
+        selectableYears: null,
+        selectableMonths: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        cellWidth: 25, // by px
+        cellHeight: 20, // by px
+        fontSize: 13, // by px                
+        isRTL: !1,
+        calendarPosition: {
+            x: 0,
+            y: 0,
+        },
+        onShow: function () { },
+        onHide: function () { },
+        onSelect: function () { },
+        onRender: function () { }
+});
+                </script>
+
+                           @else
+                    <input type="date" wire:model="appointmentDate"
+                           class="mt-1 block w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:ring-blue-500 focus:border-blue-500 text-lg">
+                @endif
                 @error('appointmentDate') <span class="text-sm text-red-600 dark:text-red-400">{{ $message }}</span> @enderror
             </div>
 
@@ -163,6 +207,8 @@
         </div>
     </div>
 </div>
+
+
 
 
         

@@ -12,5 +12,6 @@ class Setting extends Model
         'clinic_address',
         'phone_number',
         'email',
+        'calendar_type',
     ];
 }

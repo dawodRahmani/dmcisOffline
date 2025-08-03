@@ -1,0 +1,33 @@
+
+.shamsi-datepicker-container {
+  position: absolute;
+  background-color: white;
+  border: 1px solid #ccc;
+  z-index: 1000;
+  display: none;
+}
+
+.shamsi-datepicker-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px;
+  background-color: #f0f0f0;
+}
+
+.shamsi-datepicker-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  padding: 5px;
+}
+
+.shamsi-datepicker-days div {
+  text-align: center;
+  padding: 5px;
+  cursor: pointer;
+}
+
+.shamsi-datepicker-days div:hover {
+  background-color: #eee;
+}

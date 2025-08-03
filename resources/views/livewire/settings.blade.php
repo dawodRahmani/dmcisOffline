@@ -40,6 +40,15 @@
             </div>
         </div>
 
+        <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('settings.calendar_type') }}</label>
+            <select wire:model.defer="calendar_type" class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                <option value="AD">{{ __('settings.gregorian') }}</option>
+                <option value="shamsi">{{ __('settings.shamsi') }}</option>
+            </select>
+            @error('calendar_type')<span class="text-red-600 text-sm">{{ $message }}</span>@enderror
+        </div>
+
 
         <div class="text-right">
             <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md dark:bg-blue-500 dark:hover:bg-blue-600">{{ __('settings.save_settings') }}</button>

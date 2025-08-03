@@ -21,4 +21,7 @@ return [
     'please_select_backup' => 'Please select a backup file.',
     'database_restore_failed' => 'Database restore failed.',
     'unable_to_open_backup' => 'Unable to open the backup file.',
+    'calendar_type' => 'Calendar Type',
+    'gregorian' => 'Gregorian',
+    'shamsi' => 'Shamsi',
 ];

@@ -15,7 +15,8 @@ class Settings extends Component
     public $clinic_address;
     public $phone_number;
     public $email;
-    public $current_logo_path;
+     public $current_logo_path;
+    public $calendar_type;
 
     public function mount()
     {
@@ -27,6 +28,7 @@ class Settings extends Component
             $this->phone_number = $setting->phone_number;
             $this->email = $setting->email;
             $this->current_logo_path = $setting->logo_path;
+            $this->calendar_type = $setting->calendar_type;
         }
     }
 
@@ -38,6 +40,7 @@ class Settings extends Component
             'clinic_address' => 'nullable|string|max:255',
             'phone_number' => 'nullable|string|max:50',
             'email' => 'nullable|email|max:255',
+            'calendar_type' => 'required|in:AD,shamsi',
         ];
     }
 

@@ -8,6 +8,7 @@ use App\Models\Appointment;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log; // For logging errors
 use Livewire\Component;
+use App\Models\Setting;
 use Carbon\Carbon;
 
 class AppointmentBooking extends Component
@@ -165,9 +166,16 @@ class AppointmentBooking extends Component
             ->take(5)
             ->get();
 
+        $calendar_type = Setting::first()->calendar_type ?? 'AD';
+
+        if ($calendar_type === 'shamsi') {
+            $this->dispatch('shamsi-datepicker-init');
+        }
+
         return view('livewire.appointment-booking', [
             'patients' => $patients,
             'dentists' => $dentists,
+            'calendar_type' => $calendar_type,
         ]);
     }
 }
