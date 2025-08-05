@@ -1,0 +1,37 @@
+{
+  "__commonjsHelpers-CqkleIqs.js": {
+    "file": "assets/_commonjsHelpers-CqkleIqs.js",
+    "name": "_commonjsHelpers"
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-BsKyf3uR.css",
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/css/shamsi-datepicker.css": {
+    "file": "assets/shamsi-datepicker-DBb-SnNz.css",
+    "src": "resources/css/shamsi-datepicker.css",
+    "isEntry": true
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-3EghAY1w.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true,
+    "imports": [
+      "__commonjsHelpers-CqkleIqs.js"
+    ],
+    "css": [
+      "assets/app-8yPzm9Re.css"
+    ]
+  },
+  "resources/js/shamsi-datepicker.js": {
+    "file": "assets/shamsi-datepicker-BmjIRPNe.js",
+    "name": "shamsi-datepicker",
+    "src": "resources/js/shamsi-datepicker.js",
+    "isEntry": true,
+    "imports": [
+      "__commonjsHelpers-CqkleIqs.js"
+    ]
+  }
+}
