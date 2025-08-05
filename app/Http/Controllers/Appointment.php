@@ -2,27 +2,29 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Laboratory;
 
 class Appointment extends Controller
 {
-    public function index(){
+    public function index()
+    {
         return view('admin.Appointment');
 
-
     }
 
-    public function Services(){
+    public function Services()
+    {
         return view('admin.Services');
 
-
     }
 
-    public function Users(){
+    public function Users()
+    {
         return view('admin.Users');
     }
-    public function treatmentPlan($id){
+
+    public function treatmentPlan($id)
+    {
         return view('admin.treatment-plan', compact('id'));
     }
 
@@ -30,7 +32,9 @@ class Appointment extends Controller
     {
         return view('admin.treatment-plan-edit', ['planId' => $planId]);
     }
-    public function expense(){
+
+    public function expense()
+    {
         return view('admin.expense');
     }
 

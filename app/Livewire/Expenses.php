@@ -3,32 +3,46 @@
 namespace App\Livewire;
 
 use App\Models\Expense;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Illuminate\Support\Facades\Auth;
-use Barryvdh\DomPDF\Facade\Pdf;
 
 class Expenses extends Component
 {
     use WithPagination;
 
     public $activeTab = 'general';
+
     public $title;
+
     public $description;
+
     public $amount;
+
     public $expense_date;
+
     public $payment_method;
+
     public $editingExpenseId;
+
     public $isEditing = false;
+
     public $search = '';
+
     public $dateFrom;
+
     public $dateTo;
+
     public $statusFilter = '';
 
     // Properties for dynamic report generation modal
     public $showReportModal = false;
+
     public $reportFrom;
+
     public $reportTo;
+
     public $reportCategories = [];
 
     protected $rules = [
@@ -47,7 +61,7 @@ class Expenses extends Component
     public function create()
     {
         $this->validate();
-        
+
         Expense::create([
             'title' => $this->title,
             'description' => $this->description,
@@ -56,7 +70,7 @@ class Expenses extends Component
             'expense_date' => $this->expense_date,
             'payment_method' => $this->payment_method,
             'created_by' => Auth::id(),
-            'status' => 'pending'
+            'status' => 'pending',
         ]);
 
         $this->reset(['title', 'description', 'amount', 'expense_date', 'payment_method']);
@@ -78,7 +92,7 @@ class Expenses extends Component
     public function update()
     {
         $this->validate();
-        
+
         $expense = Expense::find($this->editingExpenseId);
         $expense->update([
             'title' => $this->title,
@@ -104,7 +118,7 @@ class Expenses extends Component
         $expense->update([
             'status' => 'approved',
             'approved_by' => Auth::id(),
-            'approved_at' => now()
+            'approved_at' => now(),
         ]);
         session()->flash('message', __('expense.expense_approved'));
     }
@@ -115,7 +129,7 @@ class Expenses extends Component
         $expense->update([
             'status' => 'rejected',
             'approved_by' => Auth::id(),
-            'approved_at' => now()
+            'approved_at' => now(),
         ]);
         session()->flash('message', __('expense.expense_rejected'));
     }
@@ -143,7 +157,7 @@ class Expenses extends Component
         $end = $this->reportTo;
 
         $expenses = Expense::query()
-            ->when(!empty($this->reportCategories), function ($query) {
+            ->when(! empty($this->reportCategories), function ($query) {
                 $query->whereIn('type', $this->reportCategories);
             })
             ->when($start, function ($query) use ($start) {
@@ -176,8 +190,8 @@ class Expenses extends Component
             })
             ->when($this->search, function ($query) {
                 return $query->where(function ($q) {
-                    $q->where('title', 'like', '%' . $this->search . '%')
-                      ->orWhere('description', 'like', '%' . $this->search . '%');
+                    $q->where('title', 'like', '%'.$this->search.'%')
+                        ->orWhere('description', 'like', '%'.$this->search.'%');
                 });
             })
             ->when($this->dateFrom, function ($query) {
@@ -193,7 +207,7 @@ class Expenses extends Component
             ->paginate(10);
 
         return view('livewire.expenses', [
-            'expenses' => $expenses
+            'expenses' => $expenses,
         ]);
     }
 }

@@ -2,12 +2,12 @@
 
 namespace App\Livewire;
 
+use App\Models\Appointment;
 use App\Models\Patient;
 use App\Models\User;
-use App\Models\Appointment;
 use App\Notifications\AppointmentNotification;
-use Illuminate\Support\Facades\Notification;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Notification;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -16,11 +16,17 @@ class PatientAppointments extends Component
     use WithPagination;
 
     public $patient;
+
     public $showModal = false;
+
     public $appointmentDate;
+
     public $appointmentTime;
+
     public $dentistId;
+
     public $status = 'scheduled';
+
     public $filterStatus = 'all';
 
     protected $rules = [
@@ -62,8 +68,9 @@ class PatientAppointments extends Component
             ->where('status', '!=', 'cancelled')
             ->doesntExist();
 
-        if (!$isSlotAvailable) {
+        if (! $isSlotAvailable) {
             $this->addError('appointmentTime', 'This time slot is already booked. Please choose another time.');
+
             return;
         }
 
@@ -124,4 +131,4 @@ class PatientAppointments extends Component
             'dentists' => User::where('rolename', 'doctor')->get(),
         ]);
     }
-} 
+}

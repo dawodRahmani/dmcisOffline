@@ -6,10 +6,10 @@ return [
     'Dashboard' => 'Dashboard',
 
     // Dashboard specific labels
-    'welcome'    => 'Dashboard',
-    'input'      => 'In/Out',
-    'partners'   => 'Partners',
-    'expenses'   => 'Expenses',
+    'welcome' => 'Dashboard',
+    'input' => 'In/Out',
+    'partners' => 'Partners',
+    'expenses' => 'Expenses',
     'conversion' => 'Conversion',
     'patients_this_month' => 'Patients This Month',
     'total_patients' => 'Total Patients',

@@ -13,14 +13,23 @@ class PatientFiles extends Component
     use WithFileUploads, WithPagination;
 
     public $patient;
+
     public $showModal = false;
+
     public $modalTitle = '';
+
     public $file;
+
     public $title;
+
     public $file_type = 'xray';
+
     public $description;
+
     public $date;
+
     public $selectedFile;
+
     public $editMode = false;
 
     protected $rules = [
@@ -119,7 +128,7 @@ class PatientFiles extends Component
             ->paginate(6);
 
         return view('livewire.components.patient-tabs-xrays-files', [
-            'files' => $files
+            'files' => $files,
         ]);
     }
-} 
+}

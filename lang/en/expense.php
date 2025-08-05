@@ -1,4 +1,5 @@
 <?php
+
 return [
     'download_report' => 'Download Report',
     'search_expenses' => 'Search expenses...',

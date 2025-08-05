@@ -1,4 +1,5 @@
 <?php
+
 return [
     'permissions_management' => 'Permission Management',
     'add_permission' => 'Add New Permission',

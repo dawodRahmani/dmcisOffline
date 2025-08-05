@@ -2,20 +2,26 @@
 
 namespace App\Livewire;
 
+use App\Models\Setting;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use App\Models\Setting;
 
 class Settings extends Component
 {
     use WithFileUploads;
 
     public $clinic_name;
+
     public $logo;
+
     public $clinic_address;
+
     public $phone_number;
+
     public $email;
-     public $current_logo_path;
+
+    public $current_logo_path;
+
     public $calendar_type;
 
     public function mount()

@@ -1,4 +1,5 @@
 <?php
+
 return [
     'permissions_management' => 'مدیریت مجوزها',
     'add_permission' => 'افزودن مجوز جدید',

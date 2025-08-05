@@ -6,9 +6,9 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**   
+    /**
      *     Run thmigrationse .
-     */    
+     */
     public function up(): void
     {
         Schema::create('patients', function (Blueprint $table) {

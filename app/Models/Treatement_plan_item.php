@@ -2,13 +2,13 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use App\Models\Treatement_plan;
+use Illuminate\Database\Eloquent\Model;
 
 class Treatement_plan_item extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'treatment_plan_id',
         'tooth_number',
@@ -16,7 +16,7 @@ class Treatement_plan_item extends Model
         'services_price',
         'quadrant',
         'note',
-        'is_general_service'
+        'is_general_service',
     ];
 
     public function treatmentPlan()
@@ -28,5 +28,4 @@ class Treatement_plan_item extends Model
     {
         return $this->belongsTo(Service::class);
     }
-
 }

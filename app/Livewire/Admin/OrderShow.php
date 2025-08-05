@@ -2,13 +2,14 @@
 
 namespace App\Livewire\Admin;
 
-use Livewire\Component;
 use App\Models\Laboratory;
 use App\Models\LabOrder;
+use Livewire\Component;
 
 class OrderShow extends Component
 {
     public Laboratory $lab;
+
     public LabOrder $order;
 
     public function mount(Laboratory $lab, LabOrder $order)

@@ -15,13 +15,14 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable
 {
     use HasApiTokens;
-    use SoftDeletes;
-
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory;
+
     use HasProfilePhoto;
-    use Notifiable;
+
     use HasRoles;
+    use Notifiable;
+    use SoftDeletes;
     use TwoFactorAuthenticatable;
 
     /**

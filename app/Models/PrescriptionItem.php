@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class PrescriptionItem extends Model
 {
@@ -15,7 +15,7 @@ class PrescriptionItem extends Model
         'dosage',
         'frequency',
         'duration',
-        'note'
+        'note',
     ];
 
     public function prescription()

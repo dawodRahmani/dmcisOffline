@@ -1,4 +1,5 @@
 <?php
+
 return [
     'title' => 'Settings',
     'clinic_name' => 'Clinic Name',

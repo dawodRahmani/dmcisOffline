@@ -2,14 +2,14 @@
 
 namespace App\Livewire\Admin;
 
-use Livewire\Component;
-use Livewire\WithPagination;
 use App\Models\Laboratory;
 use App\Models\LabOrder;
 use App\Models\LabOrderItem;
 use App\Models\LabService;
 use App\Models\Patient;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Component;
+use Livewire\WithPagination;
 
 class LabOrders extends Component
 {
@@ -18,19 +18,27 @@ class LabOrders extends Component
     public Laboratory $lab;
 
     public $order_id;
+
     public $patient_id;
+
     public $order_date;
+
     public $due_date;
+
     public $notes;
+
     public $status = 'pending';
 
     public $orderItems = [];
 
     public $subtotal = 0;
+
     public $total_amount = 0;
 
     public $isModalOpen = false;
+
     public $search = '';
+
     public $patientSearch = '';
 
     public function mount(Laboratory $lab)
@@ -70,7 +78,7 @@ class LabOrders extends Component
 
     public function create()
     {
-        $this->reset(['order_id','patient_id','order_date','due_date','notes','status','orderItems','subtotal','total_amount']);
+        $this->reset(['order_id', 'patient_id', 'order_date', 'due_date', 'notes', 'status', 'orderItems', 'subtotal', 'total_amount']);
         $this->order_date = now()->format('Y-m-d');
         $this->status = 'pending';
         $this->addItem();
@@ -99,7 +107,7 @@ class LabOrders extends Component
     public function updatedOrderItems($value, $name)
     {
         foreach ($this->orderItems as $index => $item) {
-            if (!empty($item['lab_service_id'])) {
+            if (! empty($item['lab_service_id'])) {
                 $service = LabService::find($item['lab_service_id']);
                 if ($service) {
                     $this->orderItems[$index]['unit_price'] = $service->unit_price;
@@ -160,4 +168,3 @@ class LabOrders extends Component
         session()->flash('message', __('lab.order_created_successfully'));
     }
 }
-

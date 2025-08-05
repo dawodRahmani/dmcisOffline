@@ -16,7 +16,7 @@ class MedicalHistory extends Model
         'diagnosis_date',
         'treatment',
         'status',
-        'notes'
+        'notes',
     ];
 
     protected $casts = [
@@ -27,4 +27,4 @@ class MedicalHistory extends Model
     {
         return $this->belongsTo(Patient::class);
     }
-} 
+}

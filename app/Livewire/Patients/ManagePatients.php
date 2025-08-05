@@ -2,24 +2,45 @@
 
 namespace App\Livewire\Patients;
 
-use Livewire\Component;
 use App\Models\Patient;
 use App\Models\Setting;
 use App\Services\ShamsiDateConverter;
-use Livewire\WithPagination; // Import WithPagination
-use Illuminate\Validation\Rule; // Import Rule for unique validation
+use Illuminate\Validation\Rule;
+use Livewire\Component; // Import WithPagination
+use Livewire\WithPagination; // Import Rule for unique validation
+
 class ManagePatients extends Component
 {
     use WithPagination; // Use pagination
+
     protected $paginationTheme = 'tailwind';
 
-    public $full_name, $surname, $age, $sex, $marital_status, $phone, $blood_type, $address,
-    $patient_code;
+    public $full_name;
+
+    public $surname;
+
+    public $age;
+
+    public $sex;
+
+    public $marital_status;
+
+    public $phone;
+
+    public $blood_type;
+
+    public $address;
+
+    public $patient_code;
+
     public $CreateModal = false;
+
     public $showModal = false;
 
     public $search = '';
+
     public $fromDate;
+
     public $toDate;
 
     /**
@@ -27,11 +48,13 @@ class ManagePatients extends Component
      * navigating through paginated results or refreshing the page.
      */
     protected $queryString = ['search', 'fromDate', 'toDate'];
-    
+
     public $successMessageUpdate = '';
+
     public $successMessage = '';
+
     public $errorMessage = '';
-   
+
     protected $rules = [
         'full_name' => 'required|string|max:255',
         'surname' => 'required|string|max:255',
@@ -42,24 +65,26 @@ class ManagePatients extends Component
         'blood_type' => 'nullable|in:A+,A-,B+,B-,AB+,AB-,O+,O-,Unknown',
         'address' => 'nullable|string|max:255',
     ];
+
     public function updated($propertyName)
-{
-    $this->validateOnly($propertyName);
-}
+    {
+        $this->validateOnly($propertyName);
+    }
+
     public function generatePatientCode()
     {
-        return 'P' . uniqid();
+        return 'P'.uniqid();
     }
 
     public function mount()
     {
         abort_unless(auth()->user()->can('patient.view'), 403);
     }
-   
+
     public function save()
     {
         $this->validate();
-         
+
         try {
             Patient::create([
                 'full_name' => $this->full_name,
@@ -73,59 +98,61 @@ class ManagePatients extends Component
                 'patient_code' => $this->generatePatientCode(), // Generate a unique patient code
             ]);
 
-$this->reset([
-    'full_name', 
-    'surname', 
-    'age', 
-    'sex', 
-    'marital_status', 
-    'phone', 
-    'blood_type', 
-    'address', 
-    'patient_code', 
-    'CreateModal', 
-    'showModal'
-]);            $this->successMessage = __('patient.patient_created_successfully');
+            $this->reset([
+                'full_name',
+                'surname',
+                'age',
+                'sex',
+                'marital_status',
+                'phone',
+                'blood_type',
+                'address',
+                'patient_code',
+                'CreateModal',
+                'showModal',
+            ]);
+            $this->successMessage = __('patient.patient_created_successfully');
         } catch (\Exception $e) {
             // Log the exception if needed but keep the component running so the
             // error message can be displayed to the user.
             $this->errorMessage = __('patient.error_generic');
         }
-        
+
     }
 
     public function saveEdit()
-{
-    $this->validate();
+    {
+        $this->validate();
 
-    $patient = Patient::where('patient_code', $this->patient_code)->firstOrFail();
+        $patient = Patient::where('patient_code', $this->patient_code)->firstOrFail();
 
-    $patient->update([
-        'full_name' => $this->full_name,
-        'surname' => $this->surname,
-        'age' => $this->age,
-        'sex' => $this->sex == 'Male' ? 'M' : 'F',
-        'marital_status' => $this->marital_status,
-        'phone' => $this->phone,
-        'blood_type' => $this->blood_type,
-        'address' => $this->address,
-    ]);
+        $patient->update([
+            'full_name' => $this->full_name,
+            'surname' => $this->surname,
+            'age' => $this->age,
+            'sex' => $this->sex == 'Male' ? 'M' : 'F',
+            'marital_status' => $this->marital_status,
+            'phone' => $this->phone,
+            'blood_type' => $this->blood_type,
+            'address' => $this->address,
+        ]);
 
-    $this->showModal = false;
-    $this->successMessageUpdate = __('patient.patient_updated_successfully');
-$this->reset([
-    'full_name', 
-    'surname', 
-    'age', 
-    'sex', 
-    'marital_status', 
-    'phone', 
-    'blood_type', 
-    'address', 
-    'patient_code', 
-    'CreateModal', 
-    'showModal'
-]);}
+        $this->showModal = false;
+        $this->successMessageUpdate = __('patient.patient_updated_successfully');
+        $this->reset([
+            'full_name',
+            'surname',
+            'age',
+            'sex',
+            'marital_status',
+            'phone',
+            'blood_type',
+            'address',
+            'patient_code',
+            'CreateModal',
+            'showModal',
+        ]);
+    }
 
     public function edit($id)
     {
@@ -139,9 +166,10 @@ $this->reset([
         $this->blood_type = $patient->blood_type;
         $this->address = $patient->address;
         $this->patient_code = $patient->patient_code;
-        
+
         $this->showModal = true; // Show modal
     }
+
     public function openCreateModal()
     {
         $this->resetValidation();
@@ -158,6 +186,7 @@ $this->reset([
     {
         $this->reset(['search', 'fromDate', 'toDate']);
     }
+
     public function updatingSearch()
     {
         $this->resetPage();
@@ -174,17 +203,18 @@ $this->reset([
     }
 
     public function applyFilters()
-{
-    $this->resetPage();
-}
+    {
+        $this->resetPage();
+    }
+
     public function render()
     {
         $calendar_type = Setting::first()->calendar_type ?? 'AD';
-        
+
         // Convert shamsi dates to gregorian for database queries
         $fromDateForQuery = $this->fromDate;
         $toDateForQuery = $this->toDate;
-        
+
         if ($calendar_type === 'shamsi') {
             if ($this->fromDate) {
                 $fromDateForQuery = ShamsiDateConverter::toGregorian($this->fromDate);
@@ -193,10 +223,10 @@ $this->reset([
                 $toDateForQuery = ShamsiDateConverter::toGregorian($this->toDate);
             }
         }
-        
+
         $patients = Patient::query()
             ->when($this->search, function ($query) {
-                $term = '%' . trim($this->search) . '%';
+                $term = '%'.trim($this->search).'%';
                 $query->where(function ($q) use ($term) {
                     $q->where('full_name', 'like', $term)
                         ->orWhere('surname', 'like', $term)
@@ -206,10 +236,10 @@ $this->reset([
             ->when($fromDateForQuery && $toDateForQuery, function ($query) use ($fromDateForQuery, $toDateForQuery) {
                 $query->whereBetween('created_at', [$fromDateForQuery, $toDateForQuery]);
             })
-            ->when($fromDateForQuery && !$toDateForQuery, function ($query) use ($fromDateForQuery) {
+            ->when($fromDateForQuery && ! $toDateForQuery, function ($query) use ($fromDateForQuery) {
                 $query->whereDate('created_at', '>=', $fromDateForQuery);
             })
-            ->when(!$fromDateForQuery && $toDateForQuery, function ($query) use ($toDateForQuery) {
+            ->when(! $fromDateForQuery && $toDateForQuery, function ($query) use ($toDateForQuery) {
                 $query->whereDate('created_at', '<=', $toDateForQuery);
             })
             ->orderBy('created_at', 'desc')
@@ -225,7 +255,7 @@ $this->reset([
             $patient->delete();
             $this->successMessage = __('patient.patient_deleted_successfully');
         } catch (\Exception $e) {
-            $this->errorMessage = 'Error deleting patient: ' . $e->getMessage();
+            $this->errorMessage = 'Error deleting patient: '.$e->getMessage();
         }
     }
 }

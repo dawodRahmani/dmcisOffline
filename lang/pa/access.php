@@ -1,4 +1,5 @@
 <?php
+
 return [
     'permissions_management' => 'د اجازو مدیریت',
     'add_permission' => 'نوې اجازه اضافه کړئ',

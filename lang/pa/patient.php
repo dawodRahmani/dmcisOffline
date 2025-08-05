@@ -1,4 +1,5 @@
 <?php
+
 return [
     'client_records' => 'د ناروغانو ریکارډونه',
     'create_new_entry' => 'نوی ریکارډ جوړ کړئ',
@@ -60,5 +61,5 @@ return [
     'patient_updated_successfully' => 'ناروغ په بریالیتوب سره تازه شو!',
     'patient_deleted_successfully' => 'ناروغ په بریالیتوب سره ړنګ شو.',
     'error_generic' => 'یو خطا پېښه شوه. مهرباني وکړئ بیا هڅه وکړئ.',
-    'delete_confirmation' => 'ایا تاسې ډاډه یاست چې دا ناروغ پاک کړئ؟'
+    'delete_confirmation' => 'ایا تاسې ډاډه یاست چې دا ناروغ پاک کړئ؟',
 ];

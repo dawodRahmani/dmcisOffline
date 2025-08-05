@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -15,7 +14,7 @@ class PermissionsSeeder extends Seeder
     public function run(): void
     {
         // Reset cached roles and permissions
-        app()["cache"]->forget("spatie.permission.cache");
+        app()['cache']->forget('spatie.permission.cache');
 
         // Create Permissions
         $permissions = [
@@ -114,8 +113,6 @@ class PermissionsSeeder extends Seeder
         // Admin Role - Super User
         $adminRole = Role::firstOrCreate(['name' => 'admin']);
         $adminRole->givePermissionTo(Permission::all());
-
-     
 
         // │   php artisan db:seed --class=PermissionsSeeder                                                                                          │
     }

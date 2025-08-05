@@ -2,16 +2,19 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
 use App\Models\Patient;
 use App\Models\Payment;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Livewire\Component;
 
 class PatientPayments extends Component
 {
     public $patient;
+
     public $showPaymentModal = false;
+
     public $paymentId;
+
     public $paymentAmount;
 
     protected $rules = [
@@ -44,6 +47,7 @@ class PatientPayments extends Component
         $payment = Payment::findOrFail($this->paymentId);
         if ($this->paymentAmount > $payment->remaining_amount) {
             $this->addError('paymentAmount', 'Payment exceeds remaining amount.');
+
             return;
         }
 
@@ -66,7 +70,7 @@ class PatientPayments extends Component
 
         return response()->streamDownload(function () use ($pdf) {
             echo $pdf->output();
-        }, 'invoice-' . $payment->id . '.pdf');
+        }, 'invoice-'.$payment->id.'.pdf');
     }
 
     public function printInvoice($paymentId)
@@ -79,7 +83,7 @@ class PatientPayments extends Component
 
         return response()->streamDownload(function () use ($pdf) {
             echo $pdf->output();
-        }, 'invoice-' . $payment->id . '.pdf');
+        }, 'invoice-'.$payment->id.'.pdf');
     }
 
     public function render()

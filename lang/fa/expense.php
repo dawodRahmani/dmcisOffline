@@ -1,4 +1,5 @@
 <?php
+
 return [
     'download_report' => 'دانلود گزارش',
     'search_expenses' => 'جستجوی هزینه‌ها...',

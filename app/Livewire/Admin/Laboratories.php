@@ -11,18 +11,29 @@ class Laboratories extends Component
     use WithPagination;
 
     public $lab_id;
+
     public $name;
+
     public $contact_person;
+
     public $email;
+
     public $phone;
+
     public $address;
+
     public $payment_terms = 30;
+
     public $discount_percentage = 0;
+
     public $is_active = true;
+
     public $notes;
 
     public $isModalOpen = false;
+
     public $isDeleteModalOpen = false;
+
     public $search = '';
 
     public function mount()

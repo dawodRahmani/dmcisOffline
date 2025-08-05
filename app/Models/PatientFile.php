@@ -17,7 +17,7 @@ class PatientFile extends Model
         'file_name',
         'description',
         'date',
-        'uploaded_by'
+        'uploaded_by',
     ];
 
     protected $casts = [
@@ -28,4 +28,4 @@ class PatientFile extends Model
     {
         return $this->belongsTo(Patient::class);
     }
-} 
+}

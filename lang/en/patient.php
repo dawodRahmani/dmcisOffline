@@ -1,4 +1,5 @@
 <?php
+
 return [
     'client_records' => 'Client Records',
     'create_new_entry' => 'Create New Entry',
@@ -60,5 +61,5 @@ return [
     'patient_updated_successfully' => 'Patient updated successfully!',
     'patient_deleted_successfully' => 'Patient deleted successfully.',
     'error_generic' => 'Something went wrong. Please try again.',
-    'delete_confirmation' => 'Are you sure you want to delete this patient?'
+    'delete_confirmation' => 'Are you sure you want to delete this patient?',
 ];

@@ -2,27 +2,26 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use App\Models\Treatement_plan;
+use Illuminate\Database\Eloquent\Model;
 
 class Payment extends Model
 {
     use HasFactory;
-    
+
     protected $fillable = [
         'treatment_plan_id',
         'total_amount',
         'paid_amount',
         'remaining_amount',
         'status',
-        'notes'
+        'notes',
     ];
 
     protected $casts = [
         'total_amount' => 'decimal:2',
         'paid_amount' => 'decimal:2',
-        'remaining_amount' => 'decimal:2'
+        'remaining_amount' => 'decimal:2',
     ];
 
     public function treatmentPlan()

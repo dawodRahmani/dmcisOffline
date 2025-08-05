@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Patient;
 use App\Models\Appointment;
-use App\Models\Payment;
 use App\Models\Expense;
-use App\Models\LabPayment;
 use App\Models\LabOrder;
+use App\Models\LabPayment;
+use App\Models\Patient;
+use App\Models\Payment;
 use Carbon\Carbon;
 
 class DashboardController extends Controller
@@ -18,16 +18,16 @@ class DashboardController extends Controller
 
         $now = Carbon::now();
         $monthStart = $now->copy()->startOfMonth();
-        $monthEnd   = $now->copy()->endOfMonth();
+        $monthEnd = $now->copy()->endOfMonth();
 
-        $totalPatients      = Patient::count();
-        $patientsThisMonth  = Patient::whereBetween('created_at', [$monthStart, $monthEnd])->count();
+        $totalPatients = Patient::count();
+        $patientsThisMonth = Patient::whereBetween('created_at', [$monthStart, $monthEnd])->count();
 
         $activeAppointments = Appointment::where('status', 'scheduled')->count();
         $appointmentsThisMonth = Appointment::whereBetween('appointment_date', [$monthStart, $monthEnd])->count();
 
-        $totalCollected  = Payment::sum('paid_amount');
-        $totalRemaining  = Payment::sum('remaining_amount');
+        $totalCollected = Payment::sum('paid_amount');
+        $totalRemaining = Payment::sum('remaining_amount');
 
         $expenseTotals = Expense::whereBetween('expense_date', [$monthStart, $monthEnd])
             ->selectRaw('type, SUM(amount) as total')
@@ -59,24 +59,25 @@ class DashboardController extends Controller
 
         $patientsTrendData = [
             'labels' => $patientsTrendCollection->pluck('month'),
-            'data'   => $patientsTrendCollection->pluck('count'),
+            'data' => $patientsTrendCollection->pluck('count'),
         ];
 
         $labPaid = LabPayment::sum('amount');
         $pendingLabPayments = LabOrder::where('balance_due', '>', 0)
             ->whereBetween('order_date', [$monthStart, $monthEnd])
             ->sum('balance_due');
+
         return view('admin.dashboard', [
-            'totalPatients'        => $totalPatients,
-            'patientsThisMonth'    => $patientsThisMonth,
-            'activeAppointments'   => $activeAppointments,
-            'appointmentsThisMonth'=> $appointmentsThisMonth,
-            'totalCollected'       => $totalCollected,
-            'totalRemaining'       => $totalRemaining,
-            'expenseChartData'     => $expenseChartData,
-            'patientsTrendData'    => $patientsTrendData,
-            'labPaid'              => $labPaid,
-            'pendingLabPayments'   => $pendingLabPayments,
+            'totalPatients' => $totalPatients,
+            'patientsThisMonth' => $patientsThisMonth,
+            'activeAppointments' => $activeAppointments,
+            'appointmentsThisMonth' => $appointmentsThisMonth,
+            'totalCollected' => $totalCollected,
+            'totalRemaining' => $totalRemaining,
+            'expenseChartData' => $expenseChartData,
+            'patientsTrendData' => $patientsTrendData,
+            'labPaid' => $labPaid,
+            'pendingLabPayments' => $pendingLabPayments,
         ]);
     }
 }

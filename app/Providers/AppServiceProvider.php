@@ -2,11 +2,10 @@
 
 namespace App\Providers;
 
+use App\Livewire\PatientFollowUps;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
-use Illuminate\Pagination\Paginator;
-use App\Livewire\PatientFollowUps;
-
 
 class AppServiceProvider extends ServiceProvider
 {

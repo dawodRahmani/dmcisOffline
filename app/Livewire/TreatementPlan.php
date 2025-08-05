@@ -1,50 +1,61 @@
 <?php
 
 namespace App\Livewire;
+
 use App\Models\Service;
 use App\Models\Setting;
 use App\Services\ShamsiDateConverter;
-
 use Livewire\Component;
 
 class TreatementPlan extends Component
 {
-
     public $showModal = false;
+
     public $showGeneralServiceModal = false;
+
     public $generalServices = [];
 
     public $currentTooth;
+
     public $selectedServices = [];
+
     public $description = '';
+
     public $teethProblems = [];
 
-    public $selectedQuadrant =[];
+    public $selectedQuadrant = [];
 
     public $selectedTeeth = [];
+
     public $note = '';
 
-    public  $patient_id ;
+    public $patient_id;
+
     public $recordId;
 
-    public $servicesid =[] ;
-    public $services =[] ;
+    public $servicesid = [];
+
+    public $services = [];
 
     public $temporaryData = [];
+
     public $editingIndex = null;
 
     // Add new properties
     public $start_date;
+
     public $end_date;
+
     public $doctor;
+
     public $status;
+
     public $treatment_description;
 
-
-
-
     public $doctors;
+
     public $statuses;
+
     protected $rules = [
         'start_date' => 'required|date',
         'end_date' => 'required|date|after:start_date',
@@ -54,7 +65,7 @@ class TreatementPlan extends Component
     ];
 
     protected $listeners = [
-        'openToothModal' => 'handleToothModal'
+        'openToothModal' => 'handleToothModal',
     ];
 
     public function mount($recordId)
@@ -71,7 +82,7 @@ class TreatementPlan extends Component
     {
         $this->selectedQuadrant = $quadrant;
         $this->selectedTeeth = $tooth;
-        
+
         // Check if there's existing data for this tooth
         $existingIndex = $this->findExistingTreatmentIndex($quadrant, $tooth);
         if ($existingIndex !== null) {
@@ -93,6 +104,7 @@ class TreatementPlan extends Component
                 return $index;
             }
         }
+
         return null;
     }
 
@@ -115,7 +127,7 @@ class TreatementPlan extends Component
                 'tooth' => $this->selectedTeeth,
             ];
         }
-        
+
         $this->closeModal();
         $this->reset(['note', 'servicesid', 'editingIndex']);
     }
@@ -144,12 +156,12 @@ class TreatementPlan extends Component
     {
         $this->validate([
             'servicesid' => 'required',
-            'note' => 'required'
+            'note' => 'required',
         ]);
 
         $this->generalServices[] = [
             'service_id' => $this->servicesid,
-            'note' => $this->note
+            'note' => $this->note,
         ];
 
         $this->closeGeneralServiceModal();
@@ -167,7 +179,8 @@ class TreatementPlan extends Component
         $this->generalServices = array_values($this->generalServices);
     }
 
-    public function SaveTreatement(){
+    public function SaveTreatement()
+    {
         $this->validate();
 
         try {
@@ -186,9 +199,9 @@ class TreatementPlan extends Component
             // Create treatment plan items for tooth-specific treatments
             foreach ($this->temporaryData as $item) {
                 $service = Service::findOrFail($item['service_id']);
-                
-                if (!$service || !isset($service->base_price)) {
-                    throw new \Exception("Service price not found for service ID: " . $item['service_id']);
+
+                if (! $service || ! isset($service->base_price)) {
+                    throw new \Exception('Service price not found for service ID: '.$item['service_id']);
                 }
 
                 $treatmentPlanItem = \App\Models\Treatement_plan_item::create([
@@ -204,9 +217,9 @@ class TreatementPlan extends Component
             // Create treatment plan items for general services
             foreach ($this->generalServices as $item) {
                 $service = Service::findOrFail($item['service_id']);
-                
-                if (!$service || !isset($service->base_price)) {
-                    throw new \Exception("Service price not found for service ID: " . $item['service_id']);
+
+                if (! $service || ! isset($service->base_price)) {
+                    throw new \Exception('Service price not found for service ID: '.$item['service_id']);
                 }
 
                 $treatmentPlanItem = \App\Models\Treatement_plan_item::create([
@@ -216,7 +229,7 @@ class TreatementPlan extends Component
                     'note' => $item['note'],
                     'is_general_service' => true,
                     'tooth_number' => null,
-                    'quadrant' => null
+                    'quadrant' => null,
                 ]);
             }
 
@@ -231,31 +244,32 @@ class TreatementPlan extends Component
                 'paid_amount' => 0,
                 'remaining_amount' => $totalAmount,
                 'status' => 'pending',
-                'notes' => 'Payment created for treatment plan #' . $treatmentPlan->id
+                'notes' => 'Payment created for treatment plan #'.$treatmentPlan->id,
             ]);
 
             \DB::commit();
 
             $this->reset([
-                'start_date', 
-                'end_date', 
-                'doctor', 
-                'status', 
+                'start_date',
+                'end_date',
+                'doctor',
+                'status',
                 'treatment_description',
                 'temporaryData',
-                'generalServices'
+                'generalServices',
             ]);
 
             session()->flash('message', __('treatment_plan.plan_created_successfully'));
-            
+
             // Redirect to patient show page
             return redirect()->route('patients.show', $this->recordId);
 
         } catch (\Exception $e) {
             \DB::rollBack();
-            session()->flash('error', __('treatment_plan.plan_create_error') . ' ' . $e->getMessage());
+            session()->flash('error', __('treatment_plan.plan_create_error').' '.$e->getMessage());
         }
     }
+
     public function hasDataForTooth($qu, $to)
     {
         foreach ($this->temporaryData as $item) {
@@ -270,12 +284,14 @@ class TreatementPlan extends Component
                 return true;
             }
         }
+
         return false;
     }
+
     public function render()
     {
         $calendar_type = Setting::first()->calendar_type ?? 'AD';
-        
+
         // var_dump($this->temporaryData); // Debug the data
         return view('livewire.treatement-plan', [
             'quadrants' => [
@@ -289,7 +305,4 @@ class TreatementPlan extends Component
             'current_shamsi_date' => ShamsiDateConverter::getCurrentShamsiDate(),
         ]);
     }
-
-
-
 }

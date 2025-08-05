@@ -2,8 +2,8 @@
 
 namespace App\Livewire\Admin;
 
-use App\Models\LabService;
 use App\Models\Laboratory;
+use App\Models\LabService;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -14,15 +14,23 @@ class LabServices extends Component
     public Laboratory $lab;
 
     public $service_id;
+
     public $service_name;
+
     public $service_code;
+
     public $description;
+
     public $unit_price = 0;
+
     public $estimated_days = 7;
+
     public $is_active = true;
 
     public $isModalOpen = false;
+
     public $isDeleteModalOpen = false;
+
     public $search = '';
 
     public function mount(Laboratory $lab)
@@ -48,7 +56,7 @@ class LabServices extends Component
         $services = $this->lab->services()
             ->when($this->search, function ($query) {
                 $query->where('service_name', 'like', '%'.$this->search.'%')
-                      ->orWhere('service_code', 'like', '%'.$this->search.'%');
+                    ->orWhere('service_code', 'like', '%'.$this->search.'%');
             })
             ->paginate(10);
 

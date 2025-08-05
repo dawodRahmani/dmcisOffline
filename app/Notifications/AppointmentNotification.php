@@ -10,9 +10,7 @@ class AppointmentNotification extends Notification
 {
     use Queueable;
 
-    public function __construct(public Appointment $appointment, public string $message)
-    {
-    }
+    public function __construct(public Appointment $appointment, public string $message) {}
 
     public function via(object $notifiable): array
     {

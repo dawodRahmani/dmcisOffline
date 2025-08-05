@@ -11,10 +11,13 @@ class Roles extends Component
     use WithPagination;
 
     public $role_id;
+
     public $name;
 
     public $isModalOpen = false;
+
     public $isDeleteModalOpen = false;
+
     public $search = '';
 
     public function mount()
@@ -25,7 +28,7 @@ class Roles extends Component
     protected function rules()
     {
         return [
-            'name' => 'required|string|max:255|unique:roles,name,' . $this->role_id,
+            'name' => 'required|string|max:255|unique:roles,name,'.$this->role_id,
         ];
     }
 
@@ -99,7 +102,7 @@ class Roles extends Component
     public function render()
     {
         $roles = Role::when($this->search, function ($query) {
-            $query->where('name', 'like', '%' . $this->search . '%');
+            $query->where('name', 'like', '%'.$this->search.'%');
         })->paginate(10);
 
         return view('livewire.roles', [

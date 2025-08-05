@@ -1,4 +1,5 @@
 <?php
+
 return [
     'schedule_appointment' => 'وخت وټاکئ',
     'appointment_date' => 'د نوبت نېټه',

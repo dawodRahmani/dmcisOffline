@@ -5,13 +5,13 @@ namespace App\Console\Commands;
 use App\Models\Appointment;
 use App\Models\User;
 use App\Notifications\AppointmentNotification;
-use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Notification;
 
 class SendAppointmentReminders extends Command
 {
     protected $signature = 'appointments:remind';
+
     protected $description = 'Send upcoming appointment reminders';
 
     public function handle(): int

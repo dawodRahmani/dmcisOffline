@@ -11,10 +11,13 @@ class Permissions extends Component
     use WithPagination;
 
     public $permission_id;
+
     public $name;
 
     public $isModalOpen = false;
+
     public $isDeleteModalOpen = false;
+
     public $search = '';
 
     public function mount()
@@ -25,7 +28,7 @@ class Permissions extends Component
     protected function rules()
     {
         return [
-            'name' => 'required|string|max:255|unique:permissions,name,' . $this->permission_id,
+            'name' => 'required|string|max:255|unique:permissions,name,'.$this->permission_id,
         ];
     }
 
@@ -58,7 +61,7 @@ class Permissions extends Component
             // Permission::create(['name' => $this->name]);
             Permission::create([
                 'name' => $this->name,
-                'guard_name' => 'web' // or 'api', 'admin', etc., depending on your use case
+                'guard_name' => 'web', // or 'api', 'admin', etc., depending on your use case
             ]);
             session()->flash('message', 'Permission created successfully.');
         }
@@ -102,7 +105,7 @@ class Permissions extends Component
     public function render()
     {
         $permissions = Permission::when($this->search, function ($query) {
-            $query->where('name', 'like', '%' . $this->search . '%');
+            $query->where('name', 'like', '%'.$this->search.'%');
         })->paginate(10);
 
         return view('livewire.permissions', [

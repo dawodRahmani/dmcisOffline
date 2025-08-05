@@ -2,25 +2,35 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
+use App\Models\Service;
 use App\Models\Treatement_plan;
 use App\Models\Treatement_plan_item;
-use App\Models\Service;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Livewire\Component;
 
 class EditTreatementPlan extends Component
 {
     public $planId;
+
     public $plan;
+
     public $start_date;
+
     public $end_date;
+
     public $doctor;
+
     public $status;
+
     public $description;
+
     public $items = [];
+
     public $services;
+
     public $doctors;
+
     public $statuses;
 
     protected $rules = [
@@ -40,7 +50,7 @@ class EditTreatementPlan extends Component
             'services_price' => '',
             'quadrant' => '',
             'tooth_number' => '',
-            'note' => ''
+            'note' => '',
         ];
     }
 
@@ -68,7 +78,7 @@ class EditTreatementPlan extends Component
     {
         abort_unless(auth()->user()->can('treatment_plan.edit'), 403);
         $this->planId = $planId;
-        $this->plan = Treatement_plan::with('treatement_plan_items','payment')->findOrFail($planId);
+        $this->plan = Treatement_plan::with('treatement_plan_items', 'payment')->findOrFail($planId);
         $this->start_date = $this->plan->start_date->format('Y-m-d');
         $this->end_date = $this->plan->end_date->format('Y-m-d');
         $this->doctor = $this->plan->doctor_id;
@@ -85,14 +95,14 @@ class EditTreatementPlan extends Component
             ];
         }
         $this->services = Service::all();
-        $this->doctors = User::where('rolename','doctor')->get();
-        $this->statuses = ['pending','in_progress','completed','cancelled'];
+        $this->doctors = User::where('rolename', 'doctor')->get();
+        $this->statuses = ['pending', 'in_progress', 'completed', 'cancelled'];
     }
 
     public function updatePlan()
     {
         $this->validate();
-        DB::transaction(function(){
+        DB::transaction(function () {
             $this->plan->update([
                 'start_date' => $this->start_date,
                 'end_date' => $this->end_date,
@@ -119,7 +129,7 @@ class EditTreatementPlan extends Component
                         'quadrant' => $data['quadrant'],
                         'tooth_number' => $data['tooth_number'],
                         'note' => $data['note'],
-                        'is_general_service' => empty($data['quadrant']) && empty($data['tooth_number'])
+                        'is_general_service' => empty($data['quadrant']) && empty($data['tooth_number']),
                     ]);
                 }
             }
@@ -127,13 +137,14 @@ class EditTreatementPlan extends Component
             if ($this->plan->payment) {
                 $payment = $this->plan->payment;
                 $payment->total_amount = $total;
-                $payment->remaining_amount = max($total - $payment->paid_amount,0);
+                $payment->remaining_amount = max($total - $payment->paid_amount, 0);
                 $payment->save();
             }
         });
 
         session()->flash('message', __('treatment_plan.plan_updated_successfully'));
-        return redirect()->route('patients.show',$this->plan->patient_id);
+
+        return redirect()->route('patients.show', $this->plan->patient_id);
     }
 
     public function render()
@@ -141,4 +152,3 @@ class EditTreatementPlan extends Component
         return view('livewire.edit-treatement-plan');
     }
 }
-?>

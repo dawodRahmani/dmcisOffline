@@ -21,23 +21,27 @@ class Expense extends Model
         'status',
         'created_by',
         'approved_by',
-        'approved_at'
+        'approved_at',
     ];
 
     protected $casts = [
         'expense_date' => 'date',
         'approved_at' => 'datetime',
-        'amount' => 'decimal:2'
+        'amount' => 'decimal:2',
     ];
 
     // Constants for expense types
     const TYPE_GENERAL = 'general';
+
     const TYPE_CLINIC_PURCHASE = 'clinic_purchase';
+
     const TYPE_STAFF = 'staff';
 
     // Constants for status
     const STATUS_PENDING = 'pending';
+
     const STATUS_APPROVED = 'approved';
+
     const STATUS_REJECTED = 'rejected';
 
     // Relationships
@@ -71,4 +75,4 @@ class Expense extends Model
     {
         return $query->where('type', $type);
     }
-} 
+}

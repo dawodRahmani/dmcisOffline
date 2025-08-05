@@ -2,27 +2,35 @@
 
 namespace App\Livewire\Admin;
 
-use Livewire\Component;
 use App\Models\Laboratory;
 use App\Models\LabOrder;
 use App\Models\LabOrderItem;
 use App\Models\LabService;
 use App\Models\Patient;
-use Illuminate\Support\Facades\Auth;
+use Livewire\Component;
 
 class OrderEdit extends Component
 {
     public Laboratory $lab;
+
     public LabOrder $order;
 
     public $patient_id;
+
     public $order_date;
+
     public $due_date;
+
     public $notes;
+
     public $status;
+
     public $statuses = [];
+
     public $orderItems = [];
+
     public $subtotal = 0;
+
     public $total_amount = 0;
 
     public function mount(Laboratory $lab, LabOrder $order)
@@ -59,7 +67,7 @@ class OrderEdit extends Component
             'orderItems' => 'required|array|min:1',
             'orderItems.*.lab_service_id' => 'required|exists:lab_services,id',
             'orderItems.*.quantity' => 'required|integer|min:1',
-            'status' => 'required|in:' . implode(',', LabOrder::statuses()),
+            'status' => 'required|in:'.implode(',', LabOrder::statuses()),
         ];
     }
 
@@ -85,7 +93,7 @@ class OrderEdit extends Component
     public function updatedOrderItems($value, $name)
     {
         foreach ($this->orderItems as $index => $item) {
-            if (!empty($item['lab_service_id'])) {
+            if (! empty($item['lab_service_id'])) {
                 $service = LabService::find($item['lab_service_id']);
                 if ($service) {
                     $this->orderItems[$index]['unit_price'] = $service->unit_price;

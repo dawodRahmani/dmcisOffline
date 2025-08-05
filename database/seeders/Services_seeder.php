@@ -1,11 +1,9 @@
 <?php
 
 namespace Database\Seeders;
-use App\Models\service;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class Services_seeder extends Seeder
 {

@@ -20,8 +20,7 @@ class Patient extends Model
         'national_id',
     ];
 
-
-        /**
+    /**
      * The attributes that should be cast.
      *
      * @var array<string, string>
@@ -29,6 +28,7 @@ class Patient extends Model
     protected $casts = [
         'date_of_birth' => 'date', // Automatically cast to Carbon instance
     ];
+
     /**
      * Generate a unique patient code.
      *
@@ -37,7 +37,7 @@ class Patient extends Model
     public function generatePatientCode()
     {
         // Generate a unique code based on the current timestamp and a random number
-        return 'P' . time() . rand(1000, 9999);
+        return 'P'.time().rand(1000, 9999);
     }
 
     public function medicalHistories()

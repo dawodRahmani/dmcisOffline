@@ -12,14 +12,23 @@ class PatientMedicalHistory extends Component
     use WithPagination;
 
     public $patient;
+
     public $showModal = false;
+
     public $editing = false;
+
     public $medicalHistoryId;
+
     public $condition;
+
     public $description;
+
     public $diagnosis_date;
+
     public $treatment;
+
     public $status = 'active';
+
     public $notes;
 
     protected $rules = [
@@ -28,7 +37,7 @@ class PatientMedicalHistory extends Component
         'diagnosis_date' => 'required|date',
         'treatment' => 'nullable|string|max:255',
         'status' => 'required|string|in:active,resolved,chronic',
-        'notes' => 'nullable|string'
+        'notes' => 'nullable|string',
     ];
 
     public function mount(Patient $patient)
@@ -40,7 +49,7 @@ class PatientMedicalHistory extends Component
     public function render()
     {
         return view('livewire.components.patient-tabs-medical-history', [
-            'medicalHistories' => $this->patient->medicalHistories()->latest()->paginate(10)
+            'medicalHistories' => $this->patient->medicalHistories()->latest()->paginate(10),
         ]);
     }
 
@@ -66,7 +75,7 @@ class PatientMedicalHistory extends Component
             'treatment',
             'status',
             'notes',
-            'editing'
+            'editing',
         ]);
     }
 
@@ -95,7 +104,7 @@ class PatientMedicalHistory extends Component
                 'diagnosis_date' => $this->diagnosis_date,
                 'treatment' => $this->treatment,
                 'status' => $this->status,
-                'notes' => $this->notes
+                'notes' => $this->notes,
             ]);
         } else {
             $this->patient->medicalHistories()->create([
@@ -104,7 +113,7 @@ class PatientMedicalHistory extends Component
                 'diagnosis_date' => $this->diagnosis_date,
                 'treatment' => $this->treatment,
                 'status' => $this->status,
-                'notes' => $this->notes
+                'notes' => $this->notes,
             ]);
         }
 
@@ -117,4 +126,4 @@ class PatientMedicalHistory extends Component
         $medicalHistory->delete();
         $this->dispatch('medical-history-deleted');
     }
-} 
+}

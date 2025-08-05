@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class FollowUp extends Model
 {
@@ -17,7 +17,7 @@ class FollowUp extends Model
         'follow_up_time',
         'status',
         'notes',
-        'treatment_progress'
+        'treatment_progress',
     ];
 
     protected $casts = [

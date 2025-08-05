@@ -3,15 +3,19 @@
 namespace App\Livewire;
 
 use Livewire\Component;
-use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class RolePermissions extends Component
 {
     public ?int $roleId = null;
+
     public array $selectedPermissions = [];
+
     public $roles = [];
+
     public $permissions = [];
+
     public bool $isRoleLoaded = false;
 
     public function mount()
@@ -24,7 +28,7 @@ class RolePermissions extends Component
     public function loadRole()
     {
         $this->validate([
-            'roleId' => 'required|exists:roles,id'
+            'roleId' => 'required|exists:roles,id',
         ]);
 
         $role = Role::find($this->roleId);

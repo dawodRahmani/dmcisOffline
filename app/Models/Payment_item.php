@@ -2,26 +2,25 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class Payment_item extends Model
 {
     use HasFactory;
 
-    
     protected $fillable = [
         'payment_id',
         'amount',
         'discount_amount',
         'payment_method',
         'reference_number',
-        'notes'
+        'notes',
     ];
 
     protected $casts = [
         'amount' => 'decimal:2',
-        'discount_amount' => 'decimal:2'
+        'discount_amount' => 'decimal:2',
     ];
 
     public function payment()

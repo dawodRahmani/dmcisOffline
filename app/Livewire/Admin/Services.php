@@ -11,13 +11,21 @@ class Services extends Component
     use WithPagination;
 
     public $service_id;
+
     public $code;
+
     public $name;
+
     public $description;
+
     public $base_price;
+
     public $is_active = true;
+
     public $isModalOpen = false;
+
     public $isDeleteModalOpen = false;
+
     public $search = '';
 
     public function mount()
@@ -28,7 +36,7 @@ class Services extends Component
     protected function rules()
     {
         return [
-            'code' => 'required|string|max:20|unique:services,code,' . $this->service_id,
+            'code' => 'required|string|max:20|unique:services,code,'.$this->service_id,
             'name' => 'required|string|max:100',
             'description' => 'nullable|string',
             'base_price' => 'required|numeric|min:0',
@@ -39,12 +47,12 @@ class Services extends Component
     public function render()
     {
         $services = Service::when($this->search, function ($query) {
-            $query->where('name', 'like', '%' . $this->search . '%')
-                  ->orWhere('code', 'like', '%' . $this->search . '%');
+            $query->where('name', 'like', '%'.$this->search.'%')
+                ->orWhere('code', 'like', '%'.$this->search.'%');
         })->paginate(10);
 
         return view('livewire.admin.services', [
-            'services' => $services
+            'services' => $services,
         ]);
     }
 

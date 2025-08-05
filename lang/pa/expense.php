@@ -1,4 +1,5 @@
 <?php
+
 return [
     'download_report' => 'راپور ډاونلوډ کړئ',
     'search_expenses' => 'لګښتونه ولټوئ...',

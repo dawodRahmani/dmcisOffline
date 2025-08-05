@@ -21,13 +21,12 @@ return new class extends Migration
             $table->timestamps();
 
             $table->foreign('patient_id')
-            ->references('id')->on('patients')
-            ->onDelete('cascade'); // Optional: Or 'restrict', 'set null' based on your needs
-            
-            $table->foreign('dentist_id')
-            ->references('id')->on('users')
-            ->onDelete('cascade'); // Optional: Or 'restrict', 'set null'
+                ->references('id')->on('patients')
+                ->onDelete('cascade'); // Optional: Or 'restrict', 'set null' based on your needs
 
+            $table->foreign('dentist_id')
+                ->references('id')->on('users')
+                ->onDelete('cascade'); // Optional: Or 'restrict', 'set null'
 
         });
     }

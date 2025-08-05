@@ -2,18 +2,22 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
 use App\Models\Patient;
 use App\Models\Prescription;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Component;
 
 class PatientPrescriptions extends Component
 {
     public Patient $patient;
+
     public $showModal = false;
+
     public $prescriptionDate;
+
     public $instructions;
+
     public $items = [];
 
     protected $rules = [
@@ -32,7 +36,7 @@ class PatientPrescriptions extends Component
         $this->patient = $patient;
         $this->prescriptionDate = now()->format('Y-m-d');
         $this->items = [
-            ['medicine_name' => '', 'dosage' => '', 'frequency' => '', 'duration' => '', 'note' => '']
+            ['medicine_name' => '', 'dosage' => '', 'frequency' => '', 'duration' => '', 'note' => ''],
         ];
     }
 
@@ -42,7 +46,7 @@ class PatientPrescriptions extends Component
         $this->prescriptionDate = now()->format('Y-m-d');
         $this->instructions = '';
         $this->items = [
-            ['medicine_name' => '', 'dosage' => '', 'frequency' => '', 'duration' => '', 'note' => '']
+            ['medicine_name' => '', 'dosage' => '', 'frequency' => '', 'duration' => '', 'note' => ''],
         ];
         $this->showModal = true;
     }
@@ -87,7 +91,7 @@ class PatientPrescriptions extends Component
 
         return response()->streamDownload(function () use ($pdf) {
             echo $pdf->output();
-        }, 'prescription-' . $prescription->id . '.pdf');
+        }, 'prescription-'.$prescription->id.'.pdf');
     }
 
     public function downloadPdf($id)
@@ -99,7 +103,7 @@ class PatientPrescriptions extends Component
 
         return response()->streamDownload(function () use ($pdf) {
             echo $pdf->output();
-        }, 'prescription-' . $prescription->id . '.pdf');
+        }, 'prescription-'.$prescription->id.'.pdf');
     }
 
     public function render()

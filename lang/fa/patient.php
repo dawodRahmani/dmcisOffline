@@ -1,4 +1,5 @@
 <?php
+
 return [
     'client_records' => 'سوابق بیماران',
     'create_new_entry' => 'ایجاد رکورد جدید',
@@ -60,5 +61,5 @@ return [
     'patient_updated_successfully' => 'بیمار با موفقیت به‌روزرسانی شد!',
     'patient_deleted_successfully' => 'بیمار با موفقیت حذف شد.',
     'error_generic' => 'مشکلی رخ داد. دوباره تلاش کنید.',
-    'delete_confirmation' => 'آیا از حذف این بیمار مطمئن هستید؟'
+    'delete_confirmation' => 'آیا از حذف این بیمار مطمئن هستید؟',
 ];

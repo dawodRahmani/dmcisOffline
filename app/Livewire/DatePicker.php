@@ -2,14 +2,17 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
 use App\Services\ShamsiDateConverter;
+use Livewire\Component;
 
 class DatePicker extends Component
 {
     public $calendarType = 'gregorian';
+
     public $gregorianDate;
+
     public $shamsiDate;
+
     public $convertedDate;
 
     public function updatedCalendarType()

@@ -1,4 +1,5 @@
 <?php
+
 return [
     'dashboard' => 'ډشبورډ',
     'patient_management' => 'د ناروغانو مدیریت',

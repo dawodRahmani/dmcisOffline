@@ -1,11 +1,12 @@
 <?php
+
 return [
     'dashboard' => 'ډشبورډ',
     'Dashboard' => 'ډشبورډ',
-    'welcome'    => 'ښه راغلاست',
-    'inout'      => 'ورود/وتل',
-    'partners'   => 'شریکان',
-    'expenses'   => 'لګښتونه',
+    'welcome' => 'ښه راغلاست',
+    'inout' => 'ورود/وتل',
+    'partners' => 'شریکان',
+    'expenses' => 'لګښتونه',
     'conversion' => 'بدلون',
     'patients_this_month' => 'د دې میاشتې ناروغان',
     'total_patients' => 'ټول ناروغان',

@@ -16,7 +16,7 @@ class UserSeeder extends Seeder
             'name' => 'admin',
             'email' => 'admin@gmail.com',
             'password' => bcrypt('123456789'),
-            'rolename' => 'admin'
+            'rolename' => 'admin',
         ]);
         $admin->assignRole('admin');
 
@@ -24,7 +24,7 @@ class UserSeeder extends Seeder
             'name' => 'doctor',
             'email' => 'doctor@gmail.com',
             'password' => bcrypt('123456789'),
-            'rolename' => 'doctor'
+            'rolename' => 'doctor',
         ]);
         $doctor->assignRole('doctor');
 

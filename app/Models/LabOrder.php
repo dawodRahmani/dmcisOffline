@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class LabOrder extends Model
 {
@@ -13,9 +13,13 @@ class LabOrder extends Model
      * Available order statuses.
      */
     public const STATUS_PENDING = 'pending';
+
     public const STATUS_SENT_FOR_CONFIRMATION = 'sent_for_confirmation';
+
     public const STATUS_IN_PROGRESS = 'in_progress';
+
     public const STATUS_COMPLETED = 'completed';
+
     public const STATUS_DELIVERED = 'delivered';
 
     /**
@@ -112,26 +116,26 @@ class LabOrder extends Model
     protected function generateInvoice(): void
     {
         $invoice = $this->invoices()->create([
-            'invoice_number' => 'LI-' . now()->format('YmdHis'),
-            'invoice_date'   => now(),
-            'due_date'       => now()->addDays(30),
-            'status'         => 'unpaid',
-            'subtotal'       => $this->subtotal,
-            'tax_amount'     => 0,
-            'discount_amount'=> 0,
-            'total_amount'   => $this->total_amount,
-            'paid_amount'    => 0,
-            'balance_due'    => $this->total_amount,
-            'created_by'     => $this->created_by,
+            'invoice_number' => 'LI-'.now()->format('YmdHis'),
+            'invoice_date' => now(),
+            'due_date' => now()->addDays(30),
+            'status' => 'unpaid',
+            'subtotal' => $this->subtotal,
+            'tax_amount' => 0,
+            'discount_amount' => 0,
+            'total_amount' => $this->total_amount,
+            'paid_amount' => 0,
+            'balance_due' => $this->total_amount,
+            'created_by' => $this->created_by,
         ]);
 
         foreach ($this->items as $item) {
             $invoice->items()->create([
                 'description' => $item->service->service_name ?? '',
-                'quantity'    => $item->quantity,
-                'unit_price'  => $item->unit_price,
+                'quantity' => $item->quantity,
+                'unit_price' => $item->unit_price,
                 'total_price' => $item->total_price,
-                'notes'       => $item->notes,
+                'notes' => $item->notes,
             ]);
         }
     }

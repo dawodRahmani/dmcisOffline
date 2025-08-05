@@ -1,4 +1,5 @@
 <?php
+
 return [
     'laboratories' => 'لابراتوارها',
     'add_laboratory' => 'افزودن لابراتوار',

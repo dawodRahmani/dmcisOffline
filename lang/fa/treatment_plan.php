@@ -1,4 +1,5 @@
 <?php
+
 return [
     'teeth_chart' => 'نمودار دندان‌ها',
     'edit_treatment_plan' => 'ویرایش برنامه درمان',

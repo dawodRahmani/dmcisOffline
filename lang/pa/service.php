@@ -1,4 +1,5 @@
 <?php
+
 return [
     'services_management' => 'د خدمتونو مدیریت',
     'add_service' => 'خدمت اضافه کړئ',

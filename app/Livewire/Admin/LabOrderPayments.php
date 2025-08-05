@@ -2,23 +2,29 @@
 
 namespace App\Livewire\Admin;
 
-use Livewire\Component;
 use App\Models\Laboratory;
 use App\Models\LabOrder;
 use App\Models\LabPayment;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Component;
 
 class LabOrderPayments extends Component
 {
     public Laboratory $lab;
+
     public LabOrder $order;
 
     public $payment_date;
+
     public $amount;
+
     public $payment_method;
+
     public $reference_number;
+
     public $notes;
+
     public $isModalOpen = false;
 
     public function mount(Laboratory $lab, LabOrder $order)
@@ -42,7 +48,7 @@ class LabOrderPayments extends Component
 
     public function create()
     {
-        $this->reset(['amount','payment_method','reference_number','notes']);
+        $this->reset(['amount', 'payment_method', 'reference_number', 'notes']);
         $this->payment_date = now()->format('Y-m-d');
         $this->isModalOpen = true;
     }
@@ -69,7 +75,7 @@ class LabOrderPayments extends Component
 
     public function downloadInvoice($paymentId)
     {
-        $payment = LabPayment::with('order.patient','laboratory')->findOrFail($paymentId);
+        $payment = LabPayment::with('order.patient', 'laboratory')->findOrFail($paymentId);
 
         $pdf = Pdf::loadView('livewire.lab-payment-invoice', [
             'payment' => $payment,
@@ -77,24 +83,25 @@ class LabOrderPayments extends Component
 
         return response()->streamDownload(function () use ($pdf) {
             echo $pdf->output();
-        }, 'lab-payment-' . $payment->id . '.pdf');
+        }, 'lab-payment-'.$payment->id.'.pdf');
     }
 
     public function downloadReport()
     {
-        $order = $this->order->load('payments','patient');
+        $order = $this->order->load('payments', 'patient');
         $pdf = Pdf::loadView('livewire.lab-payment-report', [
             'order' => $order,
         ]);
 
         return response()->streamDownload(function () use ($pdf) {
             echo $pdf->output();
-        }, 'lab-payment-report-' . $order->id . '.pdf');
+        }, 'lab-payment-report-'.$order->id.'.pdf');
     }
 
     public function render()
     {
         $this->order->load('payments');
+
         return view('livewire.admin.lab-order-payments');
     }
 }

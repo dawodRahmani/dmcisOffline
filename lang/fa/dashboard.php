@@ -6,10 +6,10 @@ return [
     'Dashboard' => 'داشبورد',
 
     // Dashboard specific labels
-    'welcome'    => 'خوش آمدید',
-    'inout'      => 'ورودی / خروجی',
-    'partners'   => 'همکاران',
-    'expenses'   => 'هزینه ها',
+    'welcome' => 'خوش آمدید',
+    'inout' => 'ورودی / خروجی',
+    'partners' => 'همکاران',
+    'expenses' => 'هزینه ها',
     'conversion' => 'تبدیل',
     'patients_this_month' => 'بیماران این ماه',
     'total_patients' => 'تعداد کل بیماران',

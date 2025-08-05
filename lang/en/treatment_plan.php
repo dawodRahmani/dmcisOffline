@@ -1,4 +1,5 @@
 <?php
+
 return [
     'teeth_chart' => 'Teeth chart',
     'edit_treatment_plan' => 'Edit Treatment Plan',

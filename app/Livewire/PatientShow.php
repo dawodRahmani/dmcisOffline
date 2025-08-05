@@ -2,16 +2,18 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
 use App\Models\Patient;
 use App\Models\Treatement_plan;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
+use Livewire\Component;
+
 class PatientShow extends Component
 {
     public $patient;
+
     public $activeTab = 'Appointment';
+
     public $tabs = [];
 
     public function mount($patient)
@@ -23,7 +25,7 @@ class PatientShow extends Component
                 'treatement_plans.doctor',
                 'payments',
                 'medicalHistories',
-                'prescriptions.items'
+                'prescriptions.items',
             ])->findOrFail($patient);
         } else {
             $this->patient = $patient->load('prescriptions.items');
@@ -47,9 +49,9 @@ class PatientShow extends Component
 
     public function deleteTreatmentPlan($planId)
     {
-        $plan = Treatement_plan::with('payment','treatement_plan_items')->find($planId);
+        $plan = Treatement_plan::with('payment', 'treatement_plan_items')->find($planId);
         if ($plan) {
-            DB::transaction(function() use ($plan) {
+            DB::transaction(function () use ($plan) {
                 $plan->treatement_plan_items()->delete();
                 if ($plan->payment) {
                     $plan->payment->delete();
@@ -61,7 +63,7 @@ class PatientShow extends Component
                 'treatement_plans.doctor',
                 'payments',
                 'medicalHistories',
-                'prescriptions.items'
+                'prescriptions.items',
             ])->find($this->patient->id);
         }
     }
@@ -71,7 +73,7 @@ class PatientShow extends Component
         $patient = Patient::with([
             'treatement_plans.treatement_plan_items.service',
             'treatement_plans.doctor',
-            'medicalHistories'
+            'medicalHistories',
         ])->findOrFail($this->patient->id);
 
         $lastTreatment = $patient->treatement_plans->sortByDesc('created_at')->first();
@@ -83,7 +85,7 @@ class PatientShow extends Component
 
         return response()->streamDownload(function () use ($pdf) {
             echo $pdf->output();
-        }, 'patient-report-' . $patient->id . '.pdf');
+        }, 'patient-report-'.$patient->id.'.pdf');
     }
 
     public function render()
@@ -91,8 +93,7 @@ class PatientShow extends Component
         return view('livewire.patient-show', [
             'patient' => $this->patient,
             'activeTab' => $this->activeTab,
-            'tabs' => $this->tabs
+            'tabs' => $this->tabs,
         ]);
     }
 }
-

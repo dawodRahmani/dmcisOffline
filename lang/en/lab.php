@@ -1,4 +1,5 @@
 <?php
+
 return [
     'laboratories' => 'Laboratories',
     'add_laboratory' => 'Add Laboratory',

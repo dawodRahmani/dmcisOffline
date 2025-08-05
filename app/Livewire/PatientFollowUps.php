@@ -2,9 +2,9 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
 use App\Models\FollowUp;
 use App\Models\User;
+use Livewire\Component;
 use Livewire\WithPagination;
 
 class PatientFollowUps extends Component
@@ -12,14 +12,23 @@ class PatientFollowUps extends Component
     use WithPagination;
 
     public $patientId;
+
     public $showModal = false;
+
     public $followUpDate;
+
     public $followUpTime;
+
     public $dentistId;
+
     public $status = 'scheduled';
+
     public $notes;
+
     public $treatmentProgress;
+
     public $appointmentId;
+
     public $filterStatus = 'all';
 
     protected $rules = [
@@ -29,7 +38,7 @@ class PatientFollowUps extends Component
         'status' => 'required|in:scheduled,completed,cancelled',
         'notes' => 'nullable|string',
         'treatmentProgress' => 'nullable|string',
-        'appointmentId' => 'nullable|exists:appointments,id'
+        'appointmentId' => 'nullable|exists:appointments,id',
     ];
 
     public function mount($patientId)
@@ -62,7 +71,7 @@ class PatientFollowUps extends Component
             'follow_up_time' => $this->followUpTime,
             'status' => $this->status,
             'notes' => $this->notes,
-            'treatment_progress' => $this->treatmentProgress
+            'treatment_progress' => $this->treatmentProgress,
         ]);
 
         $this->closeModal();
@@ -99,7 +108,7 @@ class PatientFollowUps extends Component
     {
         return view('livewire.components.patient-tabs-follow-up', [
             'followUps' => $this->followUps,
-            'dentists' => $this->dentists
+            'dentists' => $this->dentists,
         ]);
     }
-} 
+}

@@ -28,7 +28,7 @@
                     Hadafe Barter ICT is a technology company specializing in web development and a range of IT services. Our mission is to empower businesses by delivering clean, reliable, and affordable digital solutions tailored to their unique goals. Whether you're launching a new website, upgrading an internal system, or in need of ongoing tech support—we're here to help.
                     Contact Us
                     📧 Email: info@unionhook.com
-                    📞 Phone: +93 789498914
+                    📞 Phone: +93 789409014
                     🌐 Website: www.toptargettechnology.com / unionhook.com
                 </p>
             </section>

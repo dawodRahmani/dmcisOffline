@@ -1,4 +1,5 @@
 <?php
+
 return [
     'teeth_chart' => 'د غاښونو جدول',
     'edit_treatment_plan' => 'د درملنې پلان سمول',

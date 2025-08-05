@@ -3,29 +3,35 @@
 namespace App\Livewire;
 
 use App\Models\User;
-
-use Livewire\Component;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
+use Livewire\Component;
 use Livewire\WithPagination;
 use Spatie\Permission\Models\Role;
 
 class Users extends Component
 {
-
     use WithPagination;
 
     public $user_id;
+
     public $name;
+
     public $email;
+
     public $password;
+
     public $password_confirmation;
+
     public $rolename; // Selected role name
+
     public $roles = [];
     // public $current_team_id; // If you want to manage this
 
     public $isModalOpen = false;
+
     public $isDeleteModalOpen = false;
+
     public $search = '';
 
     // protected $paginationTheme = 'tailwind'; // Or your preferred theme
@@ -36,34 +42,31 @@ class Users extends Component
         $this->roles = Role::pluck('name')->toArray();
     }
 
-
     protected function rules()
     {
         $rules = [
             'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users,email,' . $this->user_id,
+            'email' => 'required|string|email|max:255|unique:users,email,'.$this->user_id,
             'rolename' => 'required|exists:roles,name',
             // 'current_team_id' => 'nullable|exists:teams,id', // If you manage teams
         ];
 
         // Password rules: required on create, optional on update
-        if (!$this->user_id || !empty($this->password)) { // If creating new user or password field is filled for update
+        if (! $this->user_id || ! empty($this->password)) { // If creating new user or password field is filled for update
             $rules['password'] = ['required', 'string', Password::min(8)->mixedCase()->numbers()->symbols(), 'confirmed'];
             $rules['password_confirmation'] = 'required';
         } else {
             $rules['password'] = ['nullable', 'string', Password::min(8)->mixedCase()->numbers()->symbols(), 'confirmed'];
             // password_confirmation is only needed if password is being set
         }
+
         return $rules;
     }
-
 
     public function updated($propertyName)
     {
         $this->validateOnly($propertyName);
     }
-
-
 
     public function create()
     {
@@ -83,7 +86,6 @@ class Users extends Component
         $this->isModalOpen = true;
     }
 
-
     public function save()
     {
         $this->validate();
@@ -95,7 +97,7 @@ class Users extends Component
             // 'current_team_id' => $this->current_team_id,
         ];
 
-        if (!empty($this->password)) {
+        if (! empty($this->password)) {
             $userData['password'] = Hash::make($this->password);
         }
 
@@ -114,7 +116,6 @@ class Users extends Component
 
         $this->closeModal();
     }
-
 
     public function delete(User $user)
     {
@@ -143,12 +144,13 @@ class Users extends Component
 
     public function verify(User $user)
     {
-        if (!$user->email_verified_at) {
+        if (! $user->email_verified_at) {
             $user->email_verified_at = now();
             $user->save();
             session()->flash('message', 'User verified successfully.');
         }
     }
+
     public function closeModal()
     {
         $this->isModalOpen = false;
@@ -172,13 +174,14 @@ class Users extends Component
         $this->rolename = 'user'; // Reset to default
         // $this->current_team_id = null;
     }
+
     public function render()
     {
 
         $users = User::whereNull('deleted_at')->when($this->search, function ($query) {
-            $query->where('name', 'like', '%' . $this->search . '%')
-                  ->orWhere('email', 'like', '%' . $this->search . '%')
-                  ->orWhere('rolename', 'like', '%' . $this->search . '%');
+            $query->where('name', 'like', '%'.$this->search.'%')
+                ->orWhere('email', 'like', '%'.$this->search.'%')
+                ->orWhere('rolename', 'like', '%'.$this->search.'%');
         })->paginate(10);
 
         return view('livewire.users', [
