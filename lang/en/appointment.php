@@ -27,4 +27,7 @@ return [
     'error_update' => 'Failed to update appointment status.',
     'no_patients_found' => 'No patients found.',
     'no_dentists_found' => 'No dentists found.',
+    'invalid_date' => 'The appointment date is invalid or in the past.',
+    'invalid_shamsi_date' => 'Please select a valid Shamsi date from the current year (1404) or future. Make sure you are selecting from year 1404, not 1403.',
+    'invalid_shamsi_date_dynamic' => 'Please select a valid Shamsi date from the current year (:year) or future. The date must be today or in the future.',
 ];

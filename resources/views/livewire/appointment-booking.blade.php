@@ -18,49 +18,13 @@
     <form wire:submit.prevent="createAppointment" class="space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <!-- Date -->
-<link type="text/css" rel="stylesheet" href="{{ asset('shamsi_calender/css/persianDatepicker-default.css') }}" />
-<script type="text/javascript" src="{{ asset('shamsi_calender/js/jquery-1.10.1.min.js') }}"></script>
-<script type="text/javascript" src="{{ asset('shamsi_calender/js/persianDatepicker.min.js') }}"></script>
-            <div x-data @shamsi-datepicker-ready.window="shamsiDatePicker('#shamsi-datepicker')">
+            <div>
                 <label class="block text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">{{ __('appointment.appointment_date') }}</label>
                 @if($calendar_type === 'shamsi')
-                    <input type="text" id="input1" wire:model="appointmentDate" wire:ignore
-                           class="mt-1 block w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:ring-blue-500 focus:border-blue-500 text-lg">
-                <script type="text/javascript">
-                    $(function() {
-                        $("#input1, #span1").persianDatepicker();       
-                    });
-                $("#input1").persianDatepicker({
-     months: ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"],
-        dowTitle: ["شنبه", "یکشنبه", "دوشنبه", "سه شنبه", "چهارشنبه", "پنج شنبه", "جمعه"],
-        shortDowTitle: ["ش", "ی", "د", "س", "چ", "پ", "ج"],
-        showGregorianDate: !1,
-        persianNumbers: !0,
-        formatDate: "YYYY/MM/DD",
-        selectedBefore: !1,
-        selectedDate: null,
-        startDate: null,
-        endDate: null,
-        prevArrow: '\u25c4',
-        nextArrow: '\u25ba',
-        theme: 'default',
-        alwaysShow: !1,
-        selectableYears: null,
-        selectableMonths: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-        cellWidth: 25, // by px
-        cellHeight: 20, // by px
-        fontSize: 13, // by px                
-        isRTL: !1,
-        calendarPosition: {
-            x: 0,
-            y: 0,
-        },
-        onShow: function () { },
-        onHide: function () { },
-        onSelect: function () { },
-        onRender: function () { }
-});
-                </script>
+                    <input type="text" id="shamsi-date-input" wire:model.live="appointmentDate" 
+                           class="mt-1 block w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:ring-blue-500 focus:border-blue-500 text-lg"
+                           placeholder="{{ $current_shamsi_date }}"
+                           value="{{ $current_shamsi_date }}">
 
                            @else
                     <input type="date" wire:model="appointmentDate"
@@ -145,8 +109,14 @@
             <h3 class="text-2xl font-bold text-gray-800 dark:text-white">{{ __('appointment.appointments') }}</h3>
             <div class="flex items-center space-x-4">
                 <label class="text-lg font-medium text-gray-700 dark:text-gray-300">{{ __('appointment.filter_by_date') }}</label>
-                <input type="date" wire:model.live="filterDate"
-                       class="rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:ring-blue-500 focus:border-blue-500 text-lg">
+                @if($calendar_type === 'shamsi')
+                    <input type="text" id="filter-shamsi-date" wire:model.live="filterDate" 
+                           class="rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:ring-blue-500 focus:border-blue-500 text-lg"
+                           placeholder="انتخاب تاریخ فیلتر / Select Filter Date">
+                @else
+                    <input type="date" wire:model.live="filterDate"
+                           class="rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:ring-blue-500 focus:border-blue-500 text-lg">
+                @endif
             </div>
             <div class="flex items-center space-x-4">
                 <label class="text-lg font-medium text-gray-700 dark:text-gray-300">{{ __('appointment.filter_by_status') }}</label>
@@ -170,7 +140,11 @@
                                     {{ $appointment->patient->full_name }} {{ __('appointment.with_doctor') }} {{ $appointment->dentist->name }}
                                 </p>
                                 <p class="text-base text-gray-500 dark:text-gray-400 mt-1">
-                                    {{ \Carbon\Carbon::parse($appointment->appointment_date)->format('F j, Y') }} at 
+                                    @if($calendar_type === 'shamsi')
+                                        {{ \App\Services\ShamsiDateConverter::toShamsi($appointment->appointment_date->format('Y-m-d')) }} at 
+                                    @else
+                                        {{ \Carbon\Carbon::parse($appointment->appointment_date)->format('F j, Y') }} at 
+                                    @endif
                                     {{ \Carbon\Carbon::parse($appointment->appointment_time)->format('g:i A') }}
                                 </p>
                             </div>
@@ -206,6 +180,192 @@
             </ul>
         </div>
     </div>
+
+    @if($calendar_type === 'shamsi')
+        <!-- Shamsi Calendar Styles and Scripts -->
+        <link type="text/css" rel="stylesheet" href="{{ asset('shamsi_calender/css/persianDatepicker-default.css') }}" />
+        
+        <!-- Load scripts directly -->
+        <script type="text/javascript" src="{{ asset('shamsi_calender/js/jquery-1.10.1.min.js') }}"></script>
+        <script type="text/javascript" src="{{ asset('shamsi_calender/js/persianDatepicker.min.js') }}"></script>
+        
+        <script type="text/javascript">
+            // Store jQuery reference to avoid conflicts
+            var shamsiJQuery = jQuery.noConflict(true);
+            
+            shamsiJQuery(document).ready(function($) {
+                console.log('Shamsi jQuery loaded, initializing date picker...');
+                
+                // Wait a bit for DOM to be fully ready
+                setTimeout(function() {
+                    var input = $("#shamsi-date-input");
+                    var filterInput = $("#filter-shamsi-date");
+                    console.log('Found input elements:', input.length, filterInput.length);
+                    
+                    // Initialize main date input
+                    if (input.length && !input.hasClass('shamsi-initialized')) {
+                        console.log('Initializing Persian datepicker for main input...');
+                        
+                        try {
+                            input.addClass('shamsi-initialized').persianDatepicker({
+                                months: ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"],
+                                dowTitle: ["شنبه", "یکشنبه", "دوشنبه", "سه شنبه", "چهارشنبه", "پنج شنبه", "جمعه"],
+                                shortDowTitle: ["ش", "ی", "د", "س", "چ", "پ", "ج"],
+                                showGregorianDate: false,
+                                persianNumbers: true,
+                                formatDate: "YYYY/MM/DD",
+                                selectedBefore: false,
+                                selectedDate: "{{ $current_shamsi_date }}",
+                                startDate: "{{ $current_shamsi_date }}",
+                                endDate: "{{ $current_shamsi_year + 4 }}/12/29",
+                                minDate: "{{ $current_shamsi_date }}",
+                                prevArrow: '◄',
+                                nextArrow: '►',
+                                theme: 'default',
+                                alwaysShow: false,
+                                selectableYears: [{{ $current_shamsi_year }}, {{ $current_shamsi_year + 1 }}, {{ $current_shamsi_year + 2 }}, {{ $current_shamsi_year + 3 }}, {{ $current_shamsi_year + 4 }}],
+                                selectableMonths: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+                                cellWidth: 25,
+                                cellHeight: 20,
+                                fontSize: 13,
+                                isRTL: false,
+                                calendarPosition: {
+                                    x: 0,
+                                    y: 0,
+                                },
+                                onShow: function () { 
+                                    console.log('Shamsi calendar shown');
+                                },
+                                onHide: function () { 
+                                    console.log('Shamsi calendar hidden');
+                                },
+                                onSelect: function () { 
+                                    console.log('onSelect called');
+                                    console.log('Arguments received:', arguments);
+                                    console.log('This context:', this);
+                                    
+                                    // Use a timeout to let the datepicker update the input field first
+                                    setTimeout(function() {
+                                        var inputElement = document.getElementById('shamsi-date-input');
+                                        if (inputElement) {
+                                            var selectedDate = inputElement.value;
+                                            console.log('Date from input field:', selectedDate);
+                                            
+                                            if (selectedDate && selectedDate.trim() !== '') {
+                                                console.log('Processing selected date:', selectedDate);
+                                                
+                                                // Trigger DOM events to make wire:model.live work
+                                                try {
+                                                    console.log('Triggering DOM events for wire:model.live');
+                                                    
+                                                    // Create and dispatch input event
+                                                    var inputEvent = new Event('input', { 
+                                                        bubbles: true, 
+                                                        cancelable: true 
+                                                    });
+                                                    inputElement.dispatchEvent(inputEvent);
+                                                    
+                                                    // Create and dispatch change event  
+                                                    var changeEvent = new Event('change', { 
+                                                        bubbles: true, 
+                                                        cancelable: true 
+                                                    });
+                                                    inputElement.dispatchEvent(changeEvent);
+                                                    
+                                                    console.log('DOM events dispatched successfully');
+                                                    
+                                                } catch (error) {
+                                                    console.error('Error dispatching DOM events:', error);
+                                                }
+                                            } else {
+                                                console.log('No valid date found in input field');
+                                            }
+                                        } else {
+                                            console.log('Input element not found');
+                                        }
+                                    }, 100); // Wait 100ms for datepicker to update the field
+                                },
+                                onRender: function () {
+                                    console.log('Shamsi calendar rendered');
+                                }
+                            });
+                            
+                            // wire:model.live should handle input changes automatically
+                            console.log('Relying on wire:model.live for automatic updates');
+                            
+                            console.log('Shamsi date picker initialized successfully');
+                            
+                        } catch (error) {
+                            console.error('Error initializing Persian datepicker:', error);
+                        }
+                    }
+                    
+                    // Initialize filter date input
+                    if (filterInput.length && !filterInput.hasClass('shamsi-initialized')) {
+                        console.log('Initializing Persian datepicker for filter input...');
+                        
+                        try {
+                            filterInput.addClass('shamsi-initialized').persianDatepicker({
+                                months: ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"],
+                                dowTitle: ["شنبه", "یکشنبه", "دوشنبه", "سه شنبه", "چهارشنبه", "پنج شنبه", "جمعه"],
+                                shortDowTitle: ["ش", "ی", "د", "س", "چ", "پ", "ج"],
+                                showGregorianDate: false,
+                                persianNumbers: true,
+                                formatDate: "YYYY/MM/DD",
+                                selectedBefore: false,
+                                startDate: "{{ $current_shamsi_year }}/01/01",
+                                endDate: "{{ $current_shamsi_year + 4 }}/12/29",
+                                prevArrow: '◄',
+                                nextArrow: '►',
+                                theme: 'default',
+                                alwaysShow: false,
+                                selectableYears: [{{ $current_shamsi_year }}, {{ $current_shamsi_year + 1 }}, {{ $current_shamsi_year + 2 }}, {{ $current_shamsi_year + 3 }}, {{ $current_shamsi_year + 4 }}],
+                                selectableMonths: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+                                cellWidth: 25,
+                                cellHeight: 20,
+                                fontSize: 13,
+                                isRTL: false,
+                                calendarPosition: {
+                                    x: 0,
+                                    y: 0,
+                                },
+                                onSelect: function () { 
+                                    setTimeout(function() {
+                                        var inputElement = document.getElementById('filter-shamsi-date');
+                                        if (inputElement) {
+                                            var selectedDate = inputElement.value;
+                                            if (selectedDate && selectedDate.trim() !== '') {
+                                                try {
+                                                    var inputEvent = new Event('input', { 
+                                                        bubbles: true, 
+                                                        cancelable: true 
+                                                    });
+                                                    inputElement.dispatchEvent(inputEvent);
+                                                    
+                                                    var changeEvent = new Event('change', { 
+                                                        bubbles: true, 
+                                                        cancelable: true 
+                                                    });
+                                                    inputElement.dispatchEvent(changeEvent);
+                                                } catch (error) {
+                                                    console.error('Error dispatching DOM events for filter:', error);
+                                                }
+                                            }
+                                        }
+                                    }, 100);
+                                }
+                            });
+                            
+                            console.log('Filter shamsi date picker initialized successfully');
+                            
+                        } catch (error) {
+                            console.error('Error initializing filter Persian datepicker:', error);
+                        }
+                    }
+                }, 500);
+            });
+        </script>
+    @endif
 </div>
 
 
