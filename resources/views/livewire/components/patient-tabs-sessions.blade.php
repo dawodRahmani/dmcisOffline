@@ -61,7 +61,7 @@
                             </p>
                         </div>
                         <div class="flex items-center space-x-4">
-                            <span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full 
+                            <span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full
                                 @if($appointment->status === 'scheduled') bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200
                                 @elseif($appointment->status === 'completed') bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200
                                 @else bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200 @endif">
@@ -106,7 +106,7 @@
                     <form wire:submit.prevent="createAppointment">
                         <div class="bg-white dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                             <div class="mb-4">
-                                <h3 class="text-lg font-medium text-gray-900 dark:text-gray-200">Schedule New Appointment</h3>
+                                <h3 class="text-lg font-medium text-gray-900 dark:text-gray-200">{{ __('patient.schedule_new_appointment') }}</h3>
                             </div>
                             
                             <div class="space-y-6">

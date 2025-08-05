@@ -2,7 +2,7 @@
     <div class="flex justify-between items-center">
         <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200">{{ __('patient.tab_titles.medical_files_xrays') }}</h3>
         <button wire:click="openModal" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800 text-white rounded-lg text-sm font-medium">
-            Upload New File
+            {{ __('patient.upload_new_file') }}
         </button>
     </div>
 
@@ -23,7 +23,7 @@
                     @endif
                     <div class="space-y-2">
                         <h4 class="text-md font-semibold text-gray-800 dark:text-gray-200">{{ $file->title }}</h4>
-                        <p class="text-sm text-gray-600 dark:text-gray-400">Date: {{ $file->date->format('Y-m-d') }}</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">{{ __('patient.date') }}: {{ $file->date->format('Y-m-d') }}</p>
                         <div class="flex justify-between items-center">
                             <span class="text-sm text-gray-500 dark:text-gray-400">{{ $file->uploaded_by }}</span>
                             <div class="flex space-x-2">
@@ -71,29 +71,29 @@
                     <form wire:submit.prevent="save">
                         <div class="space-y-4">
                             <div>
-                                <label for="title" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Title</label>
+                                <label for="title" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('patient.title') }}</label>
                                 <input type="text" wire:model="title" id="title" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                                 @error('title') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                             </div>
 
                             <div>
-                                <label for="file_type" class="block text-sm font-medium text-gray-700 dark:text-gray-300">File Type</label>
+                                <label for="file_type" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('patient.file_type') }}</label>
                                 <select wire:model="file_type" id="file_type" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
-                                    <option value="xray">X-Ray</option>
+                                    <option value="xray">{{ __('patient.x_ray') }}</option>
                                     <option value="lab_result">{{ __('lab.service') }}</option>
-                                    <option value="other">Other</option>
+                                    <option value="other">{{ __('patient.other') }}</option>
                                 </select>
                                 @error('file_type') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                             </div>
 
                             <div>
-                                <label for="file" class="block text-sm font-medium text-gray-700 dark:text-gray-300">File</label>
+                                <label for="file" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('patient.file') }}</label>
                                 <input type="file" wire:model="file" id="file" class="mt-1 block w-full">
                                 @error('file') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                             </div>
 
                             <div>
-                                <label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Description</label>
+                                <label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('patient.description') }}</label>
                                 <textarea wire:model="description" id="description" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"></textarea>
                                 @error('description') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                             </div>
@@ -107,10 +107,10 @@
 
                         <div class="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">
                             <button type="submit" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm">
-                                Save
+                                {{ __('patient.save') }}
                             </button>
                             <button type="button" wire:click="closeModal" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:mt-0 sm:w-auto sm:text-sm dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600">
-                                Cancel
+                                {{ __('patient.cancel') }}
                             </button>
                         </div>
                     </form>

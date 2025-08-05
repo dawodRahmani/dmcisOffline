@@ -3,15 +3,9 @@
     <table id="dataTable" class="min-w-full divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-800" wire:loading.class="opacity-50" wire:target="search,fromDate,toDate">
         <thead class="bg-gray-50 dark:bg-gray-700">
             <tr>
-                {{-- <th class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">{{ __('patient.no') }}</th>
-                <th class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">{{ __('patient.full_name') }}</th>
-                <th class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">{{ __('patient.surname') }}</th>
-                <th class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider hidden lg:table-cell">{{ __('patient.sex') }}</th>
-                <th class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider hidden lg:table-cell">{{ __('patient.age') }}</th>
-                <th class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider hidden md:table-cell">{{ __('patient.date') }}</th>
-                <th class="px-4 sm:px-6 py-3"></th> --}}
-                <th class="px-4 sm:px-6 py-3 text-left rtl:text-right text-xs font-medium              │
-                │           text-gray-500 dark:text-gray-300 uppercase tracking-wider">{{ __('patient.no') }}</th>
+                
+                <th class="px-4 sm:px-6 py-3 text-left rtl:text-right text-xs font-medium              
+                          text-gray-500 dark:text-gray-300 uppercase tracking-wider">{{ __('patient.no') }}</th>
                 <th class="px-4 sm:px-6 py-3 text-left rtl:text-right text-xs font-medium              
                            text-gray-500 dark:text-gray-300 uppercase tracking-wider">{{ __('patient.full_name')              
                            }}</th>         
@@ -27,6 +21,9 @@
                    <th class="px-4 sm:px-6 py-3 text-left rtl:text-right text-xs font-medium              
                               text-gray-500 dark:text-gray-300 uppercase tracking-wider hidden md:table-cell">{{                 
                             __('patient.date') }}</th> 
+                            <th class="px-4 sm:px-6 py-3 text-left rtl:text-right text-xs font-medium              
+                            text-gray-500 dark:text-gray-300 uppercase tracking-wider hidden md:table-cell">{{                 
+                          __('service.actions') }}</th> 
             </tr>
         </thead>
         <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
