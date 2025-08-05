@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Setting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use App\Models\Setting;
 
 class NotificationController extends Controller
 {
@@ -15,16 +15,16 @@ class NotificationController extends Controller
     {
         $filter = $request->get('filter', 'all');
         $query = auth()->user()->notifications();
-        
+
         if ($filter === 'unread') {
             $query = auth()->user()->unreadNotifications();
         } elseif ($filter === 'read') {
             $query = auth()->user()->readNotifications();
         }
-        
+
         $notifications = $query->latest()->paginate(20);
         $calendar_type = Setting::first()->calendar_type ?? 'AD';
-        
+
         return view('livewire.notifications', [
             'notifications' => $notifications,
             'calendar_type' => $calendar_type,
@@ -33,6 +33,7 @@ class NotificationController extends Controller
             'filter' => $filter,
         ]);
     }
+
     /**
      * Mark a single notification as read
      */
@@ -41,7 +42,7 @@ class NotificationController extends Controller
         try {
             $notification = auth()->user()->notifications()->find($id);
 
-            if ($notification && !$notification->read_at) {
+            if ($notification && ! $notification->read_at) {
                 $notification->markAsRead();
 
                 return response()->json(['success' => true]);
@@ -49,7 +50,8 @@ class NotificationController extends Controller
 
             return response()->json(['success' => false, 'message' => 'Notification not found or already read'], 404);
         } catch (\Exception $e) {
-            \Log::error('Error marking notification as read: ' . $e->getMessage());
+            \Log::error('Error marking notification as read: '.$e->getMessage());
+
             return response()->json(['success' => false, 'message' => 'Error marking notification as read'], 500);
         }
     }
@@ -89,7 +91,8 @@ class NotificationController extends Controller
 
             return response()->json(['success' => false, 'message' => 'Notification not found'], 404);
         } catch (\Exception $e) {
-            \Log::error('Error deleting notification: ' . $e->getMessage());
+            \Log::error('Error deleting notification: '.$e->getMessage());
+
             return response()->json(['success' => false, 'message' => 'Error deleting notification'], 500);
         }
     }
