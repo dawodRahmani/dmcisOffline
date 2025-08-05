@@ -26,13 +26,25 @@
     <div class="flex gap-2 items-end">
         <div>
             <label class="text-sm text-gray-600 dark:text-gray-300">{{ __('patient.from') }}</label>
-            <input type="date" wire:model.defer="fromDate"
-                class="block w-full border border-gray-300 dark:border-gray-600 rounded px-2 py-1 bg-white dark:bg-gray-800" />
+            @if($calendar_type === 'shamsi')
+                <input type="text" id="from-shamsi-date" wire:model.defer="fromDate"
+                    class="block w-full border border-gray-300 dark:border-gray-600 rounded px-2 py-1 bg-white dark:bg-gray-800"
+                    placeholder="انتخاب تاریخ / Select Date" />
+            @else
+                <input type="date" wire:model.defer="fromDate"
+                    class="block w-full border border-gray-300 dark:border-gray-600 rounded px-2 py-1 bg-white dark:bg-gray-800" />
+            @endif
         </div>
         <div>
             <label class="text-sm text-gray-600 dark:text-gray-300">{{ __('patient.to') }}</label>
-            <input type="date" wire:model.defer="toDate"
-                class="block w-full border border-gray-300 dark:border-gray-600 rounded px-2 py-1 bg-white dark:bg-gray-800" />
+            @if($calendar_type === 'shamsi')
+                <input type="text" id="to-shamsi-date" wire:model.defer="toDate"
+                    class="block w-full border border-gray-300 dark:border-gray-600 rounded px-2 py-1 bg-white dark:bg-gray-800"
+                    placeholder="انتخاب تاریخ / Select Date" />
+            @else
+                <input type="date" wire:model.defer="toDate"
+                    class="block w-full border border-gray-300 dark:border-gray-600 rounded px-2 py-1 bg-white dark:bg-gray-800" />
+            @endif
         </div>
 
         <button type="button" wire:click="applyFilters"
@@ -67,5 +79,86 @@
 
     <!-- Edit Entry Modal -->
     @include('livewire.patients.edit')
+
+    @if($calendar_type === 'shamsi')
+        <!-- Shamsi Calendar Styles and Scripts -->
+        <link type="text/css" rel="stylesheet" href="{{ asset('shamsi_calender/css/persianDatepicker-default.css') }}" />
+        
+        <script type="text/javascript" src="{{ asset('shamsi_calender/js/jquery-1.10.1.min.js') }}"></script>
+        <script type="text/javascript" src="{{ asset('shamsi_calender/js/persianDatepicker.min.js') }}"></script>
+        
+        <script type="text/javascript">
+            var shamsiJQuery = jQuery.noConflict(true);
+            
+            shamsiJQuery(document).ready(function($) {
+                setTimeout(function() {
+                    var fromInput = $("#from-shamsi-date");
+                    var toInput = $("#to-shamsi-date");
+                    
+                    // Initialize From Date picker
+                    if (fromInput.length && !fromInput.hasClass('shamsi-initialized')) {
+                        fromInput.addClass('shamsi-initialized').persianDatepicker({
+                            months: ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"],
+                            dowTitle: ["شنبه", "یکشنبه", "دوشنبه", "سه شنبه", "چهارشنبه", "پنج شنبه", "جمعه"],
+                            shortDowTitle: ["ش", "ی", "د", "س", "چ", "پ", "ج"],
+                            showGregorianDate: false,
+                            persianNumbers: true,
+                            formatDate: "YYYY/MM/DD",
+                            selectedBefore: false,
+                            startDate: "{{ \App\Services\ShamsiDateConverter::getCurrentShamsiYear() }}/01/01",
+                            endDate: "{{ \App\Services\ShamsiDateConverter::getCurrentShamsiYear() + 4 }}/12/29",
+                            theme: 'default',
+                            alwaysShow: false,
+                            onSelect: function () {
+                                setTimeout(function() {
+                                    var inputElement = document.getElementById('from-shamsi-date');
+                                    if (inputElement) {
+                                        var selectedDate = inputElement.value;
+                                        if (selectedDate && selectedDate.trim() !== '') {
+                                            var inputEvent = new Event('input', { bubbles: true, cancelable: true });
+                                            inputElement.dispatchEvent(inputEvent);
+                                            var changeEvent = new Event('change', { bubbles: true, cancelable: true });
+                                            inputElement.dispatchEvent(changeEvent);
+                                        }
+                                    }
+                                }, 100);
+                            }
+                        });
+                    }
+                    
+                    // Initialize To Date picker
+                    if (toInput.length && !toInput.hasClass('shamsi-initialized')) {
+                        toInput.addClass('shamsi-initialized').persianDatepicker({
+                            months: ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"],
+                            dowTitle: ["شنبه", "یکشنبه", "دوشنبه", "سه شنبه", "چهارشنبه", "پنج شنبه", "جمعه"],
+                            shortDowTitle: ["ش", "ی", "د", "س", "چ", "پ", "ج"],
+                            showGregorianDate: false,
+                            persianNumbers: true,
+                            formatDate: "YYYY/MM/DD",
+                            selectedBefore: false,
+                            startDate: "{{ \App\Services\ShamsiDateConverter::getCurrentShamsiYear() }}/01/01",
+                            endDate: "{{ \App\Services\ShamsiDateConverter::getCurrentShamsiYear() + 4 }}/12/29",
+                            theme: 'default',
+                            alwaysShow: false,
+                            onSelect: function () {
+                                setTimeout(function() {
+                                    var inputElement = document.getElementById('to-shamsi-date');
+                                    if (inputElement) {
+                                        var selectedDate = inputElement.value;
+                                        if (selectedDate && selectedDate.trim() !== '') {
+                                            var inputEvent = new Event('input', { bubbles: true, cancelable: true });
+                                            inputElement.dispatchEvent(inputEvent);
+                                            var changeEvent = new Event('change', { bubbles: true, cancelable: true });
+                                            inputElement.dispatchEvent(changeEvent);
+                                        }
+                                    }
+                                }, 100);
+                            }
+                        });
+                    }
+                }, 500);
+            });
+        </script>
+    @endif
 
 </div>

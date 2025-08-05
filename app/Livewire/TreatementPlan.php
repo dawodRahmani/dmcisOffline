@@ -2,6 +2,8 @@
 
 namespace App\Livewire;
 use App\Models\Service;
+use App\Models\Setting;
+use App\Services\ShamsiDateConverter;
 
 use Livewire\Component;
 
@@ -272,6 +274,8 @@ class TreatementPlan extends Component
     }
     public function render()
     {
+        $calendar_type = Setting::first()->calendar_type ?? 'AD';
+        
         // var_dump($this->temporaryData); // Debug the data
         return view('livewire.treatement-plan', [
             'quadrants' => [
@@ -279,7 +283,10 @@ class TreatementPlan extends Component
                 'Q2' => [1, 2, 3, 4, 5, 6, 7, 8],
                 'Q3' => [1, 2, 3, 4, 5, 6, 7, 8],
                 'Q4' => [1, 2, 3, 4, 5, 6, 7, 8],
-            ]
+            ],
+            'calendar_type' => $calendar_type,
+            'current_shamsi_year' => ShamsiDateConverter::getCurrentShamsiYear(),
+            'current_shamsi_date' => ShamsiDateConverter::getCurrentShamsiDate(),
         ]);
     }
 

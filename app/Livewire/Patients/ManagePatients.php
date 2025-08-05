@@ -4,6 +4,8 @@ namespace App\Livewire\Patients;
 
 use Livewire\Component;
 use App\Models\Patient;
+use App\Models\Setting;
+use App\Services\ShamsiDateConverter;
 use Livewire\WithPagination; // Import WithPagination
 use Illuminate\Validation\Rule; // Import Rule for unique validation
 class ManagePatients extends Component
@@ -177,6 +179,21 @@ $this->reset([
 }
     public function render()
     {
+        $calendar_type = Setting::first()->calendar_type ?? 'AD';
+        
+        // Convert shamsi dates to gregorian for database queries
+        $fromDateForQuery = $this->fromDate;
+        $toDateForQuery = $this->toDate;
+        
+        if ($calendar_type === 'shamsi') {
+            if ($this->fromDate) {
+                $fromDateForQuery = ShamsiDateConverter::toGregorian($this->fromDate);
+            }
+            if ($this->toDate) {
+                $toDateForQuery = ShamsiDateConverter::toGregorian($this->toDate);
+            }
+        }
+        
         $patients = Patient::query()
             ->when($this->search, function ($query) {
                 $term = '%' . trim($this->search) . '%';
@@ -186,19 +203,19 @@ $this->reset([
                         ->orWhere('patient_code', 'like', $term);
                 });
             })
-            ->when($this->fromDate && $this->toDate, function ($query) {
-                $query->whereBetween('created_at', [$this->fromDate, $this->toDate]);
+            ->when($fromDateForQuery && $toDateForQuery, function ($query) use ($fromDateForQuery, $toDateForQuery) {
+                $query->whereBetween('created_at', [$fromDateForQuery, $toDateForQuery]);
             })
-            ->when($this->fromDate && !$this->toDate, function ($query) {
-                $query->whereDate('created_at', '>=', $this->fromDate);
+            ->when($fromDateForQuery && !$toDateForQuery, function ($query) use ($fromDateForQuery) {
+                $query->whereDate('created_at', '>=', $fromDateForQuery);
             })
-            ->when(!$this->fromDate && $this->toDate, function ($query) {
-                $query->whereDate('created_at', '<=', $this->toDate);
+            ->when(!$fromDateForQuery && $toDateForQuery, function ($query) use ($toDateForQuery) {
+                $query->whereDate('created_at', '<=', $toDateForQuery);
             })
             ->orderBy('created_at', 'desc')
             ->paginate(10);
 
-        return view('livewire.patients.manage-patients', compact('patients'));
+        return view('livewire.patients.manage-patients', compact('patients', 'calendar_type'));
     }
 
     public function delete($id)

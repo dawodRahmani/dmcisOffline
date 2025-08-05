@@ -196,4 +196,51 @@ class ShamsiDateConverter
         // General calculation for other years
         return $currentYear - 621;
     }
+
+    /**
+     * Format date for display based on calendar type
+     */
+    public static function formatForDisplay($date, $calendarType = null)
+    {
+        if (empty($date)) {
+            return '';
+        }
+
+        // Get calendar type from settings if not provided
+        if ($calendarType === null) {
+            $calendarType = \App\Models\Setting::first()->calendar_type ?? 'AD';
+        }
+
+        if ($calendarType === 'shamsi') {
+            // Convert to shamsi format for display
+            if ($date instanceof \Carbon\Carbon) {
+                $gregorianDate = $date->format('Y-m-d');
+            } else {
+                $gregorianDate = $date;
+            }
+            return self::toShamsi($gregorianDate);
+        } else {
+            // Return in standard gregorian format
+            if ($date instanceof \Carbon\Carbon) {
+                return $date->format('Y-m-d');
+            }
+            return $date;
+        }
+    }
+
+    /**
+     * Get the current date in the appropriate calendar format
+     */
+    public static function getCurrentDate($calendarType = null)
+    {
+        if ($calendarType === null) {
+            $calendarType = \App\Models\Setting::first()->calendar_type ?? 'AD';
+        }
+
+        if ($calendarType === 'shamsi') {
+            return self::getCurrentShamsiDate();
+        } else {
+            return date('Y-m-d');
+        }
+    }
 }

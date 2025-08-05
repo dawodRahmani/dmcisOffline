@@ -43,16 +43,29 @@
                 <!-- Start Date -->
                 <div>
                     <label for="start_date" class="block text-sm font-medium text-gray-700">{{ __('treatment_plan.start_date') }}</label>
-                    <input type="date" wire:model="start_date" id="start_date" 
-                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    @if($calendar_type === 'shamsi')
+                        <input type="text" id="treatment-start-shamsi-date" wire:model="start_date"
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                               placeholder="{{ $current_shamsi_date }}"
+                               value="{{ $current_shamsi_date }}">
+                    @else
+                        <input type="date" wire:model="start_date" id="start_date" 
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    @endif
                     @error('start_date') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                 </div>
 
                 <!-- End Date -->
                 <div>
                     <label for="end_date" class="block text-sm font-medium text-gray-700">{{ __('treatment_plan.end_date') }}</label>
-                    <input type="date" wire:model="end_date" id="end_date" 
-                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    @if($calendar_type === 'shamsi')
+                        <input type="text" id="treatment-end-shamsi-date" wire:model="end_date"
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                               placeholder="انتخاب تاریخ پایان / Select End Date">
+                    @else
+                        <input type="date" wire:model="end_date" id="end_date" 
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    @endif
                     @error('end_date') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                 </div>
 
@@ -471,6 +484,90 @@
             </div>
         </div>
     </div>
+@endif
+
+@if($calendar_type === 'shamsi')
+    <!-- Shamsi Calendar Styles and Scripts -->
+    <link type="text/css" rel="stylesheet" href="{{ asset('shamsi_calender/css/persianDatepicker-default.css') }}" />
+    
+    <script type="text/javascript" src="{{ asset('shamsi_calender/js/jquery-1.10.1.min.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('shamsi_calender/js/persianDatepicker.min.js') }}"></script>
+    
+    <script type="text/javascript">
+        var shamsiJQuery = jQuery.noConflict(true);
+        
+        shamsiJQuery(document).ready(function($) {
+            setTimeout(function() {
+                var startInput = $("#treatment-start-shamsi-date");
+                var endInput = $("#treatment-end-shamsi-date");
+                
+                // Initialize Start Date picker
+                if (startInput.length && !startInput.hasClass('shamsi-initialized')) {
+                    startInput.addClass('shamsi-initialized').persianDatepicker({
+                        months: ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"],
+                        dowTitle: ["شنبه", "یکشنبه", "دوشنبه", "سه شنبه", "چهارشنبه", "پنج شنبه", "جمعه"],
+                        shortDowTitle: ["ش", "ی", "د", "س", "چ", "پ", "ج"],
+                        showGregorianDate: false,
+                        persianNumbers: true,
+                        formatDate: "YYYY/MM/DD",
+                        selectedBefore: false,
+                        selectedDate: "{{ $current_shamsi_date }}",
+                        startDate: "{{ $current_shamsi_date }}",
+                        endDate: "{{ $current_shamsi_year + 4 }}/12/29",
+                        minDate: "{{ $current_shamsi_date }}",
+                        theme: 'default',
+                        alwaysShow: false,
+                        onSelect: function () {
+                            setTimeout(function() {
+                                var inputElement = document.getElementById('treatment-start-shamsi-date');
+                                if (inputElement) {
+                                    var selectedDate = inputElement.value;
+                                    if (selectedDate && selectedDate.trim() !== '') {
+                                        var inputEvent = new Event('input', { bubbles: true, cancelable: true });
+                                        inputElement.dispatchEvent(inputEvent);
+                                        var changeEvent = new Event('change', { bubbles: true, cancelable: true });
+                                        inputElement.dispatchEvent(changeEvent);
+                                    }
+                                }
+                            }, 100);
+                        }
+                    });
+                }
+                
+                // Initialize End Date picker
+                if (endInput.length && !endInput.hasClass('shamsi-initialized')) {
+                    endInput.addClass('shamsi-initialized').persianDatepicker({
+                        months: ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"],
+                        dowTitle: ["شنبه", "یکشنبه", "دوشنبه", "سه شنبه", "چهارشنبه", "پنج شنبه", "جمعه"],
+                        shortDowTitle: ["ش", "ی", "د", "س", "چ", "پ", "ج"],
+                        showGregorianDate: false,
+                        persianNumbers: true,
+                        formatDate: "YYYY/MM/DD",
+                        selectedBefore: false,
+                        startDate: "{{ $current_shamsi_date }}",
+                        endDate: "{{ $current_shamsi_year + 4 }}/12/29",
+                        minDate: "{{ $current_shamsi_date }}",
+                        theme: 'default',
+                        alwaysShow: false,
+                        onSelect: function () {
+                            setTimeout(function() {
+                                var inputElement = document.getElementById('treatment-end-shamsi-date');
+                                if (inputElement) {
+                                    var selectedDate = inputElement.value;
+                                    if (selectedDate && selectedDate.trim() !== '') {
+                                        var inputEvent = new Event('input', { bubbles: true, cancelable: true });
+                                        inputElement.dispatchEvent(inputEvent);
+                                        var changeEvent = new Event('change', { bubbles: true, cancelable: true });
+                                        inputElement.dispatchEvent(changeEvent);
+                                    }
+                                }
+                            }, 100);
+                        }
+                    });
+                }
+            }, 500);
+        });
+    </script>
 @endif
 
 </div>

@@ -37,7 +37,7 @@
                     <td class="px-4 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-200">{{ $patient->surname }}</td>
                     <td class="px-4 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-200 hidden lg:table-cell">{{ $patient->sex }}</td>
                     <td class="px-4 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-200 hidden lg:table-cell">{{ $patient->age}}</td>
-                    <td class="px-4 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-200 hidden md:table-cell">{{ $patient->created_at->format('Y-m-d') }}</td>
+                    <td class="px-4 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-200 hidden md:table-cell">{{ \App\Services\ShamsiDateConverter::formatForDisplay($patient->created_at, $calendar_type) }}</td>
                     <td class="px-4 sm:px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                         <div class="flex items-center justify-end space-x-2">
                             <button wire:click="edit({{ $patient->id }})" class="p-1 text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300 transition rounded-full focus:outline-none">

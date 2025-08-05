@@ -51,11 +51,12 @@
                 <div x-show="open" class="absolute z-10 w-full mt-1 bg-white dark:bg-gray-700 rounded-md shadow-lg">
                     <ul class="max-h-60 rounded-md py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm">
                         @forelse($patients as $patient)
-                            <li wire:click="selectPatient({{ $patient->id }}, '{{ $patient->full_name }}')" class="text-gray-900 dark:text-white cursor-default select-none relative py-2 pl-3 pr-9 hover:bg-blue-500 hover:text-white">
-                                {{ $patient->full_name }}
+                            <li wire:click="selectPatient({{ $patient->id }}, '{{ addslashes($patient->full_name) }}')" 
+                                class="text-gray-900 dark:text-white cursor-pointer select-none relative py-2 pl-3 pr-3 hover:bg-blue-500 hover:text-white break-words">
+                                <span class="block truncate">{{ $patient->full_name }}</span>
                             </li>
                         @empty
-                            <li class="text-gray-500 cursor-default select-none relative py-2 pl-3 pr-9">{{ __('appointment.no_patients_found') }}</li>
+                            <li class="text-gray-500 cursor-default select-none relative py-2 pl-3 pr-3">{{ __('appointment.no_patients_found') }}</li>
                         @endforelse
                     </ul>
                 </div>
@@ -70,11 +71,12 @@
                 <div x-show="open" class="absolute z-10 w-full mt-1 bg-white dark:bg-gray-700 rounded-md shadow-lg">
                     <ul class="max-h-60 rounded-md py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm">
                         @forelse($dentists as $dentist)
-                            <li wire:click="selectDentist({{ $dentist->id }}, '{{ $dentist->name }}')" class="text-gray-900 dark:text-white cursor-default select-none relative py-2 pl-3 pr-9 hover:bg-blue-500 hover:text-white">
-                                {{ $dentist->name }}
+                            <li wire:click="selectDentist({{ $dentist->id }}, '{{ addslashes($dentist->name) }}')" 
+                                class="text-gray-900 dark:text-white cursor-pointer select-none relative py-2 pl-3 pr-3 hover:bg-blue-500 hover:text-white break-words">
+                                <span class="block truncate">{{ $dentist->name }}</span>
                             </li>
                         @empty
-                            <li class="text-gray-500 cursor-default select-none relative py-2 pl-3 pr-9">{{ __('appointment.no_dentists_found') }}</li>
+                            <li class="text-gray-500 cursor-default select-none relative py-2 pl-3 pr-3">{{ __('appointment.no_dentists_found') }}</li>
                         @endforelse
                     </ul>
                 </div>
