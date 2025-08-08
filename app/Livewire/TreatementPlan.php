@@ -71,7 +71,7 @@ class TreatementPlan extends Component
     public function mount($recordId)
     {
         abort_unless(auth()->user()->can('treatment_plan.view'), 403);
-        $this->services = service::all();
+        $this->services = Service::all();
         $this->doctors = \App\Models\User::where('rolename', 'doctor')->get();
         $this->statuses = ['pending', 'in_progress', 'completed', 'cancelled'];
         $this->recordId = $recordId;
