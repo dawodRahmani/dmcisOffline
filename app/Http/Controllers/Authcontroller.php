@@ -32,7 +32,7 @@ class Authcontroller extends Controller
         ]);
         $user = User::where('email', $data['email'])->first();
         if (! $user || ! password_verify($data['password'], $user->password)) {
-            return response()->json(['message' => 'Invalid credentials'], 401);
+            return response()->json(['message' => __('messages.invalid_credentials')], 401);
         }
         $token = $user->createToken('auth_token')->plainTextToken;
 
@@ -49,7 +49,7 @@ class Authcontroller extends Controller
 
         return response()->json([
             'status' => true,
-            'message' => 'User login profile',
+            'message' => __('messages.user_login_profile'),
             'data' => $userdata,
             'id' => auth()->user()->id,
         ]);
@@ -61,7 +61,7 @@ class Authcontroller extends Controller
 
         return response()->json([
             'status' => true,
-            'message' => 'User login profile wkith api resource ',
+            'message' => __('messages.user_login_profile_with_resource'),
             'data' => $userdata,
             'id' => auth()->user()->id,
         ]);
@@ -73,7 +73,7 @@ class Authcontroller extends Controller
 
         return response()->json([
             'status' => true,
-            'message' => 'User logout successfully',
+            'message' => __('messages.user_logout_successfully'),
 
         ], 200);
     }

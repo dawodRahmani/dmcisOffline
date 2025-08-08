@@ -57,10 +57,10 @@ class Roles extends Component
         if ($this->role_id) {
             $role = Role::find($this->role_id);
             $role->update(['name' => $this->name]);
-            session()->flash('message', 'Role updated successfully.');
+            session()->flash('message', __('messages.role_updated'));
         } else {
             Role::create(['name' => $this->name]);
-            session()->flash('message', 'Role created successfully.');
+            session()->flash('message', __('messages.role_created'));
         }
 
         $this->closeModal();
@@ -76,7 +76,7 @@ class Roles extends Component
     public function confirmDelete()
     {
         Role::find($this->role_id)->delete();
-        session()->flash('message', 'Role deleted successfully.');
+        session()->flash('message', __('messages.role_deleted'));
         $this->closeDeleteModal();
     }
 

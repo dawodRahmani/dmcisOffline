@@ -130,4 +130,6 @@ return [
     'no_payment_records' => 'No payment records found for this patient.',
     'add_payment' => 'Add Payment',
     'amount' => 'Amount',
+    'generated_on' => 'Generated on',
+    'period' => 'Period',
 ];

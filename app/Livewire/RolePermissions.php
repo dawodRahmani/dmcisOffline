@@ -52,7 +52,7 @@ class RolePermissions extends Component
         $role->syncPermissions(array_map('intval', $this->selectedPermissions));
 
         $this->isRoleLoaded = true;
-        session()->flash('message', 'Permissions updated successfully.');
+        session()->flash('message', __('messages.permissions_updated'));
     }
 
     public function render()

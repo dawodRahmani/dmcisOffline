@@ -59,12 +59,6 @@ return [
     ],
     'patient_created_successfully' => 'ناروغ په بریالیتوب سره جوړ شو!',
     'patient_updated_successfully' => 'ناروغ په بریالیتوب سره تازه شو!',
-<<<<<<< HEAD
-    'patient_deleted_successfully' => 'ناروغ په بریالیتوب سره ړنګ شو.',
-    'error_generic' => 'یو خطا پېښه شوه. مهرباني وکړئ بیا هڅه وکړئ.',
-    'delete_confirmation' => 'ایا تاسې ډاډه یاست چې دا ناروغ پاک کړئ؟',
-];
-=======
     'patient_deleted_successfully' => 'ناروغ په بریالیتوب سره حذف شو.',
     'error_generic' => 'ستونزه رامنځته شوه. مهرباني وکړئ بیا هڅه وکړئ.',
     'delete_confirmation' => 'ایا تاسو ډاډه یاست چې دا ناروغ حذف کول غواړئ؟',
@@ -135,5 +129,6 @@ return [
     'no_payment_records' => 'د دې ناروغ لپاره د تادیاتو هیڅ ریکارډ ونه موندل شو.',
     'add_payment' => 'تادیه اضافه کړئ',
     'amount' => 'مبلغ',
+    'generated_on' => 'تولید شوی په',
+    'period' => 'دوره',
 ];
->>>>>>> 7d4c5d3df5c7e5254ff48ae9cb7b99b35ecd6f72

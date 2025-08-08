@@ -27,7 +27,7 @@ class Notifications extends Component
     {
         auth()->user()->unreadNotifications()->update(['read_at' => now()]);
         $this->dispatch('notification-updated');
-        session()->flash('message', 'All notifications marked as read.');
+        session()->flash('message', __('messages.all_notifications_marked_read'));
     }
 
     public function deleteNotification($notificationId)
@@ -36,7 +36,7 @@ class Notifications extends Component
         if ($notification) {
             $notification->delete();
             $this->dispatch('notification-updated');
-            session()->flash('message', 'Notification deleted.');
+            session()->flash('message', __('messages.notification_deleted'));
         }
     }
 
@@ -44,7 +44,7 @@ class Notifications extends Component
     {
         auth()->user()->readNotifications()->delete();
         $this->dispatch('notification-updated');
-        session()->flash('message', 'All read notifications deleted.');
+        session()->flash('message', __('messages.all_read_notifications_deleted'));
     }
 
     public function updatedFilter()

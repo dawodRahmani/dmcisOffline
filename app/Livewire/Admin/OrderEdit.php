@@ -154,7 +154,7 @@ class OrderEdit extends Component
             ]);
         }
 
-        session()->flash('message', 'Order updated successfully.');
+        session()->flash('message', __('messages.order_updated'));
 
         return redirect()->route('LabOrders.show', [$this->lab->id, $this->order->id]);
     }

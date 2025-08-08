@@ -60,11 +60,6 @@ return [
     'patient_created_successfully' => 'بیمار با موفقیت ایجاد شد!',
     'patient_updated_successfully' => 'بیمار با موفقیت به روز شد!',
     'patient_deleted_successfully' => 'بیمار با موفقیت حذف شد.',
-<<<<<<< HEAD
-    'error_generic' => 'مشکلی رخ داد. دوباره تلاش کنید.',
-    'delete_confirmation' => 'آیا از حذف این بیمار مطمئن هستید؟',
-];
-=======
     'error_generic' => 'مشکلی پیش آمد. لطفا دوباره تلاش کنید.',
     'delete_confirmation' => 'آیا از حذف این بیمار مطمئن هستید؟',
     'treatment_plan_number' => 'برنامه درمانی #:id',
@@ -134,5 +129,6 @@ return [
     'no_payment_records' => 'هیچ سابقه پرداختی برای این بیمار یافت نشد.',
     'add_payment' => 'افزودن پرداخت',
     'amount' => 'مبلغ',
+    'generated_on' => 'تولید شده در',
+    'period' => 'دوره',
 ];
->>>>>>> 7d4c5d3df5c7e5254ff48ae9cb7b99b35ecd6f72

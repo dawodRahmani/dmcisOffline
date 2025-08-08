@@ -57,7 +57,7 @@ class PatientPayments extends Component
 
         $this->patient = Patient::with(['payments'])->find($this->patient->id);
         $this->closePaymentModal();
-        session()->flash('message', 'Payment updated successfully.');
+        session()->flash('message', __('messages.payment_updated'));
     }
 
     public function downloadInvoice($paymentId)

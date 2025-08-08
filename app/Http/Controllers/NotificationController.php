@@ -48,11 +48,11 @@ class NotificationController extends Controller
                 return response()->json(['success' => true]);
             }
 
-            return response()->json(['success' => false, 'message' => 'Notification not found or already read'], 404);
+            return response()->json(['success' => false, 'message' => __('messages.notification_not_found')], 404);
         } catch (\Exception $e) {
             \Log::error('Error marking notification as read: '.$e->getMessage());
 
-            return response()->json(['success' => false, 'message' => 'Error marking notification as read'], 500);
+            return response()->json(['success' => false, 'message' => __('messages.error_marking_notification_read')], 500);
         }
     }
 
@@ -67,11 +67,11 @@ class NotificationController extends Controller
                 $notification->markAsRead();
             }
 
-            return response()->json(['success' => true, 'message' => 'All notifications marked as read']);
+            return response()->json(['success' => true, 'message' => __('messages.all_notifications_marked_read')]);
         } catch (\Exception $e) {
             \Log::error('Error marking all notifications as read: '.$e->getMessage());
 
-            return response()->json(['success' => false, 'message' => 'Error marking notifications as read'], 500);
+            return response()->json(['success' => false, 'message' => __('messages.error_marking_notifications_read')], 500);
         }
     }
 
@@ -86,14 +86,14 @@ class NotificationController extends Controller
             if ($notification) {
                 $notification->delete();
 
-                return response()->json(['success' => true, 'message' => 'Notification deleted successfully']);
+                return response()->json(['success' => true, 'message' => __('messages.notification_deleted_success')]);
             }
 
-            return response()->json(['success' => false, 'message' => 'Notification not found'], 404);
+            return response()->json(['success' => false, 'message' => __('messages.notification_not_found_error')], 404);
         } catch (\Exception $e) {
             \Log::error('Error deleting notification: '.$e->getMessage());
 
-            return response()->json(['success' => false, 'message' => 'Error deleting notification'], 500);
+            return response()->json(['success' => false, 'message' => __('messages.error_deleting_notification')], 500);
         }
     }
 }

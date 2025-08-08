@@ -56,14 +56,14 @@ class Permissions extends Component
 
         if ($this->permission_id) {
             Permission::find($this->permission_id)->update(['name' => $this->name]);
-            session()->flash('message', 'Permission updated successfully.');
+            session()->flash('message', __('messages.permission_updated'));
         } else {
             // Permission::create(['name' => $this->name]);
             Permission::create([
                 'name' => $this->name,
                 'guard_name' => 'web', // or 'api', 'admin', etc., depending on your use case
             ]);
-            session()->flash('message', 'Permission created successfully.');
+            session()->flash('message', __('messages.permission_created'));
         }
 
         $this->closeModal();
@@ -79,7 +79,7 @@ class Permissions extends Component
     public function confirmDelete()
     {
         Permission::find($this->permission_id)->delete();
-        session()->flash('message', 'Permission deleted successfully.');
+        session()->flash('message', __('messages.permission_deleted'));
         $this->closeDeleteModal();
     }
 

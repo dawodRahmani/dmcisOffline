@@ -24,35 +24,35 @@
         <p>{{ $setting->clinic_address }}</p>
         <p>{{ $setting->phone_number }} {{ $setting->email ? ' | ' . $setting->email : '' }}</p>
     </div>
-    <h1>Patient Report</h1>
-    <p><strong>Name:</strong> {{ $patient->full_name }} {{ $patient->surname }}</p>
-    <p><strong>Generated on:</strong> {{ now()->format('M d, Y') }}</p>
+    <h1>{{ __('messages.patient_report') }}</h1>
+    <p><strong>{{ __('patient.name') }}:</strong> {{ $patient->full_name }} {{ $patient->surname }}</p>
+    <p><strong>{{ __('patient.generated_on') }}:</strong> {{ now()->format('M d, Y') }}</p>
 
     <div class="section">
-        <h2>Personal Information</h2>
+        <h2>{{ __('messages.personal_information') }}</h2>
         <table>
-            <tr><th>Patient Code</th><td>{{ $patient->patient_code }}</td></tr>
-            <tr><th>Age</th><td>{{ $patient->age }}</td></tr>
-            <tr><th>Gender</th><td>{{ $patient->sex }}</td></tr>
-            <tr><th>Phone</th><td>{{ $patient->phone }}</td></tr>
-            <tr><th>Blood Type</th><td>{{ $patient->blood_type }}</td></tr>
-            <tr><th>Address</th><td>{{ $patient->address }}</td></tr>
-            <tr><th>Registered</th><td>{{ $patient->created_at->format('Y-m-d') }}</td></tr>
+            <tr><th>{{ __('messages.patient_code') }}</th><td>{{ $patient->patient_code }}</td></tr>
+            <tr><th>{{ __('messages.age') }}</th><td>{{ $patient->age }}</td></tr>
+            <tr><th>{{ __('messages.gender') }}</th><td>{{ $patient->sex }}</td></tr>
+            <tr><th>{{ __('messages.phone') }}</th><td>{{ $patient->phone }}</td></tr>
+            <tr><th>{{ __('messages.blood_type') }}</th><td>{{ $patient->blood_type }}</td></tr>
+            <tr><th>{{ __('messages.address') }}</th><td>{{ $patient->address }}</td></tr>
+            <tr><th>{{ __('messages.registered') }}</th><td>{{ $patient->created_at->format('Y-m-d') }}</td></tr>
         </table>
     </div>
 
     @if($lastTreatment)
         <div class="section">
-            <h2>Last Treatment Plan</h2>
-            <p><strong>Description:</strong> {{ $lastTreatment->description }}</p>
-            <p><strong>Period:</strong> {{ $lastTreatment->start_date?->format('Y-m-d') }} - {{ $lastTreatment->end_date?->format('Y-m-d') }}</p>
-            <p><strong>Doctor:</strong> {{ $lastTreatment->doctor->name }}</p>
+            <h2>{{ __('messages.last_treatment_plan') }}</h2>
+            <p><strong>{{ __('messages.description') }}:</strong> {{ $lastTreatment->description }}</p>
+            <p><strong>{{ __('patient.period') }}:</strong> {{ $lastTreatment->start_date?->format('Y-m-d') }} - {{ $lastTreatment->end_date?->format('Y-m-d') }}</p>
+            <p><strong>{{ __('patient.doctor') }}:</strong> {{ $lastTreatment->doctor->name }}</p>
             <table>
                 <thead>
                     <tr>
-                        <th>Service</th>
-                        <th>Tooth</th>
-                        <th>Price</th>
+                        <th>{{ __('messages.service') }}</th>
+                        <th>{{ __('messages.tooth') }}</th>
+                        <th>{{ __('messages.price') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -61,7 +61,7 @@
                             <td>{{ $item->service->name }}</td>
                             <td>
                                 @if($item->is_general_service)
-                                    General
+                                    {{ __('messages.general') }}
                                 @else
                                     {{ $item->quadrant }}-{{ $item->tooth_number }}
                                 @endif
@@ -76,7 +76,7 @@
 
     @if($patient->medicalHistories->count())
         <div class="section">
-            <h2>Medical History</h2>
+            <h2>{{ __('messages.medical_history') }}</h2>
             <table>
                 <thead>
                     <tr>

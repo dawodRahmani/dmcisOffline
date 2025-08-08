@@ -106,12 +106,12 @@ class Users extends Component
             if ($user) {
                 $user->update($userData);
                 $user->syncRoles([$this->rolename]);
-                session()->flash('message', 'User updated successfully.');
+                session()->flash('message', __('messages.user_updated'));
             }
         } else {
             $user = User::create($userData);
             $user->assignRole($this->rolename);
-            session()->flash('message', 'User created successfully.');
+            session()->flash('message', __('messages.user_created'));
         }
 
         $this->closeModal();
@@ -136,7 +136,7 @@ class Users extends Component
                 //     return;
                 // }
                 $user->delete();
-                session()->flash('message', 'User deleted successfully.');
+                session()->flash('message', __('messages.user_deleted'));
             }
         }
         $this->closeDeleteModal();
@@ -147,7 +147,7 @@ class Users extends Component
         if (! $user->email_verified_at) {
             $user->email_verified_at = now();
             $user->save();
-            session()->flash('message', 'User verified successfully.');
+            session()->flash('message', __('messages.user_verified'));
         }
     }
 

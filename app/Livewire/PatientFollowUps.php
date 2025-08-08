@@ -75,14 +75,14 @@ class PatientFollowUps extends Component
         ]);
 
         $this->closeModal();
-        session()->flash('message', 'Follow-up scheduled successfully.');
+        session()->flash('message', __('messages.follow_up_scheduled'));
     }
 
     public function updateStatus($followUpId, $status)
     {
         $followUp = FollowUp::findOrFail($followUpId);
         $followUp->update(['status' => $status]);
-        session()->flash('message', 'Follow-up status updated successfully.');
+        session()->flash('message', __('messages.follow_up_status_updated'));
     }
 
     public function getDentistsProperty()
