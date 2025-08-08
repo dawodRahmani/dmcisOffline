@@ -6,7 +6,7 @@
       - `transform`, `transition-transform`: For smooth sliding animation
       - `z-40`: Ensure it's above the main content but below potential modals/dropdowns if needed
     --}}
-  <aside id="sidebar" x-cloak x-bind:class="sidebarOpen ? 'translate-x-0 lg:relative' : 'ltr:-translate-x-full rtl:translate-x-full lg:absolute'" class="fixed inset-y-0 ltr:left-0 rtl:right-0 z-40 w-64 bg-[#1e2a3a] dark:bg-[#161f2b] text-white p-6 flex flex-col gap-6 transform transition-transform duration-500 ease-in-out">
+  <aside id="sidebar" x-cloak x-bind:class="sidebarOpen ? 'translate-x-0 lg:relative' : 'ltr:-translate-x-full rtl:-translate-x-full lg:rtl:translate-x-full lg:absolute'" class="fixed inset-y-0 ltr:left-0 rtl:left-0 lg:rtl:right-0 z-40 w-64 bg-[#1e2a3a] dark:bg-[#161f2b] text-white p-6 flex flex-col gap-6 transform transition-transform duration-500 ease-in-out">
       <div class="flex justify-between items-center md:justify-start"> {{-- Add container for title and close button on mobile --}}
           <h1 class="text-xl font-bold">
             {{ __('dashboard.welcome') }}
