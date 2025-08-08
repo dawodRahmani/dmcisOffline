@@ -9,4 +9,65 @@
         display: block;
         margin-bottom: 0.5rem;
     }
+    
+    /* RTL mobile fixes */
+    .rtl .fixed.inset-y-0.left-0 {
+        right: 0;
+        left: auto;
+    }
+    
+    .rtl .origin-top-right {
+        transform-origin: top left;
+    }
+    
+    .rtl .origin-top-left {
+        transform-origin: top right;
+    }
+    
+    /* Notification badge positioning for RTL */
+    .rtl .absolute.-top-1.-right-1 {
+        right: auto;
+        left: -0.25rem;
+    }
+    
+    /* Mobile header responsive improvements */
+    .mobile-header-compact {
+        padding: 0.75rem;
+    }
+    
+    .mobile-header-compact .flex {
+        gap: 0.5rem;
+    }
+    
+    .mobile-btn-sm {
+        padding: 0.5rem;
+        font-size: 0.875rem;
+    }
+    
+    /* Simple modal fixes for mobile */
+    .fixed.inset-0.overflow-y-auto {
+        /* Enable touch scrolling on iOS */
+        -webkit-overflow-scrolling: touch;
+        /* Prevent content cutoff */
+        padding-bottom: 20px;
+    }
+    
+    /* Force minimum modal content height */
+    .min-h-full {
+        min-height: 100vh;
+        min-height: 100dvh;
+    }
+    
+    /* Mobile modal content spacing */
+    @media (max-width: 640px) {
+        .fixed.inset-0.overflow-y-auto > div {
+            padding: 16px 8px;
+        }
+        
+        .fixed.inset-0.overflow-y-auto .bg-white,
+        .fixed.inset-0.overflow-y-auto .dark\\:bg-gray-800 {
+            margin: 16px 0;
+            padding: 16px !important;
+        }
+    }
 }
