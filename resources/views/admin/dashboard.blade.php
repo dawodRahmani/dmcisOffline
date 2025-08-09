@@ -2,13 +2,13 @@
 @section('content')
 <div class="space-y-6" x-data="dashboardData()" x-init="$nextTick(() => initCharts())">
     <!-- Header Section -->
-    <div class="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-6 text-white shadow-lg">
+    <div class="bg-gradient-to-r {{ app()->getLocale() === 'en' ? 'from-blue-600 to-purple-600' : 'from-purple-600 to-blue-600' }} rounded-2xl p-6 text-white shadow-lg">
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
             <div>
                 <h1 class="text-2xl md:text-3xl font-bold mb-2">{{ __('dashboard.welcome') }}</h1>
                 <p class="text-blue-100 text-sm md:text-base">{{ __('dashboard.overview') }} - {{ $currentDate }}</p>
             </div>
-            <div class="mt-4 md:mt-0 flex items-center space-x-2">
+            <div class="mt-4 md:mt-0 flex items-center gap-2">
                 <div class="bg-white/10 backdrop-blur-sm rounded-lg p-3">
                     <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
                         <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"></path>
@@ -102,7 +102,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
                     </svg>
                 </div>
-                <div class="ml-4">
+                <div class="ms-4">
                     <p class="text-sm font-medium text-amber-800 dark:text-amber-200">{{ __('dashboard.active_appointments') }}</p>
                     <p class="text-2xl font-bold text-amber-900 dark:text-amber-100">{{ $activeAppointments }}</p>
                 </div>
@@ -117,7 +117,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                     </svg>
                 </div>
-                <div class="ml-4">
+                <div class="ms-4">
                     <p class="text-sm font-medium text-teal-800 dark:text-teal-200">{{ __('dashboard.appointments_this_month') }}</p>
                     <p class="text-2xl font-bold text-teal-900 dark:text-teal-100">{{ $appointmentsThisMonth }}</p>
                 </div>
@@ -132,7 +132,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
                     </svg>
                 </div>
-                <div class="ml-4">
+                <div class="ms-4">
                     <p class="text-sm font-medium text-indigo-800 dark:text-indigo-200">{{ __('dashboard.paid_to_labs') }}</p>
                     <p class="text-xl font-bold text-indigo-900 dark:text-indigo-100">AFG{{ number_format($labPaid, 0) }}</p>
                 </div>
@@ -147,7 +147,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                 </div>
-                <div class="ml-4">
+                <div class="ms-4">
                     <p class="text-sm font-medium text-rose-800 dark:text-rose-200">{{ __('dashboard.pending_lab_payments') }}</p>
                     <p class="text-xl font-bold text-rose-900 dark:text-rose-100">AFG{{ number_format($pendingLabPayments, 0) }}</p>
                 </div>
@@ -213,7 +213,7 @@
                 </div>
                 <div class="p-6 space-y-4">
                     @forelse($recentPatients as $patient)
-                        <div class="flex items-center space-x-3">
+                        <div class="flex items-center gap-3">
                             <div class="w-8 h-8 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center text-white text-sm font-medium">
                                 {{ substr($patient->first_name, 0, 1) }}{{ substr($patient->last_name ?? '', 0, 1) }}
                             </div>
@@ -240,7 +240,7 @@
                 </div>
                 <div class="p-6 space-y-4">
                     @forelse($recentAppointments as $appointment)
-                        <div class="flex items-center space-x-3">
+                        <div class="flex items-center gap-3">
                             <div class="w-2 h-2 rounded-full {{ $appointment->status === 'scheduled' ? 'bg-green-400' : ($appointment->status === 'completed' ? 'bg-blue-400' : 'bg-gray-400') }}"></div>
                             <div class="flex-1 min-w-0">
                                 <p class="text-sm font-medium text-gray-900 dark:text-white truncate">

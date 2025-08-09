@@ -31,6 +31,7 @@ return [
     'categories' => 'Categories',
     'generate' => 'Generate',
     'general' => 'General',
+    'clinic_purchase' => 'Clinic Purchases',
     'clinic_purchases' => 'Clinic Purchases',
     'staff' => 'Staff',
     'tabs' => [

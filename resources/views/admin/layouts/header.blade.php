@@ -65,7 +65,7 @@
                                               {{ $notification->created_at->diffForHumans() }}
                                           </p>
                                       </div>
-                                      <button onclick="markAsRead('{{ $notification->id }}')" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 ml-2">
+                                      <button onclick="markAsRead('{{ $notification->id }}')" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 ms-2">
                                           ×
                                       </button>
                                   </div>

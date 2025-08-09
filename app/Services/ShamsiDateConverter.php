@@ -98,40 +98,62 @@ class ShamsiDateConverter
         $shamsiYear = $gy - 621;
 
         // If we're before March 21, we're still in the previous shamsi year
-        if ($gm < 3 || ($gm == 3 && $gd < 21)) {
+        if ($gm < 3 || ($gm == 3 && $gd <= 20)) {
             $shamsiYear--;
         }
 
         // Approximate month and day conversion
         // This is a simplified mapping
-        if ($gm >= 3 && $gm <= 5) {
-            // Spring months (Mar-May) -> months 1-3 in Shamsi
-            $shamsiMonth = $gm - 2;
-            if ($gm == 3 && $gd >= 21) {
-                $shamsiMonth = 1;
-                $shamsiDay = $gd - 20;
-            } elseif ($gm == 3) {
-                $shamsiMonth = 12;
-                $shamsiDay = $gd + 9; // approximate
-            } else {
-                $shamsiDay = $gd;
-            }
-        } elseif ($gm >= 6 && $gm <= 8) {
-            // Summer months (Jun-Aug) -> months 4-6 in Shamsi
-            $shamsiMonth = $gm - 2;
-            $shamsiDay = $gd;
-        } elseif ($gm >= 9 && $gm <= 11) {
-            // Autumn months (Sep-Nov) -> months 7-9 in Shamsi
-            $shamsiMonth = $gm - 2;
-            $shamsiDay = $gd;
+        // More accurate conversion using days from Nowruz
+        $nowruz = new \DateTime($gy . '-03-21');
+        $currentDate = new \DateTime(sprintf('%04d-%02d-%02d', $gy, $gm, $gd));
+        
+        if ($currentDate >= $nowruz) {
+            // We're after Nowruz, calculate days from start of shamsi year
+            $dayOfYear = $nowruz->diff($currentDate)->days + 1;
         } else {
-            // Winter months (Dec-Feb) -> months 10-12 in Shamsi
-            if ($gm == 12) {
-                $shamsiMonth = 10;
-            } else {
-                $shamsiMonth = $gm + 10;
-            }
-            $shamsiDay = $gd;
+            // We're before Nowruz, so we're in the previous shamsi year
+            $nowruz = new \DateTime(($gy - 1) . '-03-21');
+            $dayOfYear = $nowruz->diff($currentDate)->days + 1;
+        }
+
+        // Convert day of year to month and day
+        if ($dayOfYear <= 31) {
+            $shamsiMonth = 1;
+            $shamsiDay = $dayOfYear;
+        } elseif ($dayOfYear <= 62) {
+            $shamsiMonth = 2;
+            $shamsiDay = $dayOfYear - 31;
+        } elseif ($dayOfYear <= 93) {
+            $shamsiMonth = 3;
+            $shamsiDay = $dayOfYear - 62;
+        } elseif ($dayOfYear <= 124) {
+            $shamsiMonth = 4;
+            $shamsiDay = $dayOfYear - 93;
+        } elseif ($dayOfYear <= 155) {
+            $shamsiMonth = 5;
+            $shamsiDay = $dayOfYear - 124;
+        } elseif ($dayOfYear <= 186) {
+            $shamsiMonth = 6;
+            $shamsiDay = $dayOfYear - 155;
+        } elseif ($dayOfYear <= 216) {
+            $shamsiMonth = 7;
+            $shamsiDay = $dayOfYear - 186;
+        } elseif ($dayOfYear <= 246) {
+            $shamsiMonth = 8;
+            $shamsiDay = $dayOfYear - 216;
+        } elseif ($dayOfYear <= 276) {
+            $shamsiMonth = 9;
+            $shamsiDay = $dayOfYear - 246;
+        } elseif ($dayOfYear <= 306) {
+            $shamsiMonth = 10;
+            $shamsiDay = $dayOfYear - 276;
+        } elseif ($dayOfYear <= 336) {
+            $shamsiMonth = 11;
+            $shamsiDay = $dayOfYear - 306;
+        } else {
+            $shamsiMonth = 12;
+            $shamsiDay = $dayOfYear - 336;
         }
 
         // Ensure valid ranges
@@ -149,7 +171,7 @@ class ShamsiDateConverter
         // Since conversion is complex, let's provide today's approximate Shamsi date
         $currentYear = self::getCurrentShamsiYear();
         $today = new \DateTime;
-        $newYear = new \DateTime($today->format('Y').'-03-20'); // Approximate Nowruz
+        $newYear = new \DateTime($today->format('Y').'-03-21'); // Nowruz (March 21 for 2025)
 
         if ($today >= $newYear) {
             // We're after Nowruz, so use current Shamsi year
@@ -157,7 +179,7 @@ class ShamsiDateConverter
         } else {
             // We're before Nowruz, so use previous Shamsi year
             $currentYear--;
-            $newYear = new \DateTime(($today->format('Y') - 1).'-03-20');
+            $newYear = new \DateTime(($today->format('Y') - 1).'-03-21');
             $dayOfYear = $today->diff($newYear)->days + 1;
         }
 
@@ -172,10 +194,21 @@ class ShamsiDateConverter
             return sprintf('%d/%02d/%02d', $currentYear, 4, $dayOfYear - 93);
         } elseif ($dayOfYear <= 155) {
             return sprintf('%d/%02d/%02d', $currentYear, 5, $dayOfYear - 124);
+        } elseif ($dayOfYear <= 186) {
+            return sprintf('%d/%02d/%02d', $currentYear, 6, $dayOfYear - 155);
+        } elseif ($dayOfYear <= 216) {
+            return sprintf('%d/%02d/%02d', $currentYear, 7, $dayOfYear - 186);
+        } elseif ($dayOfYear <= 246) {
+            return sprintf('%d/%02d/%02d', $currentYear, 8, $dayOfYear - 216);
+        } elseif ($dayOfYear <= 276) {
+            return sprintf('%d/%02d/%02d', $currentYear, 9, $dayOfYear - 246);
+        } elseif ($dayOfYear <= 306) {
+            return sprintf('%d/%02d/%02d', $currentYear, 10, $dayOfYear - 276);
+        } elseif ($dayOfYear <= 336) {
+            return sprintf('%d/%02d/%02d', $currentYear, 11, $dayOfYear - 306);
+        } else {
+            return sprintf('%d/%02d/%02d', $currentYear, 12, $dayOfYear - 336);
         }
-
-        // Fallback for current approximate date (August 4, 2025 ≈ 1404/05/14)
-        return sprintf('%d/05/14', $currentYear);
     }
 
     /**

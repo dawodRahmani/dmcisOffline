@@ -31,6 +31,7 @@ return [
     'categories' => 'دسته‌بندی‌ها',
     'generate' => 'تولید',
     'general' => 'عمومی',
+    'clinic_purchase' => 'خریدهای کلینیک',
     'clinic_purchases' => 'خریدهای کلینیک',
     'staff' => 'کارکنان',
     'tabs' => [

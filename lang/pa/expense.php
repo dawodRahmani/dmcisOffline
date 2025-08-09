@@ -31,6 +31,7 @@ return [
     'categories' => 'کټګورۍ',
     'generate' => 'جوړول',
     'general' => 'عمومي',
+    'clinic_purchase' => 'د کلینیک پیرودونه',
     'clinic_purchases' => 'د کلینیک پیرودونه',
     'staff' => 'کارکوونکي',
     'tabs' => [
