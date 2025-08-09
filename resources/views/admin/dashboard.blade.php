@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 @section('content')
-<div class="space-y-6" x-data="dashboardData()" x-init="initCharts()">
+<div class="space-y-6" x-data="dashboardData()" x-init="$nextTick(() => initCharts())">
     <!-- Header Section -->
     <div class="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-6 text-white shadow-lg">
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
@@ -268,11 +268,19 @@ function dashboardData(){
         expenses: @json($expenseChartData),
         patientsTrend: @json($patientsTrendData),
         initCharts(){
-            // Check if expense chart has data
-            const hasExpenseData = this.expenses.series.some(value => value > 0);
-            
-            // Only render expense chart if there's data
-            if (hasExpenseData) {
+            try {
+                // Check if ApexCharts is loaded
+                if (typeof ApexCharts === 'undefined') {
+                    console.error('ApexCharts library is not loaded');
+                    return;
+                }
+
+                // Check if expense chart has data
+                const hasExpenseData = this.expenses.series.some(value => value > 0);
+                
+                // Only render expense chart if there's data and element exists
+                const expenseChartElement = document.querySelector('#expenseChart');
+                if (hasExpenseData && expenseChartElement) {
                 // Expense Chart Configuration
                 const expenseOptions = {
                     chart: { 
@@ -282,50 +290,54 @@ function dashboardData(){
                     },
                     series: this.expenses.series,
                     labels: this.expenses.labels,
-                colors: ['#3B82F6', '#EF4444', '#10B981'],
-                dataLabels: {
-                    enabled: false
-                },
-                legend: {
-                    position: 'bottom',
-                    horizontalAlign: 'center',
-                    labels: {
-                        colors: document.documentElement.classList.contains('dark') ? '#9CA3AF' : '#374151'
-                    }
-                },
-                plotOptions: {
-                    pie: {
-                        donut: {
-                            size: '70%',
-                            labels: {
-                                show: true,
-                                total: {
+                    colors: ['#3B82F6', '#EF4444', '#10B981'],
+                    dataLabels: {
+                        enabled: false
+                    },
+                    legend: {
+                        position: 'bottom',
+                        horizontalAlign: 'center',
+                        labels: {
+                            colors: document.documentElement.classList.contains('dark') ? '#9CA3AF' : '#374151'
+                        }
+                    },
+                    plotOptions: {
+                        pie: {
+                            donut: {
+                                size: '70%',
+                                labels: {
                                     show: true,
-                                    label: '{{ __("dashboard.expenses") }}',
-                                    color: document.documentElement.classList.contains('dark') ? '#9CA3AF' : '#374151'
+                                    total: {
+                                        show: true,
+                                        label: '{{ __("dashboard.expenses") }}',
+                                        color: document.documentElement.classList.contains('dark') ? '#9CA3AF' : '#374151'
+                                    }
                                 }
                             }
                         }
-                    }
-                },
-                responsive: [{
-                    breakpoint: 480,
-                    options: {
-                        chart: {
-                            height: 200
-                        },
-                        legend: {
-                            position: 'bottom'
+                    },
+                    responsive: [{
+                        breakpoint: 480,
+                        options: {
+                            chart: {
+                                height: 200
+                            },
+                            legend: {
+                                position: 'bottom'
+                            }
                         }
-                    }
-                }]
-            };
+                    }]
+                };
 
-            // Check if patients trend chart has data
-            const hasPatientsData = this.patientsTrend.data && this.patientsTrend.data.length > 0 && 
-                                   this.patientsTrend.data.some(value => value > 0);
-            
-            if (hasPatientsData) {
+                    new ApexCharts(expenseChartElement, expenseOptions).render();
+                }
+
+                // Check if patients trend chart has data
+                const hasPatientsData = this.patientsTrend.data && this.patientsTrend.data.length > 0 && 
+                                       this.patientsTrend.data.some(value => value > 0);
+                
+                const patientsTrendElement = document.querySelector('#patientsTrendChart');
+                if (hasPatientsData && patientsTrendElement) {
                 // Patients Trend Chart Configuration
                 const patientsTrendOptions = {
                     chart: { 
@@ -340,57 +352,58 @@ function dashboardData(){
                         name: '{{ __("dashboard.patients") }}', 
                         data: this.patientsTrend.data 
                     }],
-                xaxis: { 
-                    categories: this.patientsTrend.labels,
-                    labels: {
-                        style: {
-                            colors: document.documentElement.classList.contains('dark') ? '#9CA3AF' : '#374151'
-                        }
-                    }
-                },
-                yaxis: {
-                    labels: {
-                        style: {
-                            colors: document.documentElement.classList.contains('dark') ? '#9CA3AF' : '#374151'
-                        }
-                    }
-                },
-                colors: ['#8B5CF6'],
-                fill: {
-                    type: 'gradient',
-                    gradient: {
-                        shadeIntensity: 1,
-                        type: "vertical",
-                        colorStops: [
-                            {
-                                offset: 0,
-                                color: "#8B5CF6",
-                                opacity: 0.8
-                            },
-                            {
-                                offset: 100,
-                                color: "#8B5CF6",
-                                opacity: 0.1
+                    xaxis: { 
+                        categories: this.patientsTrend.labels,
+                        labels: {
+                            style: {
+                                colors: document.documentElement.classList.contains('dark') ? '#9CA3AF' : '#374151'
                             }
-                        ]
+                        }
+                    },
+                    yaxis: {
+                        labels: {
+                            style: {
+                                colors: document.documentElement.classList.contains('dark') ? '#9CA3AF' : '#374151'
+                            }
+                        }
+                    },
+                    colors: ['#8B5CF6'],
+                    fill: {
+                        type: 'gradient',
+                        gradient: {
+                            shadeIntensity: 1,
+                            type: "vertical",
+                            colorStops: [
+                                {
+                                    offset: 0,
+                                    color: "#8B5CF6",
+                                    opacity: 0.8
+                                },
+                                {
+                                    offset: 100,
+                                    color: "#8B5CF6",
+                                    opacity: 0.1
+                                }
+                            ]
+                        }
+                    },
+                    stroke: {
+                        curve: 'smooth',
+                        width: 2
+                    },
+                    grid: {
+                        borderColor: document.documentElement.classList.contains('dark') ? '#374151' : '#E5E7EB'
+                    },
+                    dataLabels: {
+                        enabled: false
                     }
-                },
-                stroke: {
-                    curve: 'smooth',
-                    width: 2
-                },
-                grid: {
-                    borderColor: document.documentElement.classList.contains('dark') ? '#374151' : '#E5E7EB'
-                },
-                dataLabels: {
-                    enabled: false
+                };
+
+                    new ApexCharts(patientsTrendElement, patientsTrendOptions).render();
                 }
-            };
-
-                new ApexCharts(document.querySelector('#expenseChart'), expenseOptions).render();
+            } catch (error) {
+                console.error('Error initializing dashboard charts:', error);
             }
-
-            new ApexCharts(document.querySelector('#patientsTrendChart'), patientsTrendOptions).render();
         }
     };
 }

@@ -95,7 +95,7 @@ class DashboardController extends Controller
                     $shamsiDate = ShamsiDateConverter::toShamsi($carbonDate->format('Y-m-15'));
                     
                     return substr($shamsiDate, 0, 7); // Return YYYY/MM format
-                } catch (Exception $e) {
+                } catch (\Exception $e) {
                     // Fallback to original month if conversion fails
                     return $month;
                 }
