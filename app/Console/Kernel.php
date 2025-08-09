@@ -14,9 +14,9 @@ class Kernel extends ConsoleKernel
     {
         // Send appointment reminders every hour
         $schedule->command('appointments:remind')
-                ->hourly()
-                ->withoutOverlapping()
-                ->appendOutputTo(storage_path('logs/scheduler.log'));
+            ->hourly()
+            ->withoutOverlapping()
+            ->appendOutputTo(storage_path('logs/scheduler.log'));
     }
 
     /**

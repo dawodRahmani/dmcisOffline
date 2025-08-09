@@ -31,6 +31,13 @@ class PatientFollowUps extends Component
 
     public $filterStatus = 'all';
 
+    // Doctor search properties
+    public $dentistSearch = '';
+
+    public $selectedDentistName = '';
+
+    public $showDentistDropdown = false;
+
     protected $rules = [
         'followUpDate' => 'required|date',
         'followUpTime' => 'required',
@@ -57,6 +64,15 @@ class PatientFollowUps extends Component
     public function closeModal()
     {
         $this->showModal = false;
+        $this->reset(['dentistSearch', 'selectedDentistName', 'showDentistDropdown']);
+    }
+
+    public function selectDentist($doctorId, $doctorName)
+    {
+        $this->dentistId = $doctorId;
+        $this->selectedDentistName = $doctorName;
+        $this->showDentistDropdown = false;
+        $this->dentistSearch = '';
     }
 
     public function createFollowUp()
@@ -102,6 +118,23 @@ class PatientFollowUps extends Component
         return $query->orderBy('follow_up_date', 'desc')
             ->orderBy('follow_up_time', 'desc')
             ->paginate(10);
+    }
+
+    public function getSearchedDentistsProperty()
+    {
+        if (empty($this->dentistSearch)) {
+            return collect();
+        }
+
+        return User::where('rolename', 'doctor')
+            ->where('name', 'like', '%'.$this->dentistSearch.'%')
+            ->limit(10)
+            ->get();
+    }
+
+    public function updatedDentistSearch()
+    {
+        $this->showDentistDropdown = ! empty($this->dentistSearch);
     }
 
     public function render()

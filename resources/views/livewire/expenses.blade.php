@@ -5,6 +5,12 @@
         </div>
     @endif
 
+    @if (session()->has('error'))
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4 dark:bg-red-800 dark:border-red-700 dark:text-red-200" role="alert">
+            <span class="block sm:inline">{{ session('error') }}</span>
+        </div>
+    @endif
+
     <!-- Tabs -->
     <div class="mb-4 border-b border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row justify-between items-start sm:items-center">
         <ul class="flex flex-wrap -mb-px">
@@ -38,10 +44,22 @@
             <input type="text" wire:model.live="search" placeholder="{{ __('expense.search_expenses') }}" class="w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
         </div>
         <div>
-            <input type="date" wire:model.live="dateFrom" class="w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+            @if($calendar_type === 'shamsi')
+                <input type="text" id="filter-from-shamsi-date" wire:model.live="dateFrom"
+                       class="w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                       placeholder="{{ __('expense.from_date') }}">
+            @else
+                <input type="date" wire:model.live="dateFrom" class="w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+            @endif
         </div>
         <div>
-            <input type="date" wire:model.live="dateTo" class="w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+            @if($calendar_type === 'shamsi')
+                <input type="text" id="filter-to-shamsi-date" wire:model.live="dateTo"
+                       class="w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                       placeholder="{{ __('expense.to_date') }}">
+            @else
+                <input type="date" wire:model.live="dateTo" class="w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+            @endif
         </div>
         <div>
             <select wire:model.live="statusFilter" class="w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white">
@@ -70,7 +88,14 @@
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('expense.date') }}</label>
-                    <input type="date" wire:model="expense_date" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-800 dark:border-gray-600 dark:text-white">
+                    @if($calendar_type === 'shamsi')
+                        <input type="text" id="expense-shamsi-date" wire:model="expense_date"
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-800 dark:border-gray-600 dark:text-white"
+                               placeholder="{{ $current_shamsi_date }}"
+                               value="{{ $current_shamsi_date }}">
+                    @else
+                        <input type="date" wire:model="expense_date" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-800 dark:border-gray-600 dark:text-white">
+                    @endif
                     @error('expense_date') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                 </div>
                 <div>
@@ -127,7 +152,9 @@
                                 <div class="text-sm text-gray-500 dark:text-gray-400">{{ __('expense.' . $expense->payment_method) }}</div>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap hidden sm:table-cell">
-                                <div class="text-sm text-gray-900 dark:text-white">{{ $expense->expense_date->format('M d, Y') }}</div>
+                                <div class="text-sm text-gray-900 dark:text-white">
+                                    {{ \App\Services\ShamsiDateConverter::formatForDisplay($expense->expense_date, $calendar_type) }}
+                                </div>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap hidden sm:table-cell">
                                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
@@ -167,11 +194,23 @@
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('expense.from') }}</label>
-                                    <input type="date" wire:model="reportFrom" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                                    @if($calendar_type === 'shamsi')
+                                        <input type="text" id="report-from-shamsi-date" wire:model="reportFrom"
+                                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                               placeholder="{{ __('expense.select_from_date') }}">
+                                    @else
+                                        <input type="date" wire:model="reportFrom" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                                    @endif
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('expense.to') }}</label>
-                                    <input type="date" wire:model="reportTo" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                                    @if($calendar_type === 'shamsi')
+                                        <input type="text" id="report-to-shamsi-date" wire:model="reportTo"
+                                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                               placeholder="{{ __('expense.select_to_date') }}">
+                                    @else
+                                        <input type="date" wire:model="reportTo" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                                    @endif
                                 </div>
                             </div>
                             <div class="mb-4">
@@ -200,5 +239,183 @@
                 </div>
             </div>
         </div>
+    @endif
+
+    @if($calendar_type === 'shamsi')
+        <!-- Shamsi Calendar Styles and Scripts -->
+        <link type="text/css" rel="stylesheet" href="{{ asset('shamsi_calender/css/persianDatepicker-default.css') }}" />
+        
+        <script type="text/javascript" src="{{ asset('shamsi_calender/js/jquery-1.10.1.min.js') }}"></script>
+        <script type="text/javascript" src="{{ asset('shamsi_calender/js/persianDatepicker.min.js') }}"></script>
+        
+        <script type="text/javascript">
+            var shamsiJQuery = jQuery.noConflict(true);
+            
+            shamsiJQuery(document).ready(function($) {
+                setTimeout(function() {
+                    // Expense Date Picker
+                    var expenseInput = $("#expense-shamsi-date");
+                    if (expenseInput.length && !expenseInput.hasClass('shamsi-initialized')) {
+                        expenseInput.addClass('shamsi-initialized').persianDatepicker({
+                            months: ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"],
+                            dowTitle: ["شنبه", "یکشنبه", "دوشنبه", "سه شنبه", "چهارشنبه", "پنج شنبه", "جمعه"],
+                            shortDowTitle: ["ش", "ی", "د", "س", "چ", "پ", "ج"],
+                            showGregorianDate: false,
+                            persianNumbers: true,
+                            formatDate: "YYYY/MM/DD",
+                            selectedBefore: false,
+                            selectedDate: "{{ $current_shamsi_date }}",
+                            startDate: "{{ $current_shamsi_date }}",
+                            endDate: "{{ $current_shamsi_year + 4 }}/12/29",
+                            minDate: "1400/01/01",
+                            theme: 'default',
+                            alwaysShow: false,
+                            onSelect: function () {
+                                setTimeout(function() {
+                                    var inputElement = document.getElementById('expense-shamsi-date');
+                                    if (inputElement) {
+                                        var selectedDate = inputElement.value;
+                                        if (selectedDate && selectedDate.trim() !== '') {
+                                            var inputEvent = new Event('input', { bubbles: true, cancelable: true });
+                                            inputElement.dispatchEvent(inputEvent);
+                                            var changeEvent = new Event('change', { bubbles: true, cancelable: true });
+                                            inputElement.dispatchEvent(changeEvent);
+                                        }
+                                    }
+                                }, 100);
+                            }
+                        });
+                    }
+
+                    // Filter From Date Picker
+                    var filterFromInput = $("#filter-from-shamsi-date");
+                    if (filterFromInput.length && !filterFromInput.hasClass('shamsi-initialized')) {
+                        filterFromInput.addClass('shamsi-initialized').persianDatepicker({
+                            months: ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"],
+                            dowTitle: ["شنبه", "یکشنبه", "دوشنبه", "سه شنبه", "چهارشنبه", "پنج شنبه", "جمعه"],
+                            shortDowTitle: ["ش", "ی", "د", "س", "چ", "پ", "ج"],
+                            showGregorianDate: false,
+                            persianNumbers: true,
+                            formatDate: "YYYY/MM/DD",
+                            selectedBefore: false,
+                            startDate: "1400/01/01",
+                            endDate: "{{ $current_shamsi_year + 4 }}/12/29",
+                            theme: 'default',
+                            alwaysShow: false,
+                            onSelect: function () {
+                                setTimeout(function() {
+                                    var inputElement = document.getElementById('filter-from-shamsi-date');
+                                    if (inputElement) {
+                                        var selectedDate = inputElement.value;
+                                        if (selectedDate && selectedDate.trim() !== '') {
+                                            var inputEvent = new Event('input', { bubbles: true, cancelable: true });
+                                            inputElement.dispatchEvent(inputEvent);
+                                            var changeEvent = new Event('change', { bubbles: true, cancelable: true });
+                                            inputElement.dispatchEvent(changeEvent);
+                                        }
+                                    }
+                                }, 100);
+                            }
+                        });
+                    }
+
+                    // Filter To Date Picker
+                    var filterToInput = $("#filter-to-shamsi-date");
+                    if (filterToInput.length && !filterToInput.hasClass('shamsi-initialized')) {
+                        filterToInput.addClass('shamsi-initialized').persianDatepicker({
+                            months: ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"],
+                            dowTitle: ["شنبه", "یکشنبه", "دوشنبه", "سه شنبه", "چهارشنبه", "پنج شنبه", "جمعه"],
+                            shortDowTitle: ["ش", "ی", "د", "س", "چ", "پ", "ج"],
+                            showGregorianDate: false,
+                            persianNumbers: true,
+                            formatDate: "YYYY/MM/DD",
+                            selectedBefore: false,
+                            startDate: "1400/01/01",
+                            endDate: "{{ $current_shamsi_year + 4 }}/12/29",
+                            theme: 'default',
+                            alwaysShow: false,
+                            onSelect: function () {
+                                setTimeout(function() {
+                                    var inputElement = document.getElementById('filter-to-shamsi-date');
+                                    if (inputElement) {
+                                        var selectedDate = inputElement.value;
+                                        if (selectedDate && selectedDate.trim() !== '') {
+                                            var inputEvent = new Event('input', { bubbles: true, cancelable: true });
+                                            inputElement.dispatchEvent(inputEvent);
+                                            var changeEvent = new Event('change', { bubbles: true, cancelable: true });
+                                            inputElement.dispatchEvent(changeEvent);
+                                        }
+                                    }
+                                }, 100);
+                            }
+                        });
+                    }
+
+                    // Report From Date Picker
+                    var reportFromInput = $("#report-from-shamsi-date");
+                    if (reportFromInput.length && !reportFromInput.hasClass('shamsi-initialized')) {
+                        reportFromInput.addClass('shamsi-initialized').persianDatepicker({
+                            months: ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"],
+                            dowTitle: ["شنبه", "یکشنبه", "دوشنبه", "سه شنبه", "چهارشنبه", "پنج شنبه", "جمعه"],
+                            shortDowTitle: ["ش", "ی", "د", "س", "چ", "پ", "ج"],
+                            showGregorianDate: false,
+                            persianNumbers: true,
+                            formatDate: "YYYY/MM/DD",
+                            selectedBefore: false,
+                            startDate: "1400/01/01",
+                            endDate: "{{ $current_shamsi_year + 4 }}/12/29",
+                            theme: 'default',
+                            alwaysShow: false,
+                            onSelect: function () {
+                                setTimeout(function() {
+                                    var inputElement = document.getElementById('report-from-shamsi-date');
+                                    if (inputElement) {
+                                        var selectedDate = inputElement.value;
+                                        if (selectedDate && selectedDate.trim() !== '') {
+                                            var inputEvent = new Event('input', { bubbles: true, cancelable: true });
+                                            inputElement.dispatchEvent(inputEvent);
+                                            var changeEvent = new Event('change', { bubbles: true, cancelable: true });
+                                            inputElement.dispatchEvent(changeEvent);
+                                        }
+                                    }
+                                }, 100);
+                            }
+                        });
+                    }
+
+                    // Report To Date Picker
+                    var reportToInput = $("#report-to-shamsi-date");
+                    if (reportToInput.length && !reportToInput.hasClass('shamsi-initialized')) {
+                        reportToInput.addClass('shamsi-initialized').persianDatepicker({
+                            months: ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"],
+                            dowTitle: ["شنبه", "یکشنبه", "دوشنبه", "سه شنبه", "چهارشنبه", "پنج شنبه", "جمعه"],
+                            shortDowTitle: ["ش", "ی", "د", "س", "چ", "پ", "ج"],
+                            showGregorianDate: false,
+                            persianNumbers: true,
+                            formatDate: "YYYY/MM/DD",
+                            selectedBefore: false,
+                            startDate: "1400/01/01",
+                            endDate: "{{ $current_shamsi_year + 4 }}/12/29",
+                            theme: 'default',
+                            alwaysShow: false,
+                            onSelect: function () {
+                                setTimeout(function() {
+                                    var inputElement = document.getElementById('report-to-shamsi-date');
+                                    if (inputElement) {
+                                        var selectedDate = inputElement.value;
+                                        if (selectedDate && selectedDate.trim() !== '') {
+                                            var inputEvent = new Event('input', { bubbles: true, cancelable: true });
+                                            inputElement.dispatchEvent(inputEvent);
+                                            var changeEvent = new Event('change', { bubbles: true, cancelable: true });
+                                            inputElement.dispatchEvent(changeEvent);
+                                        }
+                                    }
+                                }, 100);
+                            }
+                        });
+                    }
+                }, 500);
+            });
+        </script>
     @endif
 </div>

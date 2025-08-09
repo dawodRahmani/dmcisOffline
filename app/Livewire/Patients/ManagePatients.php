@@ -72,10 +72,10 @@ class ManagePatients extends Component
         if ($propertyName === 'age') {
             $this->age = $this->convertPersianToEnglish($this->age);
         }
-        
+
         $this->validateOnly($propertyName);
     }
-    
+
     /**
      * Convert Persian/Arabic numerals to English numbers
      */
@@ -84,20 +84,20 @@ class ManagePatients extends Component
         if (empty($str)) {
             return $str;
         }
-        
+
         $persianNumbers = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
         $arabicNumbers = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
         $englishNumbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
-        
+
         // Convert Persian and Arabic numbers to English
         for ($i = 0; $i < count($persianNumbers); $i++) {
             $str = str_replace($persianNumbers[$i], $englishNumbers[$i], $str);
             $str = str_replace($arabicNumbers[$i], $englishNumbers[$i], $str);
         }
-        
+
         // Remove any non-numeric characters and return as integer if valid
         $str = preg_replace('/[^0-9]/', '', $str);
-        
+
         return $str === '' ? null : (int) $str;
     }
 

@@ -70,4 +70,44 @@
             padding: 16px !important;
         }
     }
+    
+    /* Patient Show tabs mobile improvements */
+    @media (max-width: 640px) {
+        /* Make tabs scrollable horizontally */
+        .flex.overflow-x-auto {
+            scrollbar-width: thin;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        /* Hide scrollbar on mobile for cleaner look */
+        .flex.overflow-x-auto::-webkit-scrollbar {
+            height: 2px;
+        }
+        
+        .flex.overflow-x-auto::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        .flex.overflow-x-auto::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 2px;
+        }
+        
+        /* Ensure tab buttons don't get too small */
+        .flex.overflow-x-auto button {
+            min-width: 80px;
+        }
+        
+        /* Patient show header improvements */
+        .max-w-6xl {
+            padding-left: 8px;
+            padding-right: 8px;
+        }
+        
+        /* Patient details grid mobile */
+        .grid.grid-cols-1.sm\\:grid-cols-2.md\\:grid-cols-3 {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+    }
 }

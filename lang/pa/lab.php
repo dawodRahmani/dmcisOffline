@@ -84,4 +84,9 @@ return [
     'service_created' => 'خدمت جوړ شو.',
     'service_updated' => 'خدمت تازه شو.',
     'service_deleted' => 'خدمت حذف شو.',
+    'select_due_date' => 'د سپارلو نیټه وټاکئ',
+    'payment_exceeds_balance' => 'د تادیې اندازه د AFG :balance ذ پاتې پیسو نه دیره نشي وی',
+    'remaining_balance' => 'پاتې پیسې',
+    'fully_paid' => 'بشپړه تادیه شوی',
+    'order_fully_paid_message' => 'دا سفارش مخکې د بشپړه تادیه شوی دی.',
 ];

@@ -115,15 +115,18 @@
                                 </div>
 
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('patient.doctor') }}</label>
-                                    <select wire:model="dentistId"
-                                            class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:ring-blue-500 focus:border-blue-500">
-                                        <option value="">{{ __('patient.select_a_doctor') }}</option>
-                                        @foreach($this->dentists as $dentist)
-                                            <option value="{{ $dentist->id }}">Dr. {{ $dentist->name }}</option>
-                                        @endforeach
-                                    </select>
-                                    @error('dentistId') <span class="text-sm text-red-600">{{ $message }}</span> @enderror
+                                    <x-doctor-search 
+                                        :selectedDoctorId="$dentistId"
+                                        :selectedDoctorName="$selectedDentistName ?? ''"
+                                        placeholder="patient.search_doctor_placeholder"
+                                        wireModel="dentistSearch"
+                                        wireSelectMethod="selectDentist"
+                                        showDropdown="showDentistDropdown"
+                                        :doctors="$this->searchedDentists"
+                                        label="patient.doctor"
+                                        :required="true"
+                                        :error="$errors->first('dentistId')"
+                                        size="md" />
                                 </div>
 
                                 <div>

@@ -66,10 +66,22 @@
         <div class="filters">
             <p><strong>Type:</strong> {{ ucfirst($type) }}</p>
             @if($dateFrom)
-                <p><strong>From:</strong> {{ \Carbon\Carbon::parse($dateFrom)->format('M d, Y') }}</p>
+                <p><strong>From:</strong> 
+                    @if(isset($calendar_type) && $calendar_type === 'shamsi')
+                        {{ $dateFrom }}
+                    @else
+                        {{ \Carbon\Carbon::parse($dateFrom)->format('M d, Y') }}
+                    @endif
+                </p>
             @endif
             @if($dateTo)
-                <p><strong>To:</strong> {{ \Carbon\Carbon::parse($dateTo)->format('M d, Y') }}</p>
+                <p><strong>To:</strong> 
+                    @if(isset($calendar_type) && $calendar_type === 'shamsi')
+                        {{ $dateTo }}
+                    @else
+                        {{ \Carbon\Carbon::parse($dateTo)->format('M d, Y') }}
+                    @endif
+                </p>
             @endif
         </div>
     </div>
@@ -89,7 +101,13 @@
         <tbody>
             @foreach($expenses as $expense)
                 <tr>
-                    <td>{{ $expense->expense_date->format('M d, Y') }}</td>
+                    <td>
+                        @if(isset($calendar_type) && $calendar_type === 'shamsi')
+                            {{ \App\Services\ShamsiDateConverter::formatForDisplay($expense->expense_date, $calendar_type) }}
+                        @else
+                            {{ $expense->expense_date->format('M d, Y') }}
+                        @endif
+                    </td>
                     <td>{{ $expense->title }}</td>
                     <td>{{ $expense->description }}</td>
                     <td>AFG{{ number_format($expense->amount, 2) }}</td>

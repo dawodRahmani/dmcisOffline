@@ -33,6 +33,13 @@ class EditTreatementPlan extends Component
 
     public $statuses;
 
+    // Doctor search properties
+    public $doctorSearch = '';
+
+    public $selectedDoctorName = '';
+
+    public $showDoctorDropdown = false;
+
     protected $rules = [
         'start_date' => 'required|date',
         'end_date' => 'required|date|after:start_date',
@@ -97,6 +104,39 @@ class EditTreatementPlan extends Component
         $this->services = Service::all();
         $this->doctors = User::where('rolename', 'doctor')->get();
         $this->statuses = ['pending', 'in_progress', 'completed', 'cancelled'];
+
+        // Set selected doctor name if doctor is selected
+        if ($this->doctor) {
+            $selectedDoctor = $this->doctors->find($this->doctor);
+            if ($selectedDoctor) {
+                $this->selectedDoctorName = $selectedDoctor->name;
+            }
+        }
+    }
+
+    public function selectDoctor($doctorId, $doctorName)
+    {
+        $this->doctor = $doctorId;
+        $this->selectedDoctorName = $doctorName;
+        $this->showDoctorDropdown = false;
+        $this->doctorSearch = '';
+    }
+
+    public function getSearchedDoctorsProperty()
+    {
+        if (empty($this->doctorSearch)) {
+            return collect();
+        }
+
+        return User::where('rolename', 'doctor')
+            ->where('name', 'like', '%'.$this->doctorSearch.'%')
+            ->limit(10)
+            ->get();
+    }
+
+    public function updatedDoctorSearch()
+    {
+        $this->showDoctorDropdown = ! empty($this->doctorSearch);
     }
 
     public function updatePlan()

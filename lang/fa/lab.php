@@ -84,4 +84,9 @@ return [
     'service_created' => 'خدمت ایجاد شد.',
     'service_updated' => 'خدمت به‌روزرسانی شد.',
     'service_deleted' => 'خدمت حذف شد.',
+    'select_due_date' => 'انتخاب تاریخ تحویل',
+    'payment_exceeds_balance' => 'مبلغ پرداخت نمی‌تواند از مانده حساب AFG :balance بیشتر باشد',
+    'remaining_balance' => 'مانده حساب',
+    'fully_paid' => 'کاملاً پرداخت شده',
+    'order_fully_paid_message' => 'این سفارش قبلاً به طور کامل پرداخت شده است.',
 ];

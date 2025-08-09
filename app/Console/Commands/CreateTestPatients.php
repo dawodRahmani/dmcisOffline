@@ -8,6 +8,7 @@ use Illuminate\Console\Command;
 class CreateTestPatients extends Command
 {
     protected $signature = 'test:patients';
+
     protected $description = 'Create 15 test patients for testing';
 
     public function handle()
@@ -168,19 +169,19 @@ class CreateTestPatients extends Command
         ];
 
         foreach ($patients as $index => $patientData) {
-            $patientData['patient_code'] = 'P' . uniqid();
-            
+            $patientData['patient_code'] = 'P'.uniqid();
+
             try {
                 Patient::create($patientData);
-                $this->info(($index + 1) . '. Created patient: ' . $patientData['full_name'] . ' ' . $patientData['surname']);
+                $this->info(($index + 1).'. Created patient: '.$patientData['full_name'].' '.$patientData['surname']);
             } catch (\Exception $e) {
-                $this->error('Failed to create patient: ' . $patientData['full_name'] . ' - ' . $e->getMessage());
+                $this->error('Failed to create patient: '.$patientData['full_name'].' - '.$e->getMessage());
             }
         }
 
         $this->info('✅ Finished creating test patients!');
-        $this->info('Total patients in database: ' . Patient::count());
-        
+        $this->info('Total patients in database: '.Patient::count());
+
         return 0;
     }
 }

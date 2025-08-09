@@ -42,7 +42,7 @@ return [
     'about_project' => 'About the Project',
     'about_developer' => 'About the Developer',
     'about_company' => 'About Our Company',
-    
+
     // About page content
     'project_description' => 'This dashboard is developed using Laravel and Livewire, offering a modern and reactive user experience. It is designed to streamline and simplify business operations, making it ideal for companies looking for an efficient and extendable management tool.',
     'developer_description' => 'Mohammad Dawod Rahmani is a skilled Full-Stack Developer with a strong background in Laravel and modern web technologies. He is passionate about building practical and scalable solutions that meet real-world needs.',

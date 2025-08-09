@@ -7,6 +7,7 @@ return [
     'end_date' => 'د پای نېټه',
     'doctor' => 'ډاکټر',
     'select_doctor' => 'ډاکټر وټاکئ',
+    'search_doctor_placeholder' => 'د ډاکټر لټون...',
     'status' => 'حالت',
     'select_status' => 'حالت وټاکئ',
     'treatment_description' => 'د درملنې توضیحات',

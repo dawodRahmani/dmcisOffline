@@ -50,56 +50,47 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <!-- Start Date -->
                 <div>
-<<<<<<< HEAD
-                    <label for="start_date" class="block text-sm font-medium text-gray-700">{{ __('treatment_plan.start_date') }}</label>
+                    <label for="start_date" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('treatment_plan.start_date') }}</label>
                     @if($calendar_type === 'shamsi')
                         <input type="text" id="treatment-start-shamsi-date" wire:model="start_date"
-                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                               class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
                                placeholder="{{ $current_shamsi_date }}"
                                value="{{ $current_shamsi_date }}">
                     @else
                         <input type="date" wire:model="start_date" id="start_date" 
-                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                               class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
                     @endif
-=======
-                    <label for="start_date" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('treatment_plan.start_date') }}</label>
-                    <input type="date" wire:model="start_date" id="start_date" 
-                           class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
->>>>>>> 7d4c5d3df5c7e5254ff48ae9cb7b99b35ecd6f72
                     @error('start_date') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                 </div>
 
                 <!-- End Date -->
                 <div>
-<<<<<<< HEAD
-                    <label for="end_date" class="block text-sm font-medium text-gray-700">{{ __('treatment_plan.end_date') }}</label>
+                    <label for="end_date" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('treatment_plan.end_date') }}</label>
                     @if($calendar_type === 'shamsi')
                         <input type="text" id="treatment-end-shamsi-date" wire:model="end_date"
-                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                               class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
                                placeholder="انتخاب تاریخ پایان / Select End Date">
                     @else
                         <input type="date" wire:model="end_date" id="end_date" 
-                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                               class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
                     @endif
-=======
-                    <label for="end_date" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('treatment_plan.end_date') }}</label>
-                    <input type="date" wire:model="end_date" id="end_date" 
-                           class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
->>>>>>> 7d4c5d3df5c7e5254ff48ae9cb7b99b35ecd6f72
                     @error('end_date') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                 </div>
 
                 <!-- Doctor -->
                 <div>
-                    <label for="doctor" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('treatment_plan.doctor') }}</label>
-                    <select wire:model="doctor" id="doctor" 
-                            class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                        <option value="">{{ __('treatment_plan.select_doctor') }}</option>
-                        @foreach($doctors as $doctor)
-                            <option value="{{ $doctor->id }}">{{ $doctor->name }}</option>
-                        @endforeach
-                    </select>
-                    @error('doctor') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                    <x-doctor-search 
+                        :selectedDoctorId="$doctor"
+                        :selectedDoctorName="$selectedDoctorName ?? ''"
+                        placeholder="treatment_plan.search_doctor_placeholder"
+                        wireModel="doctorSearch"
+                        wireSelectMethod="selectDoctor"
+                        showDropdown="showDoctorDropdown"
+                        :doctors="$this->searchedDoctors"
+                        label="treatment_plan.doctor"
+                        :required="true"
+                        :error="$errors->first('doctor')"
+                        size="md" />
                 </div>
               
 

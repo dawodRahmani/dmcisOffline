@@ -48,4 +48,12 @@ return [
     'expense_deleted' => 'Expense deleted successfully.',
     'expense_approved' => 'Expense approved successfully.',
     'expense_rejected' => 'Expense rejected successfully.',
+    'from_date' => 'From Date',
+    'to_date' => 'To Date',
+    'select_from_date' => 'Select From Date',
+    'select_to_date' => 'Select To Date',
+    'invalid_date_format' => 'Invalid date format. Please enter a valid date.',
+    'date_required' => 'Date is required.',
+    'creation_failed' => 'Failed to create expense. Please try again.',
+    'update_failed' => 'Failed to update expense. Please try again.',
 ];

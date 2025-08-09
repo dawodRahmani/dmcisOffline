@@ -17,14 +17,18 @@
                     @error('end_date')<span class="text-red-600 text-sm">{{ $message }}</span>@enderror
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('treatment_plan.doctor') }}</label>
-                    <select wire:model="doctor" class="mt-1 block w-full border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 rounded-md">
-                        <option value="">{{ __('treatment_plan.select_doctor') }}</option>
-                        @foreach($doctors as $doc)
-                            <option value="{{ $doc->id }}">{{ $doc->name }}</option>
-                        @endforeach
-                    </select>
-                    @error('doctor')<span class="text-red-600 text-sm">{{ $message }}</span>@enderror
+                    <x-doctor-search 
+                        :selectedDoctorId="$doctor"
+                        :selectedDoctorName="$selectedDoctorName ?? ''"
+                        placeholder="treatment_plan.search_doctor_placeholder"
+                        wireModel="doctorSearch"
+                        wireSelectMethod="selectDoctor"
+                        showDropdown="showDoctorDropdown"
+                        :doctors="$this->searchedDoctors"
+                        label="treatment_plan.doctor"
+                        :required="true"
+                        :error="$errors->first('doctor')"
+                        size="md" />
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('treatment_plan.status') }}</label>

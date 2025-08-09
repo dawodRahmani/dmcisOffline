@@ -84,4 +84,9 @@ return [
     'service_created' => 'Service created.',
     'service_updated' => 'Service updated.',
     'service_deleted' => 'Service deleted.',
+    'select_due_date' => 'Select Due Date',
+    'payment_exceeds_balance' => 'Payment amount cannot exceed the remaining balance of AFG :balance',
+    'remaining_balance' => 'Remaining Balance',
+    'fully_paid' => 'Fully Paid',
+    'order_fully_paid_message' => 'This order has already been fully paid.',
 ];

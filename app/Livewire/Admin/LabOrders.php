@@ -7,6 +7,8 @@ use App\Models\LabOrder;
 use App\Models\LabOrderItem;
 use App\Models\LabService;
 use App\Models\Patient;
+use App\Models\Setting;
+use App\Services\ShamsiDateConverter;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -61,6 +63,8 @@ class LabOrders extends Component
 
     public function render()
     {
+        $calendar_type = Setting::first()->calendar_type ?? 'AD';
+
         $orders = $this->lab->orders()
             ->with('patient')
             ->when($this->search, function ($query) {
@@ -73,13 +77,23 @@ class LabOrders extends Component
             'orders' => $orders,
             'patients' => Patient::where('full_name', 'like', '%'.$this->patientSearch.'%')->get(),
             'services' => $this->lab->services()->where('is_active', true)->get(),
+            'calendar_type' => $calendar_type,
+            'current_shamsi_date' => ShamsiDateConverter::getCurrentShamsiDate(),
+            'current_shamsi_year' => ShamsiDateConverter::getCurrentShamsiYear(),
         ]);
     }
 
     public function create()
     {
         $this->reset(['order_id', 'patient_id', 'order_date', 'due_date', 'notes', 'status', 'orderItems', 'subtotal', 'total_amount']);
-        $this->order_date = now()->format('Y-m-d');
+
+        $calendar_type = Setting::first()->calendar_type ?? 'AD';
+        if ($calendar_type === 'shamsi') {
+            $this->order_date = ShamsiDateConverter::getCurrentShamsiDate();
+        } else {
+            $this->order_date = now()->format('Y-m-d');
+        }
+
         $this->status = 'pending';
         $this->addItem();
         $this->isModalOpen = true;
@@ -137,12 +151,23 @@ class LabOrders extends Component
         $this->validate();
         $this->calculateTotals();
 
+        $calendar_type = Setting::first()->calendar_type ?? 'AD';
+        $order_date = $this->order_date;
+        $due_date = $this->due_date;
+
+        if ($calendar_type === 'shamsi') {
+            $order_date = ShamsiDateConverter::toGregorian($this->order_date);
+            if ($this->due_date) {
+                $due_date = ShamsiDateConverter::toGregorian($this->due_date);
+            }
+        }
+
         $order = LabOrder::create([
             'order_number' => 'LO-'.now()->format('YmdHis'),
             'patient_id' => $this->patient_id,
             'laboratory_id' => $this->lab->id,
-            'order_date' => $this->order_date,
-            'due_date' => $this->due_date,
+            'order_date' => $order_date,
+            'due_date' => $due_date,
             'status' => $this->status,
             'subtotal' => $this->subtotal,
             'total_amount' => $this->total_amount,

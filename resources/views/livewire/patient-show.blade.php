@@ -16,11 +16,11 @@
                             <span class="font-medium">{{ __('patient.patient_code') }}:</span> {{ $patient->patient_code }}
                         </p>
                     </div>
-                    <div class="mt-4 sm:mt-0 flex space-x-2">
-                        <a href="{{ route('treatment-plan.create', $patient->id) }}" class="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600">
+                    <div class="mt-4 sm:mt-0 flex flex-col sm:flex-row gap-2 sm:space-x-2 rtl:space-x-reverse">
+                        <a href="{{ route('treatment-plan.create', $patient->id) }}" class="px-3 py-2 sm:px-4 bg-blue-500 text-white rounded-md hover:bg-blue-600 text-center text-sm sm:text-base whitespace-nowrap">
                             {{ __('patient.create_treatment_plan') }}
                         </a>
-                        <button wire:click="downloadReport" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700">
+                        <button wire:click="downloadReport" class="px-3 py-2 sm:px-4 bg-green-600 text-white rounded-md hover:bg-green-700 text-sm sm:text-base whitespace-nowrap">
                             {{ __('patient.download_report') }}
                         </button>
                     </div>
@@ -61,11 +61,11 @@
 
             <!-- Navigation Tabs -->
             <div class="border-t border-gray-200 dark:border-gray-700">
-                <nav class="-mb-px flex flex-wrap justify-center sm:flex-nowrap sm:justify-start sm:overflow-x-auto">
+                <nav class="-mb-px flex overflow-x-auto sm:flex-wrap sm:justify-start">
                     @foreach($tabs as $key => $label)
                         <button wire:click.prevent="setActiveTab('{{ $key }}')" 
-                                class="whitespace-nowrap sm:flex-shrink-0 py-4 px-4 border-b-2 font-medium text-sm focus:outline-none 
-                                {{ $activeTab === $key ? 'border-blue-500 text-blue-600 dark:border-blue-400 dark:text-blue-300' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300 dark:hover:border-gray-600' }}">
+                                class="whitespace-nowrap flex-shrink-0 py-3 px-3 sm:px-4 border-b-2 font-medium text-xs sm:text-sm focus:outline-none transition-colors duration-200
+                                {{ $activeTab === $key ? 'border-blue-500 text-blue-600 dark:border-blue-400 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/20' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300 dark:hover:border-gray-600' }}">
                             {{ $label }}
                         </button>
                     @endforeach

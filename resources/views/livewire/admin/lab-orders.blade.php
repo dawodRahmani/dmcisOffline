@@ -29,7 +29,9 @@
                         <tr class="block sm:table-row border-b sm:border-none dark:border-gray-700">
                             <td class="px-6 py-4 whitespace-nowrap block sm:table-cell dark:text-gray-200" data-label="{{ __('lab.order_number') }}">{{ $order->order_number }}</td>
                             <td class="px-6 py-4 whitespace-nowrap block sm:table-cell dark:text-gray-200" data-label="{{ __('lab.patient') }}">{{ $order->patient->full_name ?? 'N/A' }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap block sm:table-cell dark:text-gray-200" data-label="{{ __('lab.date') }}">{{ $order->order_date->format('Y-m-d') }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap block sm:table-cell dark:text-gray-200" data-label="{{ __('lab.date') }}">
+                                {{ \App\Services\ShamsiDateConverter::formatForDisplay($order->order_date, $calendar_type) }}
+                            </td>
                             <td class="px-6 py-4 whitespace-nowrap block sm:table-cell" data-label="{{ __('lab.status') }}">
                                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $order->status === 'completed' || $order->status === 'delivered' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : ($order->status === 'in_progress' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200') }}">
                                     {{ ucfirst(str_replace('_', ' ', $order->status)) }}
@@ -75,11 +77,26 @@
                                 <div class="flex space-x-4">
                                     <div class="flex-1">
                                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('lab.order_date') }}</label>
-                                        <input type="date" wire:model="order_date" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                                        @if($calendar_type === 'shamsi')
+                                            <input type="text" id="lab-order-shamsi-date" wire:model="order_date"
+                                                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                                   placeholder="{{ $current_shamsi_date }}"
+                                                   value="{{ $current_shamsi_date }}">
+                                        @else
+                                            <input type="date" wire:model="order_date" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                                        @endif
+                                        @error('order_date') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                                     </div>
                                     <div class="flex-1">
                                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('lab.due_date') }}</label>
-                                        <input type="date" wire:model="due_date" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                                        @if($calendar_type === 'shamsi')
+                                            <input type="text" id="lab-due-shamsi-date" wire:model="due_date"
+                                                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                                   placeholder="{{ __('lab.select_due_date') }}">
+                                        @else
+                                            <input type="date" wire:model="due_date" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                                        @endif
+                                        @error('due_date') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                                     </div>
                                 </div>
 
@@ -140,5 +157,87 @@
                 </div>
             </div>
         </div>
+    @endif
+
+    @if($calendar_type === 'shamsi')
+        <!-- Shamsi Calendar Styles and Scripts -->
+        <link type="text/css" rel="stylesheet" href="{{ asset('shamsi_calender/css/persianDatepicker-default.css') }}" />
+        
+        <script type="text/javascript" src="{{ asset('shamsi_calender/js/jquery-1.10.1.min.js') }}"></script>
+        <script type="text/javascript" src="{{ asset('shamsi_calender/js/persianDatepicker.min.js') }}"></script>
+        
+        <script type="text/javascript">
+            var shamsiJQuery = jQuery.noConflict(true);
+            
+            shamsiJQuery(document).ready(function($) {
+                setTimeout(function() {
+                    // Order Date Picker
+                    var orderDateInput = $("#lab-order-shamsi-date");
+                    if (orderDateInput.length && !orderDateInput.hasClass('shamsi-initialized')) {
+                        orderDateInput.addClass('shamsi-initialized').persianDatepicker({
+                            months: ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"],
+                            dowTitle: ["شنبه", "یکشنبه", "دوشنبه", "سه شنبه", "چهارشنبه", "پنج شنبه", "جمعه"],
+                            shortDowTitle: ["ش", "ی", "د", "س", "چ", "پ", "ج"],
+                            showGregorianDate: false,
+                            persianNumbers: true,
+                            formatDate: "YYYY/MM/DD",
+                            selectedBefore: false,
+                            selectedDate: "{{ $current_shamsi_date }}",
+                            startDate: "{{ $current_shamsi_date }}",
+                            endDate: "{{ $current_shamsi_year + 4 }}/12/29",
+                            minDate: "1400/01/01",
+                            theme: 'default',
+                            alwaysShow: false,
+                            onSelect: function () {
+                                setTimeout(function() {
+                                    var inputElement = document.getElementById('lab-order-shamsi-date');
+                                    if (inputElement) {
+                                        var selectedDate = inputElement.value;
+                                        if (selectedDate && selectedDate.trim() !== '') {
+                                            var inputEvent = new Event('input', { bubbles: true, cancelable: true });
+                                            inputElement.dispatchEvent(inputEvent);
+                                            var changeEvent = new Event('change', { bubbles: true, cancelable: true });
+                                            inputElement.dispatchEvent(changeEvent);
+                                        }
+                                    }
+                                }, 100);
+                            }
+                        });
+                    }
+
+                    // Due Date Picker
+                    var dueDateInput = $("#lab-due-shamsi-date");
+                    if (dueDateInput.length && !dueDateInput.hasClass('shamsi-initialized')) {
+                        dueDateInput.addClass('shamsi-initialized').persianDatepicker({
+                            months: ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"],
+                            dowTitle: ["شنبه", "یکشنبه", "دوشنبه", "سه شنبه", "چهارشنبه", "پنج شنبه", "جمعه"],
+                            shortDowTitle: ["ش", "ی", "د", "س", "چ", "پ", "ج"],
+                            showGregorianDate: false,
+                            persianNumbers: true,
+                            formatDate: "YYYY/MM/DD",
+                            selectedBefore: false,
+                            startDate: "{{ $current_shamsi_date }}",
+                            endDate: "{{ $current_shamsi_year + 4 }}/12/29",
+                            theme: 'default',
+                            alwaysShow: false,
+                            onSelect: function () {
+                                setTimeout(function() {
+                                    var inputElement = document.getElementById('lab-due-shamsi-date');
+                                    if (inputElement) {
+                                        var selectedDate = inputElement.value;
+                                        if (selectedDate && selectedDate.trim() !== '') {
+                                            var inputEvent = new Event('input', { bubbles: true, cancelable: true });
+                                            inputElement.dispatchEvent(inputEvent);
+                                            var changeEvent = new Event('change', { bubbles: true, cancelable: true });
+                                            inputElement.dispatchEvent(changeEvent);
+                                        }
+                                    }
+                                }, 100);
+                            }
+                        });
+                    }
+                }, 500);
+            });
+        </script>
     @endif
 </div>

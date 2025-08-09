@@ -2,7 +2,11 @@
     <div class="mb-4 flex justify-between items-center">
         <h2 class="text-xl font-semibold dark:text-gray-100">{{ __('lab.payments') }}</h2>
         <div>
-            <button wire:click="create" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded">{{ __('lab.add_payment') }}</button>
+            @if($order->balance_due > 0)
+                <button wire:click="create" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded">{{ __('lab.add_payment') }}</button>
+            @else
+                <span class="bg-gray-400 text-white px-4 py-2 rounded cursor-not-allowed opacity-50">{{ __('lab.fully_paid') }}</span>
+            @endif
             <button wire:click="downloadReport" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded ml-2">{{ __('lab.download_report') }}</button>
         </div>
     </div>
@@ -41,7 +45,9 @@
             <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
                 @forelse($order->payments as $payment)
                     <tr class="block sm:table-row border-b sm:border-none dark:border-gray-700">
-                        <td class="px-6 py-4 whitespace-nowrap block sm:table-cell dark:text-gray-200" data-label="{{ __('lab.payment_date') }}">{{ $payment->payment_date->format('Y-m-d') }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap block sm:table-cell dark:text-gray-200" data-label="{{ __('lab.payment_date') }}">
+                            {{ \App\Services\ShamsiDateConverter::formatForDisplay($payment->payment_date, $calendar_type) }}
+                        </td>
                         <td class="px-6 py-4 whitespace-nowrap block sm:table-cell dark:text-gray-200" data-label="{{ __('lab.amount') }}">AFG{{ number_format($payment->amount,2) }}</td>
                         <td class="px-6 py-4 whitespace-nowrap block sm:table-cell dark:text-gray-200" data-label="{{ __('lab.method') }}">{{ $payment->payment_method }}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm block sm:table-cell" data-label="{{ __('lab.actions') }}">
@@ -69,12 +75,22 @@
                             <div class="space-y-4">
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('lab.payment_date') }}</label>
-                                    <input type="date" wire:model="payment_date" class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                                    @if($calendar_type === 'shamsi')
+                                        <input type="text" id="lab-payment-shamsi-date" wire:model="payment_date"
+                                               class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                               placeholder="{{ $current_shamsi_date }}"
+                                               value="{{ $current_shamsi_date }}">
+                                    @else
+                                        <input type="date" wire:model="payment_date" class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                                    @endif
                                     @error('payment_date') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('lab.amount') }}</label>
-                                    <input type="number" step="0.01" wire:model="amount" class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                                    <div class="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                        {{ __('lab.remaining_balance') }}: <span class="font-semibold text-yellow-600 dark:text-yellow-400">AFG{{ number_format($order->balance_due, 2) }}</span>
+                                    </div>
+                                    <input type="number" step="0.01" max="{{ $order->balance_due }}" wire:model="amount" class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white" placeholder="Maximum: AFG{{ number_format($order->balance_due, 2) }}" />
                                     @error('amount') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                                 </div>
                                 <div>
@@ -103,5 +119,55 @@
                 </div>
             </div>
         </div>
+    @endif
+
+    @if($calendar_type === 'shamsi')
+        <!-- Shamsi Calendar Styles and Scripts -->
+        <link type="text/css" rel="stylesheet" href="{{ asset('shamsi_calender/css/persianDatepicker-default.css') }}" />
+        
+        <script type="text/javascript" src="{{ asset('shamsi_calender/js/jquery-1.10.1.min.js') }}"></script>
+        <script type="text/javascript" src="{{ asset('shamsi_calender/js/persianDatepicker.min.js') }}"></script>
+        
+        <script type="text/javascript">
+            var shamsiJQuery = jQuery.noConflict(true);
+            
+            shamsiJQuery(document).ready(function($) {
+                setTimeout(function() {
+                    // Payment Date Picker
+                    var paymentDateInput = $("#lab-payment-shamsi-date");
+                    if (paymentDateInput.length && !paymentDateInput.hasClass('shamsi-initialized')) {
+                        paymentDateInput.addClass('shamsi-initialized').persianDatepicker({
+                            months: ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"],
+                            dowTitle: ["شنبه", "یکشنبه", "دوشنبه", "سه شنبه", "چهارشنبه", "پنج شنبه", "جمعه"],
+                            shortDowTitle: ["ش", "ی", "د", "س", "چ", "پ", "ج"],
+                            showGregorianDate: false,
+                            persianNumbers: true,
+                            formatDate: "YYYY/MM/DD",
+                            selectedBefore: false,
+                            selectedDate: "{{ $current_shamsi_date }}",
+                            startDate: "{{ $current_shamsi_date }}",
+                            endDate: "{{ $current_shamsi_year + 4 }}/12/29",
+                            minDate: "1400/01/01",
+                            theme: 'default',
+                            alwaysShow: false,
+                            onSelect: function () {
+                                setTimeout(function() {
+                                    var inputElement = document.getElementById('lab-payment-shamsi-date');
+                                    if (inputElement) {
+                                        var selectedDate = inputElement.value;
+                                        if (selectedDate && selectedDate.trim() !== '') {
+                                            var inputEvent = new Event('input', { bubbles: true, cancelable: true });
+                                            inputElement.dispatchEvent(inputEvent);
+                                            var changeEvent = new Event('change', { bubbles: true, cancelable: true });
+                                            inputElement.dispatchEvent(changeEvent);
+                                        }
+                                    }
+                                }, 100);
+                            }
+                        });
+                    }
+                }, 500);
+            });
+        </script>
     @endif
 </div>

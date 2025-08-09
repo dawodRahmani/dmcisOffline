@@ -7,6 +7,7 @@ return [
     'end_date' => 'تاریخ پایان',
     'doctor' => 'پزشک',
     'select_doctor' => 'انتخاب پزشک',
+    'search_doctor_placeholder' => 'جستجوی پزشک...',
     'status' => 'وضعیت',
     'select_status' => 'انتخاب وضعیت',
     'treatment_description' => 'توضیحات درمان',

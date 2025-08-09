@@ -7,6 +7,7 @@ return [
     'end_date' => 'End Date',
     'doctor' => 'Doctor',
     'select_doctor' => 'Select Doctor',
+    'search_doctor_placeholder' => 'Search for a doctor...',
     'status' => 'Status',
     'select_status' => 'Select Status',
     'treatment_description' => 'Treatment Description',
