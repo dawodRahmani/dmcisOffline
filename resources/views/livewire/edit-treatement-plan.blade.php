@@ -60,13 +60,13 @@
                                 </select>
                             </div>
                             <div>
-                                <input type="number" step="0.01" wire:model="items.{{ $index }}.services_price" class="w-full border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 rounded-md" />
+                                <input type="text" wire:model.lazy="items.{{ $index }}.services_price" data-convert-numbers class="w-full border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 rounded-md ltr:text-left rtl:text-right" pattern="[0-9۰-۹.]+" title="Enter service price" placeholder="Enter service price" dir="ltr" />
                             </div>
                             <div>
-                                <input type="text" wire:model="items.{{ $index }}.quadrant" placeholder="{{ __('treatment_plan.quadrant') }}" class="w-full border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white rounded-md" />
+                                <input type="text" wire:model.lazy="items.{{ $index }}.quadrant" data-convert-numbers placeholder="{{ __('treatment_plan.quadrant') }}" class="w-full border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white rounded-md ltr:text-left rtl:text-right" pattern="[0-9۰-۹]+" title="Enter quadrant" dir="ltr" />
                             </div>
                             <div>
-                                <input type="text" wire:model="items.{{ $index }}.tooth_number" placeholder="{{ __('treatment_plan.tooth') }}" class="w-full border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white rounded-md" />
+                                <input type="text" wire:model.lazy="items.{{ $index }}.tooth_number" data-convert-numbers placeholder="{{ __('treatment_plan.tooth') }}" class="w-full border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white rounded-md ltr:text-left rtl:text-right" pattern="[0-9۰-۹]+" title="Enter tooth number" dir="ltr" />
                             </div>
                             <div class="flex items-center justify-center ml-2">
                                 <button type="button"

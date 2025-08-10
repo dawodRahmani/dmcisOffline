@@ -90,7 +90,7 @@
                                     <div class="text-sm text-gray-600 dark:text-gray-400 mb-2">
                                         {{ __('lab.remaining_balance') }}: <span class="font-semibold text-yellow-600 dark:text-yellow-400">AFG{{ number_format($order->balance_due, 2) }}</span>
                                     </div>
-                                    <input type="number" step="0.01" max="{{ $order->balance_due }}" wire:model="amount" class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white" placeholder="Maximum: AFG{{ number_format($order->balance_due, 2) }}" />
+                                    <input type="text" wire:model.lazy="amount" data-convert-numbers class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white ltr:text-left rtl:text-right" pattern="[0-9۰-۹.]+" title="Enter amount with numbers" placeholder="Maximum: AFG{{ number_format($order->balance_due, 2) }}" dir="ltr" />
                                     @error('amount') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                                 </div>
                                 <div>
@@ -99,7 +99,7 @@
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('lab.reference') }}</label>
-                                    <input type="text" wire:model="reference_number" class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                                    <input type="text" wire:model.lazy="reference_number" data-convert-numbers class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white ltr:text-left rtl:text-right" pattern="[0-9۰-۹]+" title="Enter reference number" placeholder="Enter reference number" dir="ltr" />
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('lab.notes_label') }}</label>

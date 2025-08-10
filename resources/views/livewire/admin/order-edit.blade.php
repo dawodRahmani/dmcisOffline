@@ -49,15 +49,15 @@
                     </div>
                     <div class="col-span-1">
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Teeth</label>
-                        <input type="text" wire:model="orderItems.{{ $index }}.tooth_numbers" class="w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                        <input type="text" wire:model.lazy="orderItems.{{ $index }}.tooth_numbers" data-convert-numbers class="w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white ltr:text-left rtl:text-right" pattern="[0-9۰-۹,]+" title="Enter tooth numbers" placeholder="Enter tooth numbers" dir="ltr" />
                     </div>
                     <div class="col-span-1">
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Qty</label>
-                        <input type="number" min="1" wire:model="orderItems.{{ $index }}.quantity" class="w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                        <input type="text" wire:model.lazy="orderItems.{{ $index }}.quantity" data-convert-numbers class="w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white ltr:text-left rtl:text-right" pattern="[0-9۰-۹]+" title="Enter quantity" placeholder="Enter quantity" dir="ltr" />
                     </div>
                     <div class="col-span-1">
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Price</label>
-                        <input type="number" step="0.01" wire:model="orderItems.{{ $index }}.unit_price" class="w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                        <input type="text" wire:model.lazy="orderItems.{{ $index }}.unit_price" data-convert-numbers class="w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white ltr:text-left rtl:text-right" pattern="[0-9۰-۹.]+" title="Enter unit price" placeholder="Enter unit price" dir="ltr" />
                     </div>
                     <div class="flex items-center justify-between space-x-2">
                         <span class="text-sm dark:text-gray-200">AFG{{ number_format($item['total_price'],2) }}</span>

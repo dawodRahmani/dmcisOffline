@@ -1,101 +1,175 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="utf-8">
-    <title>Patient Report</title>
-    <style>
-        body { font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4; }
-        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-        th { background-color: #f5f5f5; }
-        h1, h2 { margin-bottom: 10px; }
-        .section { margin-bottom: 25px; }
-    </style>
-</head>
-<body>
-    @php
-        $setting = \App\Models\Setting::first();
-    @endphp
-    <div style="text-align:center; margin-bottom:20px;">
-        @if($setting && $setting->logo_path)
-            <img src="{{ public_path('storage/'.$setting->logo_path) }}" alt="Logo" style="height:60px;">
-        @endif
-        <h2>{{ $setting->clinic_name ?? '' }}</h2>
-        <p>{{ $setting->clinic_address }}</p>
-        <p>{{ $setting->phone_number }} {{ $setting->email ? ' | ' . $setting->email : '' }}</p>
-    </div>
-    <h1>{{ __('messages.patient_report') }}</h1>
-    <p><strong>{{ __('patient.name') }}:</strong> {{ $patient->full_name }} {{ $patient->surname }}</p>
-    <p><strong>{{ __('patient.generated_on') }}:</strong> {{ now()->format('M d, Y') }}</p>
-
+<x-report-layout :title="__('messages.patient_report')" :subtitle="$patient->full_name . ' ' . $patient->surname">
+    
+    <!-- Patient Information Section -->
     <div class="section">
-        <h2>{{ __('messages.personal_information') }}</h2>
-        <table>
-            <tr><th>{{ __('messages.patient_code') }}</th><td>{{ $patient->patient_code }}</td></tr>
-            <tr><th>{{ __('messages.age') }}</th><td>{{ $patient->age }}</td></tr>
-            <tr><th>{{ __('messages.gender') }}</th><td>{{ $patient->sex }}</td></tr>
-            <tr><th>{{ __('messages.phone') }}</th><td>{{ $patient->phone }}</td></tr>
-            <tr><th>{{ __('messages.blood_type') }}</th><td>{{ $patient->blood_type }}</td></tr>
-            <tr><th>{{ __('messages.address') }}</th><td>{{ $patient->address }}</td></tr>
-            <tr><th>{{ __('messages.registered') }}</th><td>{{ $patient->created_at->format('Y-m-d') }}</td></tr>
-        </table>
+        <div class="section-header">
+            {{ __('messages.personal_information') }}
+        </div>
+        <div class="section-content">
+            <div class="info-grid">
+                <div class="info-row">
+                    <div class="info-label">{{ __('messages.patient_code') }}:</div>
+                    <div class="info-value">{{ $patient->patient_code }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">{{ __('patient.name') }}:</div>
+                    <div class="info-value">{{ $patient->full_name }} {{ $patient->surname }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">{{ __('messages.age') }}:</div>
+                    <div class="info-value">{{ $patient->age }} {{ __('years old') }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">{{ __('messages.gender') }}:</div>
+                    <div class="info-value">{{ ucfirst($patient->sex) }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">{{ __('messages.phone') }}:</div>
+                    <div class="info-value">{{ $patient->phone }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">{{ __('messages.blood_type') }}:</div>
+                    <div class="info-value">{{ $patient->blood_type ?? __('Not specified') }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">{{ __('messages.address') }}:</div>
+                    <div class="info-value">{{ $patient->address }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">{{ __('messages.registered') }}:</div>
+                    <div class="info-value">{{ $patient->created_at->format('Y-m-d') }}</div>
+                </div>
+            </div>
+        </div>
     </div>
 
     @if($lastTreatment)
+        <!-- Last Treatment Plan Section -->
         <div class="section">
-            <h2>{{ __('messages.last_treatment_plan') }}</h2>
-            <p><strong>{{ __('messages.description') }}:</strong> {{ $lastTreatment->description }}</p>
-            <p><strong>{{ __('patient.period') }}:</strong> {{ $lastTreatment->start_date?->format('Y-m-d') }} - {{ $lastTreatment->end_date?->format('Y-m-d') }}</p>
-            <p><strong>{{ __('patient.doctor') }}:</strong> {{ $lastTreatment->doctor->name }}</p>
-            <table>
-                <thead>
-                    <tr>
-                        <th>{{ __('messages.service') }}</th>
-                        <th>{{ __('messages.tooth') }}</th>
-                        <th>{{ __('messages.price') }}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($lastTreatment->treatement_plan_items as $item)
-                        <tr>
-                            <td>{{ $item->service->name }}</td>
-                            <td>
-                                @if($item->is_general_service)
-                                    {{ __('messages.general') }}
-                                @else
-                                    {{ $item->quadrant }}-{{ $item->tooth_number }}
-                                @endif
-                            </td>
-                            <td>AFG{{ number_format($item->services_price, 2) }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
+            <div class="section-header">
+                {{ __('messages.last_treatment_plan') }}
+            </div>
+            <div class="section-content">
+                <div class="info-grid">
+                    <div class="info-row">
+                        <div class="info-label">{{ __('messages.description') }}:</div>
+                        <div class="info-value">{{ $lastTreatment->description }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">{{ __('patient.period') }}:</div>
+                        <div class="info-value">
+                            {{ $lastTreatment->start_date?->format('Y-m-d') }} - {{ $lastTreatment->end_date?->format('Y-m-d') }}
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">{{ __('patient.doctor') }}:</div>
+                        <div class="info-value">{{ $lastTreatment->doctor->name }}</div>
+                    </div>
+                </div>
+
+                <!-- Treatment Items Table -->
+                @if($lastTreatment->treatement_plan_items->count())
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>{{ __('messages.service') }}</th>
+                                <th>{{ __('messages.tooth') }}</th>
+                                <th>{{ __('messages.price') }}</th>
+                                <th>{{ __('Status') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($lastTreatment->treatement_plan_items as $item)
+                                <tr>
+                                    <td>{{ $item->service->name }}</td>
+                                    <td>
+                                        @if($item->is_general_service)
+                                            <span class="status-badge status-approved">{{ __('messages.general') }}</span>
+                                        @else
+                                            {{ $item->quadrant }}-{{ $item->tooth_number }}
+                                        @endif
+                                    </td>
+                                    <td class="amount amount-positive">AFG {{ number_format($item->services_price, 2) }}</td>
+                                    <td>
+                                        <span class="status-badge status-approved">{{ __('Completed') }}</span>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+
+                    <!-- Treatment Summary -->
+                    <div class="summary-box">
+                        <div class="summary-label">{{ __('Total Treatment Cost') }}</div>
+                        <div class="summary-value">AFG {{ number_format($lastTreatment->treatement_plan_items->sum('services_price'), 2) }}</div>
+                    </div>
+                @endif
+            </div>
         </div>
     @endif
 
     @if($patient->medicalHistories->count())
+        <!-- Medical History Section -->
         <div class="section">
-            <h2>{{ __('messages.medical_history') }}</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Condition</th>
-                        <th>Diagnosis Date</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($patient->medicalHistories as $history)
+            <div class="section-header">
+                {{ __('messages.medical_history') }}
+            </div>
+            <div class="section-content">
+                <table class="table">
+                    <thead>
                         <tr>
-                            <td>{{ $history->condition }}</td>
-                            <td>{{ $history->diagnosis_date->format('Y-m-d') }}</td>
-                            <td>{{ $history->status }}</td>
+                            <th>{{ __('Condition') }}</th>
+                            <th>{{ __('Diagnosis Date') }}</th>
+                            <th>{{ __('Status') }}</th>
+                            <th>{{ __('Notes') }}</th>
                         </tr>
-                    @endforeach
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        @foreach($patient->medicalHistories as $history)
+                            <tr>
+                                <td>{{ $history->condition }}</td>
+                                <td>{{ $history->diagnosis_date->format('Y-m-d') }}</td>
+                                <td>
+                                    <span class="status-badge status-{{ strtolower($history->status) }}">
+                                        {{ ucfirst($history->status) }}
+                                    </span>
+                                </td>
+                                <td>{{ $history->notes ?? '-' }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         </div>
     @endif
-</body>
-</html>
+
+    <!-- Report Summary -->
+    <div class="section">
+        <div class="section-header">
+            {{ __('Report Summary') }}
+        </div>
+        <div class="section-content">
+            <div class="info-grid">
+                <div class="info-row">
+                    <div class="info-label">{{ __('Total Appointments') }}:</div>
+                    <div class="info-value">{{ $patient->appointments?->count() ?? 0 }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">{{ __('Treatment Plans') }}:</div>
+                    <div class="info-value">{{ $patient->treatementPlans?->count() ?? 0 }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">{{ __('Last Visit') }}:</div>
+                    <div class="info-value">
+                        {{ $patient->appointments?->last()?->appointment_date?->format('Y-m-d') ?? __('No visits recorded') }}
+                    </div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">{{ __('Patient Since') }}:</div>
+                    <div class="info-value">{{ $patient->created_at->format('Y-m-d') }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</x-report-layout>

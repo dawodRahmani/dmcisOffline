@@ -117,7 +117,7 @@
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('patient.amount') }}</label>
-                                <input type="number" step="0.01" wire:model="paymentAmount" class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+                                <input type="text" wire:model.lazy="paymentAmount" data-convert-numbers class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white ltr:text-left rtl:text-right" pattern="[0-9۰-۹.]+" title="Enter payment amount" placeholder="Enter payment amount" dir="ltr">
                                 @error('paymentAmount') <span class="text-sm text-red-600">{{ $message }}</span> @enderror
                             </div>
                         </div>

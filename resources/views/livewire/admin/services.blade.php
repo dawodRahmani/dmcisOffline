@@ -88,7 +88,7 @@
                                 </div>
                                 <div>
                                     <label for="base_price" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('service.base_price') }}</label>
-                                    <input type="number" step="0.01" wire:model="base_price" id="base_price" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                                    <input type="text" wire:model.lazy="base_price" data-convert-numbers id="base_price" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white ltr:text-left rtl:text-right" pattern="[0-9۰-۹.]+" title="Enter base price" placeholder="Enter base price" dir="ltr">
                                     @error('base_price') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                                 </div>
                                 <div>

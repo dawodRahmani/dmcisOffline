@@ -39,7 +39,7 @@
                             @foreach($items as $index => $item)
                                 <div class="grid grid-cols-1 sm:grid-cols-6 gap-2 items-center">
                                     <input type="text" wire:model="items.{{ $index }}.medicine_name" placeholder="{{ __('patient.medicine') }}" class="sm:col-span-1 border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
-                                    <input type="text" wire:model="items.{{ $index }}.dosage" placeholder="{{ __('patient.dosage') }}" class="sm:col-span-1 border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                                    <input type="text" wire:model.lazy="items.{{ $index }}.dosage" data-convert-numbers placeholder="{{ __('patient.dosage') }}" class="sm:col-span-1 border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white ltr:text-left rtl:text-right" title="Enter dosage" dir="ltr" />
                                     <input type="text" wire:model="items.{{ $index }}.frequency" placeholder="{{ __('patient.frequency') }}" class="sm:col-span-1 border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
                                     <input type="text" wire:model="items.{{ $index }}.duration" placeholder="{{ __('patient.duration') }}" class="sm:col-span-1 border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
                                     <input type="text" wire:model="items.{{ $index }}.note" placeholder="{{ __('patient.note') }}" class="sm:col-span-1 border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white" />

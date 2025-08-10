@@ -190,6 +190,14 @@ class Expenses extends Component
             ]);
 
             $this->reset(['title', 'description', 'amount', 'expense_date', 'payment_method', 'editingExpenseId', 'isEditing']);
+
+            // Reset expense date to current date based on calendar type
+            if ($calendar_type === 'shamsi') {
+                $this->expense_date = ShamsiDateConverter::getCurrentShamsiDate();
+            } else {
+                $this->expense_date = now()->format('Y-m-d');
+            }
+
             session()->flash('message', __('expense.expense_updated'));
 
         } catch (\Exception $e) {

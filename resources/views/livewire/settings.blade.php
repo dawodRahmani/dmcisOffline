@@ -30,7 +30,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('settings.phone_number') }}</label>
-                <input type="text" wire:model.defer="phone_number" class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                <input type="text" wire:model.defer="phone_number" data-convert-numbers class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
                 @error('phone_number')<span class="text-red-600 text-sm">{{ $message }}</span>@enderror
             </div>
             <div>

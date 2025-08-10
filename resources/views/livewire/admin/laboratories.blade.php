@@ -83,7 +83,7 @@
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('lab.phone') }}</label>
-                                    <input type="text" wire:model="phone" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                                    <input type="text" wire:model.lazy="phone" data-convert-numbers class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white ltr:text-left rtl:text-right" pattern="[0-9۰-۹]+" title="Enter phone number" placeholder="Enter phone number" dir="ltr">
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('lab.address') }}</label>
@@ -96,7 +96,7 @@
                                     </div>
                                     <div class="flex-1">
                                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('lab.discount_percentage') }}</label>
-                                        <input type="number" step="0.01" wire:model="discount_percentage" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                                        <input type="text" wire:model.lazy="discount_percentage" data-convert-numbers class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white ltr:text-left rtl:text-right" pattern="[0-9۰-۹.]+" title="Enter discount percentage" placeholder="Enter discount percentage" dir="ltr">
                                     </div>
                                 </div>
                                 <div>

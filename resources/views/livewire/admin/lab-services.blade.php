@@ -84,11 +84,11 @@
                                 <div class="flex space-x-4">
                                     <div class="flex-1">
                                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('lab.price') }}</label>
-                                        <input type="number" step="0.01" wire:model="unit_price" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                                        <input type="text" wire:model.lazy="unit_price" data-convert-numbers class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white ltr:text-left rtl:text-right" pattern="[0-9۰-۹.]+" title="Enter unit price" placeholder="Enter unit price" dir="ltr">
                                     </div>
                                     <div class="flex-1">
                                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('lab.days') }}</label>
-                                        <input type="number" wire:model="estimated_days" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                                        <input type="text" wire:model.lazy="estimated_days" data-convert-numbers class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white ltr:text-left rtl:text-right" pattern="[0-9۰-۹]+" title="Enter estimated days" placeholder="Enter estimated days" dir="ltr">
                                     </div>
                                 </div>
                                 <div>

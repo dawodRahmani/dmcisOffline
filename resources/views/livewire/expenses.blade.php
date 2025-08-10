@@ -74,7 +74,7 @@
     <!-- Add/Edit Form -->
     <div class="mb-6 bg-white rounded-lg shadow p-4 sm:p-6 dark:bg-gray-900">
         <h2 class="text-lg font-semibold mb-4 dark:text-white">{{ $isEditing ? __('expense.edit_expense') : __('expense.add_new_expense') }}</h2>
-        <form wire:submit="create">
+        <form wire:submit="{{ $isEditing ? 'update' : 'create' }}">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('expense.title') }}</label>
@@ -83,7 +83,7 @@
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('expense.amount') }}</label>
-                    <input type="number" step="0.01" wire:model="amount" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-800 dark:border-gray-600 dark:text-white">
+                    <input type="text" wire:model.lazy="amount" data-convert-numbers class="mt-1 block w-full rounded-md border-gray-300 shadow-sm dark:bg-gray-800 dark:border-gray-600 dark:text-white ltr:text-left rtl:text-right" pattern="[0-9۰-۹.]+" title="Enter amount with numbers" placeholder="Enter amount" dir="ltr">
                     @error('amount') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                 </div>
                 <div>
@@ -115,7 +115,7 @@
             </div>
             <div class="mt-4 flex justify-end space-x-2">
                 @if($isEditing)
-                    <button type="button" wire:click="$reset(['isEditing', 'editingExpenseId'])" class="px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 dark:bg-gray-600 dark:hover:bg-gray-700">{{ __('expense.cancel') }}</button>
+                    <button type="button" wire:click="$reset(['title', 'description', 'amount', 'expense_date', 'payment_method', 'isEditing', 'editingExpenseId'])" class="px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 dark:bg-gray-600 dark:hover:bg-gray-700">{{ __('expense.cancel') }}</button>
                 @endif
                 <button type="submit" class="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700">
                     {{ $isEditing ? __('expense.update_expense') : __('expense.add_expense') }}
@@ -133,26 +133,26 @@
         <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                 <thead class="bg-gray-50 dark:bg-gray-800">
                     <tr>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">{{ __('expense.title') }}</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">{{ __('expense.amount') }}</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400 hidden sm:table-cell">{{ __('expense.date') }}</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400 hidden sm:table-cell">{{ __('expense.status') }}</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">{{ __('expense.actions') }}</th>
+                        <th class="px-6 py-3 text-left rtl:text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">{{ __('expense.title') }}</th>
+                        <th class="px-6 py-3 text-left rtl:text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">{{ __('expense.amount') }}</th>
+                        <th class="px-6 py-3 text-left rtl:text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400 hidden sm:table-cell">{{ __('expense.date') }}</th>
+                        <th class="px-6 py-3 text-left rtl:text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400 hidden sm:table-cell">{{ __('expense.status') }}</th>
+                        <th class="px-6 py-3 text-left rtl:text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">{{ __('expense.actions') }}</th>
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200 dark:bg-gray-900 dark:divide-gray-700">
                     @foreach($expenses as $expense)
                         <tr>
                             <td class="px-6 py-4 whitespace-nowrap">
-                                <div class="text-sm font-medium text-gray-900 dark:text-white">{{ $expense->title }}</div>
-                                <div class="text-sm text-gray-500 dark:text-gray-400">{{ Str::limit($expense->description, 20) }}</div>
+                                <div class="text-sm font-medium text-gray-900 dark:text-white ltr:text-left rtl:text-right">{{ $expense->title }}</div>
+                                <div class="text-sm text-gray-500 dark:text-gray-400 ltr:text-left rtl:text-right">{{ Str::limit($expense->description, 20) }}</div>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
-                                <div class="text-sm text-gray-900 dark:text-white">AFG{{ number_format($expense->amount, 2) }}</div>
-                                <div class="text-sm text-gray-500 dark:text-gray-400">{{ __('expense.' . $expense->payment_method) }}</div>
+                                <div class="text-sm text-gray-900 dark:text-white ltr:text-left rtl:text-right">AFG{{ number_format($expense->amount, 2) }}</div>
+                                <div class="text-sm text-gray-500 dark:text-gray-400 ltr:text-left rtl:text-right">{{ __('expense.' . $expense->payment_method) }}</div>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap hidden sm:table-cell">
-                                <div class="text-sm text-gray-900 dark:text-white">
+                                <div class="text-sm text-gray-900 dark:text-white ltr:text-left rtl:text-right">
                                     {{ \App\Services\ShamsiDateConverter::formatForDisplay($expense->expense_date, $calendar_type) }}
                                 </div>
                             </td>
@@ -164,7 +164,7 @@
                                     {{ __('expense.status_options.' . $expense->status) }}
                                 </span>
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium ltr:text-left rtl:text-right">
                                 <button wire:click="edit({{ $expense->id }})" class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-600 mr-3">{{ __('expense.edit') }}</button>
                                 @if($expense->status === 'pending')
                                     <button wire:click="approve({{ $expense->id }})" class="text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-600 mr-3">{{ __('expense.approve') }}</button>
@@ -415,6 +415,172 @@
                         });
                     }
                 }, 500);
+                
+                // Re-initialize date pickers when Livewire updates (for modals)
+                document.addEventListener('livewire:updated', function() {
+                    setTimeout(function() {
+                        // Force re-initialize report date pickers (remove previous initialization)
+                        var reportFromInput = $("#report-from-shamsi-date");
+                        var reportToInput = $("#report-to-shamsi-date");
+                        
+                        // Remove previous initialization markers and destroy old pickers
+                        if (reportFromInput.length) {
+                            reportFromInput.removeClass('shamsi-initialized');
+                            // Try to destroy existing datepicker if it exists
+                            try {
+                                reportFromInput.persianDatepicker('destroy');
+                            } catch(e) {}
+                            
+                            // Re-initialize
+                            reportFromInput.addClass('shamsi-initialized').persianDatepicker({
+                                months: ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"],
+                                dowTitle: ["شنبه", "یکشنبه", "دوشنبه", "سه شنبه", "چهارشنبه", "پنج شنبه", "جمعه"],
+                                shortDowTitle: ["ش", "ی", "د", "س", "چ", "پ", "ج"],
+                                showGregorianDate: false,
+                                persianNumbers: true,
+                                formatDate: "YYYY/MM/DD",
+                                selectedBefore: false,
+                                startDate: "1400/01/01",
+                                endDate: "{{ $current_shamsi_year + 4 }}/12/29",
+                                theme: 'default',
+                                alwaysShow: false,
+                                onSelect: function () {
+                                    setTimeout(function() {
+                                        var inputElement = document.getElementById('report-from-shamsi-date');
+                                        if (inputElement) {
+                                            var selectedDate = inputElement.value;
+                                            if (selectedDate && selectedDate.trim() !== '') {
+                                                // Trigger Livewire model update
+                                                inputElement.dispatchEvent(new Event('input', { bubbles: true }));
+                                                inputElement.dispatchEvent(new Event('change', { bubbles: true }));
+                                                
+                                                // Also try direct Livewire update
+                                                if (window.Livewire) {
+                                                    var component = window.Livewire.find(inputElement.closest('[wire\\:id]')?.getAttribute('wire:id'));
+                                                    if (component) {
+                                                        component.set('reportFrom', selectedDate);
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }, 50);
+                                }
+                            });
+                        }
+
+                        if (reportToInput.length) {
+                            reportToInput.removeClass('shamsi-initialized');
+                            // Try to destroy existing datepicker if it exists
+                            try {
+                                reportToInput.persianDatepicker('destroy');
+                            } catch(e) {}
+                            
+                            // Re-initialize
+                            reportToInput.addClass('shamsi-initialized').persianDatepicker({
+                                months: ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"],
+                                dowTitle: ["شنبه", "یکشنبه", "دوشنبه", "سه شنبه", "چهارشنبه", "پنج شنبه", "جمعه"],
+                                shortDowTitle: ["ش", "ی", "د", "س", "چ", "پ", "ج"],
+                                showGregorianDate: false,
+                                persianNumbers: true,
+                                formatDate: "YYYY/MM/DD",
+                                selectedBefore: false,
+                                startDate: "1400/01/01",
+                                endDate: "{{ $current_shamsi_year + 4 }}/12/29",
+                                theme: 'default',
+                                alwaysShow: false,
+                                onSelect: function () {
+                                    setTimeout(function() {
+                                        var inputElement = document.getElementById('report-to-shamsi-date');
+                                        if (inputElement) {
+                                            var selectedDate = inputElement.value;
+                                            if (selectedDate && selectedDate.trim() !== '') {
+                                                // Trigger Livewire model update
+                                                inputElement.dispatchEvent(new Event('input', { bubbles: true }));
+                                                inputElement.dispatchEvent(new Event('change', { bubbles: true }));
+                                                
+                                                // Also try direct Livewire update
+                                                if (window.Livewire) {
+                                                    var component = window.Livewire.find(inputElement.closest('[wire\\:id]')?.getAttribute('wire:id'));
+                                                    if (component) {
+                                                        component.set('reportTo', selectedDate);
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }, 50);
+                                }
+                            });
+                        }
+                        
+                        console.log('Shamsi date pickers re-initialized for modal');
+                    }, 300);
+                });
+                
+                // Also watch for modal visibility changes
+                var modalObserver = new MutationObserver(function(mutations) {
+                    mutations.forEach(function(mutation) {
+                        if (mutation.type === 'childList') {
+                            mutation.addedNodes.forEach(function(node) {
+                                if (node.nodeType === 1 && node.querySelector && node.querySelector('#report-from-shamsi-date, #report-to-shamsi-date')) {
+                                    setTimeout(function() {
+                                        console.log('Modal with date inputs detected, initializing...');
+                                        
+                                        var reportFromInput = $("#report-from-shamsi-date");
+                                        var reportToInput = $("#report-to-shamsi-date");
+                                        
+                                        if (reportFromInput.length) {
+                                            reportFromInput.persianDatepicker({
+                                                months: ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"],
+                                                dowTitle: ["شنبه", "یکشنبه", "دوشنبه", "سه شنبه", "چهارشنبه", "پنج شنبه", "جمعه"],
+                                                shortDowTitle: ["ش", "ی", "د", "س", "چ", "پ", "ج"],
+                                                showGregorianDate: false,
+                                                persianNumbers: true,
+                                                formatDate: "YYYY/MM/DD",
+                                                selectedBefore: false,
+                                                startDate: "1400/01/01",
+                                                endDate: "{{ $current_shamsi_year + 4 }}/12/29",
+                                                theme: 'default',
+                                                alwaysShow: false,
+                                                onSelect: function () {
+                                                    var inputElement = document.getElementById('report-from-shamsi-date');
+                                                    if (inputElement) {
+                                                        inputElement.dispatchEvent(new Event('input', { bubbles: true }));
+                                                        inputElement.dispatchEvent(new Event('change', { bubbles: true }));
+                                                    }
+                                                }
+                                            });
+                                        }
+                                        
+                                        if (reportToInput.length) {
+                                            reportToInput.persianDatepicker({
+                                                months: ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"],
+                                                dowTitle: ["شنبه", "یکشنبه", "دوشنبه", "سه شنبه", "چهارشنبه", "پنج شنبه", "جمعه"],
+                                                shortDowTitle: ["ش", "ی", "د", "س", "چ", "پ", "ج"],
+                                                showGregorianDate: false,
+                                                persianNumbers: true,
+                                                formatDate: "YYYY/MM/DD",
+                                                selectedBefore: false,
+                                                startDate: "1400/01/01",
+                                                endDate: "{{ $current_shamsi_year + 4 }}/12/29",
+                                                theme: 'default',
+                                                alwaysShow: false,
+                                                onSelect: function () {
+                                                    var inputElement = document.getElementById('report-to-shamsi-date');
+                                                    if (inputElement) {
+                                                        inputElement.dispatchEvent(new Event('input', { bubbles: true }));
+                                                        inputElement.dispatchEvent(new Event('change', { bubbles: true }));
+                                                    }
+                                                }
+                                            });
+                                        }
+                                    }, 100);
+                                }
+                            });
+                        }
+                    });
+                });
+                
+                modalObserver.observe(document.body, { childList: true, subtree: true });
             });
         </script>
     @endif
