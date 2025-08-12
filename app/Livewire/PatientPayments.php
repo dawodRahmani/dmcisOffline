@@ -4,7 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Patient;
 use App\Models\Payment;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Services\PersianPdfService;
 use Livewire\Component;
 
 class PatientPayments extends Component
@@ -64,26 +64,24 @@ class PatientPayments extends Component
     {
         $payment = Payment::with('treatmentPlan.patient')->findOrFail($paymentId);
 
-        $pdf = Pdf::loadView('livewire.payment-invoice', [
-            'payment' => $payment,
-        ]);
-
-        return response()->streamDownload(function () use ($pdf) {
-            echo $pdf->output();
-        }, 'invoice-'.$payment->id.'.pdf');
+        return PersianPdfService::streamDownload(
+            'livewire.payment-invoice',
+            ['payment' => $payment],
+            'invoice-'.$payment->id.'.pdf'
+        );
     }
 
     public function printInvoice($paymentId)
     {
         $payment = Payment::with('treatmentPlan.patient')->findOrFail($paymentId);
 
-        $pdf = Pdf::loadView('livewire.thermal-invoice', [
-            'payment' => $payment,
-        ])->setPaper([0, 0, 226.77, 500], 'portrait');
-
-        return response()->streamDownload(function () use ($pdf) {
-            echo $pdf->output();
-        }, 'invoice-'.$payment->id.'.pdf');
+        return PersianPdfService::streamDownload(
+            'livewire.thermal-invoice-simple',
+            ['payment' => $payment],
+            'invoice-'.$payment->id.'.pdf',
+            'A4',
+            'P'
+        );
     }
 
     public function render()

@@ -134,4 +134,6 @@ return [
     'amount' => 'مبلغ',
     'generated_on' => 'تولید شده در',
     'period' => 'دوره',
+    'name' => 'نام',
+    'doctor' => 'دکتر',
 ];

@@ -9,7 +9,7 @@ return [
         'font_cache' => storage_path('fonts'),
         'temp_dir' => sys_get_temp_dir(),
         'chroot' => realpath(base_path()),
-        'enable_font_subsetting' => true,
+        'enable_font_subsetting' => false,
         'pdf_backend' => 'CPDF',
         'default_media_type' => 'screen',
         'default_paper_size' => 'a4',

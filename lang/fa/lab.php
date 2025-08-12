@@ -89,4 +89,6 @@ return [
     'remaining_balance' => 'مانده حساب',
     'fully_paid' => 'کاملاً پرداخت شده',
     'order_fully_paid_message' => 'این سفارش قبلاً به طور کامل پرداخت شده است.',
+    'laboratory_information' => 'اطلاعات آزمایشگاه',
+    'order_information' => 'اطلاعات سفارش',
 ];

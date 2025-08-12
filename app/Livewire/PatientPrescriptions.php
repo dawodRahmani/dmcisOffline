@@ -4,7 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Patient;
 use App\Models\Prescription;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Services\PersianPdfService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -85,25 +85,22 @@ class PatientPrescriptions extends Component
         $this->patient->load('prescriptions.items');
         $this->closeModal();
 
-        $pdf = Pdf::loadView('livewire.prescription-pdf', [
-            'prescription' => $prescription,
-        ]);
-
-        return response()->streamDownload(function () use ($pdf) {
-            echo $pdf->output();
-        }, 'prescription-'.$prescription->id.'.pdf');
+        return PersianPdfService::streamDownload(
+            'livewire.prescription-pdf',
+            ['prescription' => $prescription],
+            'prescription-'.$prescription->id.'.pdf'
+        );
     }
 
     public function downloadPdf($id)
     {
         $prescription = Prescription::with('items', 'patient', 'doctor')->findOrFail($id);
-        $pdf = Pdf::loadView('livewire.prescription-pdf', [
-            'prescription' => $prescription,
-        ]);
-
-        return response()->streamDownload(function () use ($pdf) {
-            echo $pdf->output();
-        }, 'prescription-'.$prescription->id.'.pdf');
+        
+        return PersianPdfService::streamDownload(
+            'livewire.prescription-pdf',
+            ['prescription' => $prescription],
+            'prescription-'.$prescription->id.'.pdf'
+        );
     }
 
     public function render()

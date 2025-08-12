@@ -5,7 +5,7 @@ namespace App\Livewire;
 use App\Models\Expense;
 use App\Models\Setting;
 use App\Services\ShamsiDateConverter;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Services\PersianPdfService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -285,19 +285,19 @@ class Expenses extends Component
             })
             ->get();
 
-        $pdf = PDF::loadView('livewire.expense-report', [
-            'expenses' => $expenses,
-            'type' => 'selected',
-            'dateFrom' => $this->reportFrom, // Use original dates for display
-            'dateTo' => $this->reportTo,
-            'calendar_type' => $calendar_type,
-        ]);
-
         $this->showReportModal = false;
 
-        return response()->streamDownload(function () use ($pdf) {
-            echo $pdf->output();
-        }, 'expense-report.pdf');
+        return PersianPdfService::streamDownload(
+            'livewire.expense-report',
+            [
+                'expenses' => $expenses,
+                'type' => 'selected',
+                'dateFrom' => $this->reportFrom,
+                'dateTo' => $this->reportTo,
+                'calendar_type' => $calendar_type,
+            ],
+            'expense-report.pdf'
+        );
     }
 
     public function render()

@@ -6,7 +6,7 @@
     <title>{{ __('Thermal Invoice') }}</title>
     <style>
         body {
-            font-family: 'vazirmatn', 'Vazirmatn', 'Tahoma', 'Arial Unicode MS', monospace, Arial, sans-serif;
+            font-family: "Arial", "DejaVu Sans", "Tahoma", sans-serif;
             font-size: 9px;
             color: #000;
             margin: 0;
@@ -165,15 +165,15 @@
         <div class="patient-info">
             <div class="info-line">
                 <span class="info-label">{{ __('Patient') }}:</span>
-                <span>{{ $payment->treatmentPlan->patient->full_name }}</span>
+                <span>{{ $payment->treatmentPlan->patient->full_name ?? 'Unknown' }}</span>
             </div>
             <div class="info-line">
                 <span class="info-label">{{ __('Date') }}:</span>
-                <span>{{ $payment->created_at->format('Y-m-d H:i') }}</span>
+                <span>{{ is_string($payment->created_at) ? $payment->created_at : ($payment->created_at ? $payment->created_at->format('Y-m-d H:i') : 'N/A') }}</span>
             </div>
             <div class="info-line">
                 <span class="info-label">{{ __('Patient Code') }}:</span>
-                <span>{{ $payment->treatmentPlan->patient->patient_code }}</span>
+                <span>{{ $payment->treatmentPlan->patient->patient_code ?? 'N/A' }}</span>
             </div>
         </div>
 
@@ -181,25 +181,25 @@
         <div class="payment-details">
             <div class="item">
                 <span>{{ __('Total Treatment') }}:</span>
-                <span class="amount amount-positive">AFG {{ number_format($payment->total_amount, 2) }}</span>
+                <span class="amount amount-positive">AFG {{ number_format((float)($payment->total_amount ?? 0), 2) }}</span>
             </div>
             <div class="item">
                 <span>{{ __('Amount Paid') }}:</span>
-                <span class="amount amount-positive">AFG {{ number_format($payment->paid_amount, 2) }}</span>
+                <span class="amount amount-positive">AFG {{ number_format((float)($payment->paid_amount ?? 0), 2) }}</span>
             </div>
             <div class="item total">
                 <span>{{ __('Remaining Balance') }}:</span>
-                <span class="amount {{ $payment->remaining_amount > 0 ? 'amount-negative' : 'amount-positive' }}">
-                    AFG {{ number_format($payment->remaining_amount, 2) }}
+                <span class="amount {{ ($payment->remaining_amount ?? 0) > 0 ? 'amount-negative' : 'amount-positive' }}">
+                    AFG {{ number_format((float)($payment->remaining_amount ?? 0), 2) }}
                 </span>
             </div>
         </div>
 
         <!-- Payment Status -->
-        <div class="status {{ $payment->remaining_amount <= 0 ? 'paid' : ($payment->paid_amount > 0 ? 'partial' : 'unpaid') }}">
-            @if($payment->remaining_amount <= 0)
+        <div class="status {{ ($payment->remaining_amount ?? 0) <= 0 ? 'paid' : (($payment->paid_amount ?? 0) > 0 ? 'partial' : 'unpaid') }}">
+            @if(($payment->remaining_amount ?? 0) <= 0)
                 {{ __('PAID IN FULL') }}
-            @elseif($payment->paid_amount > 0)
+            @elseif(($payment->paid_amount ?? 0) > 0)
                 {{ __('PARTIALLY PAID') }}
             @else
                 {{ __('UNPAID') }}

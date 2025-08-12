@@ -4,7 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Patient;
 use App\Models\Treatement_plan;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Services\PersianPdfService;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
@@ -78,14 +78,14 @@ class PatientShow extends Component
 
         $lastTreatment = $patient->treatement_plans->sortByDesc('created_at')->first();
 
-        $pdf = Pdf::loadView('livewire.patient-report', [
-            'patient' => $patient,
-            'lastTreatment' => $lastTreatment,
-        ]);
-
-        return response()->streamDownload(function () use ($pdf) {
-            echo $pdf->output();
-        }, 'patient-report-'.$patient->id.'.pdf');
+        return PersianPdfService::streamDownload(
+            'livewire.patient-report',
+            [
+                'patient' => $patient,
+                'lastTreatment' => $lastTreatment,
+            ],
+            'patient-report-'.$patient->id.'.pdf'
+        );
     }
 
     public function render()

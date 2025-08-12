@@ -11,7 +11,7 @@
         }
 
         body, * {
-            font-family: "vazirmatn", "Vazirmatn", sans-serif !important;
+            font-family: "Arial", "DejaVu Sans", sans-serif !important;
             font-size: 12px;
             line-height: 1.6;
             color: #000;

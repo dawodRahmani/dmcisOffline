@@ -7,7 +7,7 @@ use App\Models\LabOrder;
 use App\Models\LabPayment;
 use App\Models\Setting;
 use App\Services\ShamsiDateConverter;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Services\PersianPdfService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -115,25 +115,22 @@ class LabOrderPayments extends Component
     {
         $payment = LabPayment::with('order.patient', 'laboratory')->findOrFail($paymentId);
 
-        $pdf = Pdf::loadView('livewire.lab-payment-invoice', [
-            'payment' => $payment,
-        ]);
-
-        return response()->streamDownload(function () use ($pdf) {
-            echo $pdf->output();
-        }, 'lab-payment-'.$payment->id.'.pdf');
+        return PersianPdfService::streamDownload(
+            'livewire.lab-payment-invoice',
+            ['payment' => $payment],
+            'lab-payment-'.$payment->id.'.pdf'
+        );
     }
 
     public function downloadReport()
     {
         $order = $this->order->load('payments', 'patient');
-        $pdf = Pdf::loadView('livewire.lab-payment-report', [
-            'order' => $order,
-        ]);
-
-        return response()->streamDownload(function () use ($pdf) {
-            echo $pdf->output();
-        }, 'lab-payment-report-'.$order->id.'.pdf');
+        
+        return PersianPdfService::streamDownload(
+            'livewire.lab-payment-report',
+            ['order' => $order],
+            'lab-payment-report-'.$order->id.'.pdf'
+        );
     }
 
     public function render()
