@@ -14,4 +14,6 @@ return [
     'assign_permissions' => 'اجازې ورسپارل',
     'expense' => 'لګښت',
     'settings' => 'تنظیمات',
+    'general_settings' => 'عمومي تنظیمات',
+    'shamsi_calendar_config' => 'د شمسي کلیزې تنظیمات',
 ];

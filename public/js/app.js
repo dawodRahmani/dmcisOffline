@@ -14,6 +14,8 @@
 const langMenu = document.getElementById('langMenu');
 const accessControlTrigger = document.getElementById('access-control-trigger');
 const accessControlMenu = document.getElementById('access-control-menu');
+const settingsTrigger = document.getElementById('settings-trigger');
+const settingsMenu = document.getElementById('settings-menu');
 const notifMenu = document.getElementById('notifMenu');
 const htmlElement = document.documentElement;
 
@@ -67,7 +69,7 @@ const htmlElement = document.documentElement;
 
     // Close all dropdowns except the one specified (if any)
     function closeAllDropdowns(excludeMenuId = null) {
-        const dropdowns = [langMenu, userMenuDropdown, accessControlMenu, notifMenu]; // Add any other dropdowns here
+        const dropdowns = [langMenu, userMenuDropdown, accessControlMenu, settingsMenu, notifMenu]; // Add any other dropdowns here
         dropdowns.forEach(menu => {
             if (menu && menu.id !== excludeMenuId && !menu.classList.contains('hidden')) {
                 menu.classList.add('hidden');
@@ -95,6 +97,10 @@ const htmlElement = document.documentElement;
         if (accessControlMenu && !accessControlMenu.classList.contains('hidden') && !accessControlMenu.contains(event.target) && !(accessControlTrigger && accessControlTrigger.contains(event.target))) {
              toggleDropdown('access-control-menu');
         }
+        // Close settings dropdown if click is outside
+        if (settingsMenu && !settingsMenu.classList.contains('hidden') && !settingsMenu.contains(event.target) && !(settingsTrigger && settingsTrigger.contains(event.target))) {
+             toggleDropdown('settings-menu');
+        }
         // Close notification dropdown if click is outside
         if (notifMenu && !notifMenu.classList.contains('hidden') && !notifMenu.contains(event.target) && !event.target.closest('[onclick^="toggleDropdown(\'notifMenu\'"]')) {
              toggleDropdown('notifMenu');
@@ -112,6 +118,12 @@ const htmlElement = document.documentElement;
          accessControlTrigger.addEventListener('click', (event) => {
              event.stopPropagation();
              toggleDropdown('access-control-menu');
+         });
+     }
+    if (settingsTrigger) {
+         settingsTrigger.addEventListener('click', (event) => {
+             event.stopPropagation();
+             toggleDropdown('settings-menu');
          });
      }
 

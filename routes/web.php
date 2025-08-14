@@ -52,6 +52,10 @@ Route::middleware(['auth:sanctum', 'loc', config('jetstream.auth_session'), 'ver
         return view('admin.Settings');
     })->name('settings.index');
 
+    Route::get('/shamsi-config', function () {
+        return view('admin.shamsi-config');
+    })->name('shamsi-config.index');
+
     Route::get('/backups/download/{file}', function ($file) {
         $path = storage_path('app/'.$file);
 

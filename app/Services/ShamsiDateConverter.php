@@ -2,14 +2,418 @@
 
 namespace App\Services;
 
+use App\Models\ShamsiConfig;
+use Illuminate\Support\Facades\Log;
+
 class ShamsiDateConverter
 {
+    private static function getConfig()
+    {
+        try {
+            $config = ShamsiConfig::getActive();
+            if ($config) {
+                // Auto-update configuration if needed
+                self::autoUpdateYearMappings($config);
+
+                return $config;
+            }
+        } catch (\Exception $e) {
+            Log::error('Failed to load Shamsi config, using fallback: '.$e->getMessage());
+        }
+
+        // Dynamic fallback - no hardcoded years
+        return (object) [
+            'year_offset' => 621,
+            'nowruz_month' => 3,
+            'nowruz_day' => 21,
+            'leap_year_pattern' => [1, 5, 9, 13, 17, 22, 26, 30],
+            'current_shamsi_year' => self::calculateCurrentShamsiYear(),
+            'current_gregorian_year' => (int) date('Y'),
+            'month_days' => [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 29],
+            'year_adjustments' => self::generateYearMappings(),
+        ];
+    }
+
+    /**
+     * Calculate current Shamsi year dynamically
+     */
+    private static function calculateCurrentShamsiYear()
+    {
+        $currentYear = (int) date('Y');
+        $currentMonth = (int) date('n');
+        $currentDay = (int) date('j');
+
+        // Use database configuration for Nowruz date, not astronomical calculation
+        try {
+            $config = ShamsiConfig::getActive();
+            if ($config) {
+                $nowruzMonth = $config->nowruz_month;
+                $nowruzDay = $config->nowruz_day;
+            } else {
+                // Fallback if no config
+                $nowruzMonth = 3;
+                $nowruzDay = 21;
+            }
+        } catch (\Exception $e) {
+            // Fallback if database error
+            $nowruzMonth = 3;
+            $nowruzDay = 21;
+        }
+
+        $shamsiYear = $currentYear - 621;
+
+        // If we're before Nowruz, we're still in the previous shamsi year
+        if ($currentMonth < $nowruzMonth ||
+            ($currentMonth == $nowruzMonth && $currentDay < $nowruzDay)) {
+            $shamsiYear--;
+        }
+
+        return $shamsiYear;
+    }
+
+    /**
+     * Calculate accurate Nowruz date for a given Gregorian year
+     */
+    private static function calculateNowruzDate($gregorianYear)
+    {
+        // Astronomical calculation for Spring Equinox
+        // This is a simplified algorithm - for production, consider using an astronomical library
+
+        // Known Nowruz dates for reference (these are astronomically accurate)
+        $knownNowruz = [
+            2023 => '2023-03-21',
+            2024 => '2024-03-20',
+            2025 => '2025-03-20',
+            2026 => '2026-03-21',
+            2027 => '2027-03-21',
+            2028 => '2028-03-20',
+            2029 => '2029-03-20',
+            2030 => '2030-03-21',
+        ];
+
+        if (isset($knownNowruz[$gregorianYear])) {
+            return $knownNowruz[$gregorianYear];
+        }
+
+        // For years not in the table, use improved pattern-based calculation
+        // Nowruz follows a complex pattern based on leap years and astronomical cycles
+
+        // Extended pattern: covers more years with better accuracy
+        $extendedPattern = [
+            // 4-year cycles with leap year adjustments
+            0 => 21,  // Base year (2023)
+            1 => 20,  // 2024
+            2 => 20,  // 2025
+            3 => 21,  // 2026
+            4 => 21,  // 2027
+            5 => 20,  // 2028 (leap year)
+            6 => 20,  // 2029
+            7 => 21,  // 2030
+            8 => 21,  // 2031
+            9 => 20,  // 2032 (leap year)
+            10 => 20, // 2033
+            11 => 21, // 2034
+            12 => 21, // 2035
+            13 => 20, // 2036 (leap year)
+            14 => 20, // 2037
+            15 => 21, // 2038
+            16 => 21, // 2039
+            17 => 20, // 2040 (leap year)
+            18 => 20, // 2041
+            19 => 21, // 2042
+            20 => 21, // 2043
+            21 => 20, // 2044 (leap year)
+            22 => 20, // 2045
+            23 => 21, // 2046
+        ];
+
+        $baseYear = 2023;
+        $yearsDiff = $gregorianYear - $baseYear;
+
+        // Use extended pattern, with fallback for very distant years
+        if (isset($extendedPattern[$yearsDiff])) {
+            $day = $extendedPattern[$yearsDiff];
+        } else {
+            // For very distant years, use the most common pattern
+            // considering leap year cycles
+            $isLeapYear = ($gregorianYear % 4 == 0 && $gregorianYear % 100 != 0) || ($gregorianYear % 400 == 0);
+            $cyclePosition = $yearsDiff % 4;
+
+            if ($isLeapYear || $cyclePosition == 1 || $cyclePosition == 2) {
+                $day = 20;
+            } else {
+                $day = 21;
+            }
+        }
+
+        return sprintf('%04d-03-%02d', $gregorianYear, $day);
+    }
+
+    /**
+     * Generate year mappings automatically for current and future years
+     */
+    private static function generateYearMappings()
+    {
+        $mappings = [];
+        $currentYear = (int) date('Y');
+
+        // Generate mappings for 10 years back and 20 years forward
+        for ($year = $currentYear - 10; $year <= $currentYear + 20; $year++) {
+            $shamsiYear = self::calculateShamsiYearForGregorian($year);
+            $mappings[(string) $year] = $shamsiYear;
+        }
+
+        return $mappings;
+    }
+
+    /**
+     * Calculate Shamsi year for a specific Gregorian year
+     */
+    private static function calculateShamsiYearForGregorian($gregorianYear)
+    {
+        // Use database configuration for Nowruz date
+        $config = self::getConfig();
+        $nowruzMonth = $config->nowruz_month ?? 3;
+        $nowruzDay = $config->nowruz_day ?? 21;
+        
+        $shamsiYear = $gregorianYear - 621;
+
+        // If Nowruz is in March, the Shamsi year starts within this Gregorian year
+        if ($nowruzMonth <= 3) {
+            return $shamsiYear;
+        }
+
+        return $shamsiYear - 1;
+    }
+
+    /**
+     * Auto-update year mappings in database if needed
+     */
+    private static function autoUpdateYearMappings($config)
+    {
+        $currentYear = (int) date('Y');
+        $yearAdjustments = $config->year_adjustments ?? [];
+
+        // Check if we need to add mappings for current and next year
+        $nextYear = $currentYear + 1;
+        $updateNeeded = false;
+
+        if (! isset($yearAdjustments[(string) $currentYear])) {
+            $yearAdjustments[(string) $currentYear] = self::calculateShamsiYearForGregorian($currentYear);
+            $updateNeeded = true;
+        }
+
+        if (! isset($yearAdjustments[(string) $nextYear])) {
+            $yearAdjustments[(string) $nextYear] = self::calculateShamsiYearForGregorian($nextYear);
+            $updateNeeded = true;
+        }
+
+        // Update current year fields
+        $calculatedCurrentShamsi = self::calculateCurrentShamsiYear();
+        if ($config->current_shamsi_year != $calculatedCurrentShamsi ||
+            $config->current_gregorian_year != $currentYear) {
+            $config->current_shamsi_year = $calculatedCurrentShamsi;
+            $config->current_gregorian_year = $currentYear;
+            $updateNeeded = true;
+        }
+
+        if ($updateNeeded) {
+            try {
+                $config->year_adjustments = $yearAdjustments;
+                $config->save();
+                Log::info('Auto-updated Shamsi year mappings for year '.$currentYear);
+            } catch (\Exception $e) {
+                Log::error('Failed to auto-update Shamsi year mappings: '.$e->getMessage());
+            }
+        }
+    }
+
+    /**
+     * Check if a Shamsi year is a leap year using the 33-year cycle
+     */
+    private static function isShamsiLeapYear($shamsiYear)
+    {
+        $config = self::getConfig();
+        $leapYearPattern = $config->leap_year_pattern ?? [1, 5, 9, 13, 17, 22, 26, 30];
+
+        // Calculate position in 33-year cycle
+        $cyclePosition = ($shamsiYear % 33) + 1;
+
+        return in_array($cyclePosition, $leapYearPattern);
+    }
+
+    /**
+     * Get the number of days in a Shamsi month
+     */
+    private static function getShamsiMonthDays($month, $year)
+    {
+        $config = self::getConfig();
+        $monthDays = $config->month_days ?? [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 29];
+
+        if ($month < 1 || $month > 12) {
+            return 30; // Default fallback
+        }
+
+        $days = $monthDays[$month - 1];
+
+        // Handle leap year for the last month (Esfand)
+        if ($month == 12 && self::isShamsiLeapYear($year)) {
+            $days = 30; // Leap year Esfand has 30 days instead of 29
+        }
+
+        return $days;
+    }
+
+    /**
+     * Convert Shamsi date to day of year
+     */
+    private static function shamsiToDay($year, $month, $day)
+    {
+        $dayOfYear = 0;
+
+        for ($m = 1; $m < $month; $m++) {
+            $dayOfYear += self::getShamsiMonthDays($m, $year);
+        }
+
+        $dayOfYear += $day;
+
+        return $dayOfYear;
+    }
+
+    /**
+     * Convert day of year to Shamsi month and day
+     */
+    private static function dayToShamsi($year, $dayOfYear)
+    {
+        $month = 1;
+        $remainingDays = $dayOfYear;
+
+        while ($month <= 12) {
+            $monthDays = self::getShamsiMonthDays($month, $year);
+
+            if ($remainingDays <= $monthDays) {
+                return [$month, $remainingDays];
+            }
+
+            $remainingDays -= $monthDays;
+            $month++;
+        }
+
+        // Fallback for invalid day of year
+        return [12, self::getShamsiMonthDays(12, $year)];
+    }
+
+    /**
+     * More accurate Gregorian to Shamsi conversion
+     */
+    private static function accurateGregorianToShamsi($gregorianDate)
+    {
+        $date = new \DateTime($gregorianDate);
+        $year = (int) $date->format('Y');
+
+        // Use database configuration for Nowruz date
+        $config = self::getConfig();
+        $nowruzMonth = $config->nowruz_month ?? 3;
+        $nowruzDay = $config->nowruz_day ?? 21;
+
+        // Calculate Nowruz for this year and next year using database config
+        $currentNowruz = new \DateTime(sprintf('%04d-%02d-%02d', $year, $nowruzMonth, $nowruzDay));
+        $nextNowruz = new \DateTime(sprintf('%04d-%02d-%02d', $year + 1, $nowruzMonth, $nowruzDay));
+
+        $shamsiYear = self::calculateShamsiYearForGregorian($year);
+
+        // If date is before current year's Nowruz, use previous year's Nowruz
+        if ($date < $currentNowruz) {
+            $shamsiYear--;
+            $nowruzStart = new \DateTime(self::calculateNowruzDate($year - 1));
+            $nowruzEnd = $currentNowruz;
+        } else {
+            $nowruzStart = $currentNowruz;
+            $nowruzEnd = $nextNowruz;
+        }
+
+        // Calculate days from start of Shamsi year
+        $daysDiff = $nowruzStart->diff($date)->days + 1;
+
+        // Convert to Shamsi month and day
+        [$month, $day] = self::dayToShamsi($shamsiYear, $daysDiff);
+
+        return sprintf('%04d/%02d/%02d', $shamsiYear, $month, $day);
+    }
+
+    /**
+     * More accurate Shamsi to Gregorian conversion
+     */
+    private static function accurateShamsiToGregorian($shamsiDate)
+    {
+        $parts = preg_split('/[-\/]/', $shamsiDate);
+        if (count($parts) !== 3) {
+            return null;
+        }
+
+        [$year, $month, $day] = array_map('intval', $parts);
+
+        // Validate input
+        if ($year < 1 || $month < 1 || $month > 12 || $day < 1) {
+            return null;
+        }
+
+        // Validate day against month
+        $maxDays = self::getShamsiMonthDays($month, $year);
+        if ($day > $maxDays) {
+            return null;
+        }
+
+        // Calculate Gregorian year that contains this Shamsi year
+        $gregorianYear = $year + 621;
+
+        // Get Nowruz date for this Gregorian year
+        $nowruzDate = self::calculateNowruzDate($gregorianYear);
+        $nowruz = new \DateTime($nowruzDate);
+
+        // Check if this Shamsi year actually starts in the previous Gregorian year
+        $actualShamsiYear = self::calculateShamsiYearForGregorian($gregorianYear);
+        if ($actualShamsiYear > $year) {
+            $gregorianYear--;
+            $nowruzDate = self::calculateNowruzDate($gregorianYear);
+            $nowruz = new \DateTime($nowruzDate);
+        }
+
+        // Calculate day of year
+        $dayOfYear = self::shamsiToDay($year, $month, $day);
+
+        // Add days to Nowruz
+        $targetDate = clone $nowruz;
+        $targetDate->add(new \DateInterval('P'.($dayOfYear - 1).'D'));
+
+        return $targetDate->format('Y-m-d');
+    }
+
     public static function toGregorian($shamsiDate)
     {
         if (empty($shamsiDate)) {
             return null;
         }
 
+        try {
+            // Try accurate conversion first
+            $result = self::accurateShamsiToGregorian($shamsiDate);
+            if ($result) {
+                return $result;
+            }
+        } catch (\Exception $e) {
+            Log::warning('Accurate Shamsi to Gregorian conversion failed, using fallback: '.$e->getMessage());
+        }
+
+        // Fallback to legacy conversion method
+        return self::legacyShamsiToGregorian($shamsiDate);
+    }
+
+    /**
+     * Legacy conversion method as fallback
+     */
+    private static function legacyShamsiToGregorian($shamsiDate)
+    {
         // Parse the date - handle both Y/m/d and Y-m-d formats
         $parts = preg_split('/[-\/]/', $shamsiDate);
         if (count($parts) !== 3) {
@@ -23,9 +427,22 @@ class ShamsiDateConverter
             return null;
         }
 
-        // Simple reverse conversion: Gregorian year is approximately Shamsi year + 621
-        // Nowruz (Persian New Year) typically falls around March 20-21
-        $gregorianYear = $jy + 621;
+        $config = self::getConfig();
+
+        // Check for manual year adjustments first
+        if (isset($config->year_adjustments) && is_array($config->year_adjustments)) {
+            foreach ($config->year_adjustments as $gregYear => $shamsiYear) {
+                if ($shamsiYear == $jy) {
+                    $gregorianYear = (int) $gregYear;
+                    break;
+                }
+            }
+        }
+
+        // Fallback to offset calculation
+        if (! isset($gregorianYear)) {
+            $gregorianYear = $jy + $config->year_offset;
+        }
 
         // Approximate month and day conversion (reverse of the toShamsi logic)
         if ($jm >= 1 && $jm <= 3) {
@@ -72,7 +489,6 @@ class ShamsiDateConverter
 
     /**
      * Convert Gregorian date to Shamsi (Persian/Jalali calendar)
-     * Using a simple approximation based on year difference
      */
     public static function toShamsi($gregorianDate)
     {
@@ -80,6 +496,25 @@ class ShamsiDateConverter
             return null;
         }
 
+        try {
+            // Try accurate conversion first
+            $result = self::accurateGregorianToShamsi($gregorianDate);
+            if ($result) {
+                return $result;
+            }
+        } catch (\Exception $e) {
+            Log::warning('Accurate Gregorian to Shamsi conversion failed, using fallback: '.$e->getMessage());
+        }
+
+        // Fallback to legacy conversion method
+        return self::legacyGregorianToShamsi($gregorianDate);
+    }
+
+    /**
+     * Legacy Gregorian to Shamsi conversion as fallback
+     */
+    private static function legacyGregorianToShamsi($gregorianDate)
+    {
         // Parse the date - handle both Y-m-d and Y/m/d formats
         $parts = preg_split('/[-\/]/', $gregorianDate);
         if (count($parts) !== 3) {
@@ -93,27 +528,38 @@ class ShamsiDateConverter
             return null;
         }
 
-        // Simple conversion: Shamsi year is approximately Gregorian year - 621
-        // Nowruz (Persian New Year) typically falls around March 20-21
-        $shamsiYear = $gy - 621;
+        $config = self::getConfig();
 
-        // If we're before March 21, we're still in the previous shamsi year
-        if ($gm < 3 || ($gm == 3 && $gd <= 20)) {
+        // Check for manual year adjustments first
+        if (isset($config->year_adjustments) && is_array($config->year_adjustments)) {
+            if (isset($config->year_adjustments[(string) $gy])) {
+                $shamsiYear = $config->year_adjustments[(string) $gy];
+            } else {
+                $shamsiYear = $gy - $config->year_offset;
+            }
+        } else {
+            $shamsiYear = $gy - $config->year_offset;
+        }
+
+        // If we're before Nowruz, we're still in the previous shamsi year
+        if ($gm < $config->nowruz_month || ($gm == $config->nowruz_month && $gd <= $config->nowruz_day)) {
             $shamsiYear--;
         }
 
         // Approximate month and day conversion
         // This is a simplified mapping
         // More accurate conversion using days from Nowruz
-        $nowruz = new \DateTime($gy . '-03-21');
+        $nowruzDate = sprintf('%04d-%02d-%02d', $gy, $config->nowruz_month, $config->nowruz_day);
+        $nowruz = new \DateTime($nowruzDate);
         $currentDate = new \DateTime(sprintf('%04d-%02d-%02d', $gy, $gm, $gd));
-        
+
         if ($currentDate >= $nowruz) {
             // We're after Nowruz, calculate days from start of shamsi year
             $dayOfYear = $nowruz->diff($currentDate)->days + 1;
         } else {
             // We're before Nowruz, so we're in the previous shamsi year
-            $nowruz = new \DateTime(($gy - 1) . '-03-21');
+            $prevNowruzDate = sprintf('%04d-%02d-%02d', $gy - 1, $config->nowruz_month, $config->nowruz_day);
+            $nowruz = new \DateTime($prevNowruzDate);
             $dayOfYear = $nowruz->diff($currentDate)->days + 1;
         }
 
@@ -168,47 +614,10 @@ class ShamsiDateConverter
      */
     public static function getCurrentShamsiDate()
     {
-        // Since conversion is complex, let's provide today's approximate Shamsi date
-        $currentYear = self::getCurrentShamsiYear();
-        $today = new \DateTime;
-        $newYear = new \DateTime($today->format('Y').'-03-21'); // Nowruz (March 21 for 2025)
+        // Use the accurate conversion method for today's date
+        $today = date('Y-m-d');
 
-        if ($today >= $newYear) {
-            // We're after Nowruz, so use current Shamsi year
-            $dayOfYear = $today->diff($newYear)->days + 1;
-        } else {
-            // We're before Nowruz, so use previous Shamsi year
-            $currentYear--;
-            $newYear = new \DateTime(($today->format('Y') - 1).'-03-21');
-            $dayOfYear = $today->diff($newYear)->days + 1;
-        }
-
-        // Simple day calculation for current month/day
-        if ($dayOfYear <= 31) {
-            return sprintf('%d/%02d/%02d', $currentYear, 1, $dayOfYear);
-        } elseif ($dayOfYear <= 62) {
-            return sprintf('%d/%02d/%02d', $currentYear, 2, $dayOfYear - 31);
-        } elseif ($dayOfYear <= 93) {
-            return sprintf('%d/%02d/%02d', $currentYear, 3, $dayOfYear - 62);
-        } elseif ($dayOfYear <= 124) {
-            return sprintf('%d/%02d/%02d', $currentYear, 4, $dayOfYear - 93);
-        } elseif ($dayOfYear <= 155) {
-            return sprintf('%d/%02d/%02d', $currentYear, 5, $dayOfYear - 124);
-        } elseif ($dayOfYear <= 186) {
-            return sprintf('%d/%02d/%02d', $currentYear, 6, $dayOfYear - 155);
-        } elseif ($dayOfYear <= 216) {
-            return sprintf('%d/%02d/%02d', $currentYear, 7, $dayOfYear - 186);
-        } elseif ($dayOfYear <= 246) {
-            return sprintf('%d/%02d/%02d', $currentYear, 8, $dayOfYear - 216);
-        } elseif ($dayOfYear <= 276) {
-            return sprintf('%d/%02d/%02d', $currentYear, 9, $dayOfYear - 246);
-        } elseif ($dayOfYear <= 306) {
-            return sprintf('%d/%02d/%02d', $currentYear, 10, $dayOfYear - 276);
-        } elseif ($dayOfYear <= 336) {
-            return sprintf('%d/%02d/%02d', $currentYear, 11, $dayOfYear - 306);
-        } else {
-            return sprintf('%d/%02d/%02d', $currentYear, 12, $dayOfYear - 336);
-        }
+        return self::toShamsi($today);
     }
 
     /**
@@ -216,18 +625,36 @@ class ShamsiDateConverter
      */
     public static function getCurrentShamsiYear()
     {
-        // For 2025, the Shamsi year is 1404 (starts around March 20, 2025)
-        // For 2024, the Shamsi year is 1403
+        $config = self::getConfig();
         $currentYear = (int) date('Y');
+        $currentMonth = (int) date('n');
+        $currentDay = (int) date('j');
 
-        if ($currentYear >= 2025) {
-            return 1404;
-        } elseif ($currentYear >= 2024) {
-            return 1403;
+        // Check for manual year adjustments first
+        if (isset($config->year_adjustments) && is_array($config->year_adjustments)) {
+            if (isset($config->year_adjustments[(string) $currentYear])) {
+                $shamsiYear = $config->year_adjustments[(string) $currentYear];
+
+                // If we're before Nowruz, we're still in the previous shamsi year
+                if ($currentMonth < $config->nowruz_month ||
+                    ($currentMonth == $config->nowruz_month && $currentDay <= $config->nowruz_day)) {
+                    $shamsiYear--;
+                }
+
+                return $shamsiYear;
+            }
         }
 
-        // General calculation for other years
-        return $currentYear - 621;
+        // Fallback to offset calculation
+        $shamsiYear = $currentYear - $config->year_offset;
+
+        // If we're before Nowruz, we're still in the previous shamsi year
+        if ($currentMonth < $config->nowruz_month ||
+            ($currentMonth == $config->nowruz_month && $currentDay <= $config->nowruz_day)) {
+            $shamsiYear--;
+        }
+
+        return $shamsiYear;
     }
 
     /**
@@ -277,5 +704,43 @@ class ShamsiDateConverter
         } else {
             return date('Y-m-d');
         }
+    }
+
+    /**
+     * Update year mapping
+     */
+    public static function updateYearMapping($gregorianYear, $shamsiYear)
+    {
+        try {
+            $config = ShamsiConfig::getActive();
+            if ($config) {
+                $config->addYearAdjustment($gregorianYear, $shamsiYear);
+
+                return true;
+            }
+        } catch (\Exception $e) {
+            Log::error('Failed to update year mapping: '.$e->getMessage());
+        }
+
+        return false;
+    }
+
+    /**
+     * Update Nowruz date
+     */
+    public static function updateNowruzDate($month, $day)
+    {
+        try {
+            $config = ShamsiConfig::getActive();
+            if ($config) {
+                $config->updateNowruz($month, $day);
+
+                return true;
+            }
+        } catch (\Exception $e) {
+            Log::error('Failed to update Nowruz date: '.$e->getMessage());
+        }
+
+        return false;
     }
 }
