@@ -4,8 +4,8 @@ namespace App\Livewire;
 
 use App\Models\Expense;
 use App\Models\Setting;
-use App\Services\ShamsiDateConverter;
 use App\Services\PersianPdfService;
+use App\Services\ShamsiDateConverter;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -78,6 +78,9 @@ class Expenses extends Component
 
     public function create()
     {
+        // Check permission
+        abort_unless(auth()->user()->can('expense.create'), 403);
+        
         $this->validate();
 
         $calendar_type = Setting::first()->calendar_type ?? 'AD';
@@ -136,6 +139,9 @@ class Expenses extends Component
 
     public function edit($id)
     {
+        // Check permission
+        abort_unless(auth()->user()->can('expense.edit'), 403);
+        
         $expense = Expense::findOrFail($id);
         $this->editingExpenseId = $id;
         $this->title = $expense->title;
@@ -155,6 +161,9 @@ class Expenses extends Component
 
     public function update()
     {
+        // Check permission
+        abort_unless(auth()->user()->can('expense.edit'), 403);
+        
         $this->validate();
 
         $calendar_type = Setting::first()->calendar_type ?? 'AD';
@@ -211,6 +220,9 @@ class Expenses extends Component
 
     public function delete($id)
     {
+        // Check permission
+        abort_unless(auth()->user()->can('expense.delete'), 403);
+        
         Expense::find($id)->delete();
         session()->flash('message', __('expense.expense_deleted'));
     }

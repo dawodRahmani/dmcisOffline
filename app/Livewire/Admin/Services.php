@@ -58,6 +58,9 @@ class Services extends Component
 
     public function create()
     {
+        // Check permission
+        abort_unless(auth()->user()->can('service.create'), 403);
+        
         $this->reset();
         $this->is_active = true;
         $this->isModalOpen = true;
@@ -65,6 +68,9 @@ class Services extends Component
 
     public function edit(Service $service)
     {
+        // Check permission
+        abort_unless(auth()->user()->can('service.edit'), 403);
+        
         $this->service_id = $service->id;
         $this->code = $service->code;
         $this->name = $service->name;
@@ -104,6 +110,9 @@ class Services extends Component
 
     public function delete(Service $service)
     {
+        // Check permission
+        abort_unless(auth()->user()->can('service.delete'), 403);
+        
         $this->service_id = $service->id;
         $this->isDeleteModalOpen = true;
     }

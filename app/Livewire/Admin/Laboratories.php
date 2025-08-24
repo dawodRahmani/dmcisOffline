@@ -69,6 +69,9 @@ class Laboratories extends Component
 
     public function create()
     {
+        // Check permission
+        abort_unless(auth()->user()->can('lab.create'), 403);
+        
         $this->resetExcept('search');
         $this->is_active = true;
         $this->isModalOpen = true;
@@ -76,6 +79,9 @@ class Laboratories extends Component
 
     public function edit(Laboratory $lab)
     {
+        // Check permission
+        abort_unless(auth()->user()->can('lab.edit'), 403);
+        
         $this->lab_id = $lab->id;
         $this->name = $lab->name;
         $this->contact_person = $lab->contact_person;
@@ -114,6 +120,9 @@ class Laboratories extends Component
 
     public function delete(Laboratory $lab)
     {
+        // Check permission
+        abort_unless(auth()->user()->can('lab.delete'), 403);
+        
         $this->lab_id = $lab->id;
         $this->isDeleteModalOpen = true;
     }

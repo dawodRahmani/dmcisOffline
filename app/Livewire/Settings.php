@@ -29,6 +29,7 @@ class Settings extends Component
 
     // Storage and system management properties
     public $storageStats = [];
+
     public $systemInfo = [];
 
     public function mount()
@@ -43,7 +44,7 @@ class Settings extends Component
             $this->current_logo_path = $setting->logo_path;
             $this->calendar_type = $setting->calendar_type;
         }
-        
+
         $this->loadStorageStats();
         $this->loadSystemInfo();
     }
@@ -86,10 +87,10 @@ class Settings extends Component
             $this->storageStats = [
                 'total_size' => $this->getDirectorySize($storagePath),
                 'total_files' => $this->countFiles($storagePath),
-                'logos_size' => $this->getDirectorySize($storagePath . '/logos'),
-                'logos_count' => $this->countFiles($storagePath . '/logos'),
-                'patient_files_size' => $this->getDirectorySize($storagePath . '/patient-files'),
-                'patient_files_count' => $this->countFiles($storagePath . '/patient-files'),
+                'logos_size' => $this->getDirectorySize($storagePath.'/logos'),
+                'logos_count' => $this->countFiles($storagePath.'/logos'),
+                'patient_files_size' => $this->getDirectorySize($storagePath.'/patient-files'),
+                'patient_files_count' => $this->countFiles($storagePath.'/patient-files'),
                 'backups_size' => $this->getDirectorySize(storage_path('app/backups')),
                 'backups_count' => $this->countFiles(storage_path('app/backups')),
             ];
@@ -117,7 +118,7 @@ class Settings extends Component
 
     private function getDirectorySize($path)
     {
-        if (!is_dir($path)) {
+        if (! is_dir($path)) {
             return '0 B';
         }
 
@@ -137,7 +138,7 @@ class Settings extends Component
 
     private function countFiles($path)
     {
-        if (!is_dir($path)) {
+        if (! is_dir($path)) {
             return 0;
         }
 
@@ -159,7 +160,8 @@ class Settings extends Component
     {
         $units = ['B', 'KB', 'MB', 'GB', 'TB'];
         $power = $bytes > 0 ? floor(log($bytes, 1024)) : 0;
-        return number_format($bytes / pow(1024, $power), 2) . ' ' . $units[$power];
+
+        return number_format($bytes / pow(1024, $power), 2).' '.$units[$power];
     }
 
     // Storage Management Actions
@@ -170,141 +172,65 @@ class Settings extends Component
             session()->flash('message', 'Storage link created successfully!');
             $this->loadStorageStats();
         } catch (\Exception $e) {
-            session()->flash('error', 'Failed to create storage link: ' . $e->getMessage());
+            session()->flash('error', 'Failed to create storage link: '.$e->getMessage());
         }
     }
 
-    public function clearLogos()
+    public function deleteStorageLink()
     {
         try {
-            $logoPath = storage_path('app/public/logos');
-            if (is_dir($logoPath)) {
-                File::cleanDirectory($logoPath);
-                session()->flash('message', 'Logo storage cleared successfully!');
-                $this->loadStorageStats();
-            }
-        } catch (\Exception $e) {
-            session()->flash('error', 'Failed to clear logos: ' . $e->getMessage());
-        }
-    }
+            $linkPath = public_path('storage');
 
-    public function clearPatientFiles()
-    {
-        try {
-            $patientFilesPath = storage_path('app/public/patient-files');
-            if (is_dir($patientFilesPath)) {
-                File::cleanDirectory($patientFilesPath);
-                session()->flash('message', 'Patient files storage cleared successfully!');
-                $this->loadStorageStats();
-            }
-        } catch (\Exception $e) {
-            session()->flash('error', 'Failed to clear patient files: ' . $e->getMessage());
-        }
-    }
+            if (file_exists($linkPath)) {
+                if (PHP_OS_FAMILY === 'Windows') {
+                    // On Windows, use system command to remove directory junction
+                    $windowsPath = str_replace('/', '\\', $linkPath);
 
-    public function clearOldBackups()
-    {
-        try {
-            $backupPath = storage_path('app/backups');
-            if (is_dir($backupPath)) {
-                $files = File::files($backupPath);
-                $deletedCount = 0;
-                
-                foreach ($files as $file) {
-                    // Delete backups older than 30 days
-                    if ($file->getMTime() < time() - (30 * 24 * 60 * 60)) {
-                        File::delete($file->getPathname());
-                        $deletedCount++;
+                    // Try multiple methods to remove the junction
+                    $commands = [
+                        'rmdir /S /Q "'.$windowsPath.'"',  // Force remove with subdirectories
+                        'rd /S /Q "'.$windowsPath.'"',     // Alternative command
+                        'del /F /Q "'.$windowsPath.'"',     // Force delete as file
+                    ];
+
+                    $success = false;
+                    $lastError = '';
+
+                    foreach ($commands as $command) {
+                        $result = shell_exec($command.' 2>&1');
+                        $lastError = $result;
+
+                        // Check if deletion was successful
+                        if (! file_exists($linkPath)) {
+                            $success = true;
+                            break;
+                        }
+
+                        // Small delay before trying next command
+                        usleep(100000); // 0.1 seconds
                     }
+
+                    if ($success) {
+                        session()->flash('message', 'Storage link deleted successfully!');
+                    } else {
+                        session()->flash('error', 'Failed to delete storage link. Error: '.($lastError ?: 'Directory junction could not be removed'));
+                    }
+                } else {
+                    // On Unix-like systems
+                    if (is_link($linkPath)) {
+                        unlink($linkPath);
+                    } else {
+                        rmdir($linkPath);
+                    }
+                    session()->flash('message', 'Storage link deleted successfully!');
                 }
-                
-                session()->flash('message', "Cleared $deletedCount old backup(s) successfully!");
+
                 $this->loadStorageStats();
+            } else {
+                session()->flash('error', 'Storage link does not exist.');
             }
         } catch (\Exception $e) {
-            session()->flash('error', 'Failed to clear old backups: ' . $e->getMessage());
-        }
-    }
-
-    // Cache Management Actions
-    public function clearCache()
-    {
-        try {
-            Artisan::call('cache:clear');
-            session()->flash('message', 'Application cache cleared successfully!');
-        } catch (\Exception $e) {
-            session()->flash('error', 'Failed to clear cache: ' . $e->getMessage());
-        }
-    }
-
-    public function clearConfigCache()
-    {
-        try {
-            Artisan::call('config:clear');
-            session()->flash('message', 'Configuration cache cleared successfully!');
-        } catch (\Exception $e) {
-            session()->flash('error', 'Failed to clear config cache: ' . $e->getMessage());
-        }
-    }
-
-    public function clearRouteCache()
-    {
-        try {
-            Artisan::call('route:clear');
-            session()->flash('message', 'Route cache cleared successfully!');
-        } catch (\Exception $e) {
-            session()->flash('error', 'Failed to clear route cache: ' . $e->getMessage());
-        }
-    }
-
-    public function clearViewCache()
-    {
-        try {
-            Artisan::call('view:clear');
-            session()->flash('message', 'View cache cleared successfully!');
-        } catch (\Exception $e) {
-            session()->flash('error', 'Failed to clear view cache: ' . $e->getMessage());
-        }
-    }
-
-    public function optimizeApplication()
-    {
-        try {
-            Artisan::call('optimize');
-            session()->flash('message', 'Application optimized successfully!');
-        } catch (\Exception $e) {
-            session()->flash('error', 'Failed to optimize application: ' . $e->getMessage());
-        }
-    }
-
-    public function clearAllCaches()
-    {
-        try {
-            Artisan::call('optimize:clear');
-            session()->flash('message', 'All caches cleared successfully!');
-        } catch (\Exception $e) {
-            session()->flash('error', 'Failed to clear all caches: ' . $e->getMessage());
-        }
-    }
-
-    // System Maintenance Actions
-    public function runMigrations()
-    {
-        try {
-            Artisan::call('migrate', ['--force' => true]);
-            session()->flash('message', 'Database migrations completed successfully!');
-        } catch (\Exception $e) {
-            session()->flash('error', 'Failed to run migrations: ' . $e->getMessage());
-        }
-    }
-
-    public function generateAppKey()
-    {
-        try {
-            Artisan::call('key:generate');
-            session()->flash('message', 'Application key generated successfully!');
-        } catch (\Exception $e) {
-            session()->flash('error', 'Failed to generate app key: ' . $e->getMessage());
+            session()->flash('error', 'Failed to delete storage link: '.$e->getMessage());
         }
     }
 

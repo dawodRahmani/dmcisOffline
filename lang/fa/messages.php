@@ -78,7 +78,7 @@ return [
     'user_login_profile' => 'پروفایل کاربر وارد شده',
     'user_login_profile_with_resource' => 'پروفایل کاربر وارد شده با منابع API',
     'user_logout_successfully' => 'کاربر با موفقیت خارج شد',
-    
+
     // Report translations
     'years old' => 'ساله',
     'Report Generated' => 'گزارش تولید شده',
@@ -166,7 +166,7 @@ return [
     'Keep this receipt for your records' => 'این رسید را برای سوابق خود نگه دارید',
     'Generated' => 'تولید شده',
     'Phone' => 'تلفن',
-    
+
     // Additional PDF translations
     'Patient Code' => 'کد بیمار',
     'Treatment Plan' => 'طرح درمان',
@@ -214,7 +214,7 @@ return [
     'Please settle the remaining balance of AFG' => 'لطفاً مانده باقی‌مانده به مبلغ',
     'for the laboratory services.' => 'برای خدمات آزمایشگاهی تسویه کنید.',
     'All laboratory services as ordered' => 'تمام خدمات آزمایشگاهی طبق سفارش',
-    
+
     // Patient report specific translations
     'years old' => 'ساله',
     'Not specified' => 'مشخص نشده',

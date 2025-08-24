@@ -113,6 +113,9 @@ class ManagePatients extends Component
 
     public function save()
     {
+        // Check permission
+        abort_unless(auth()->user()->can('patient.create'), 403);
+        
         $this->validate();
 
         try {
@@ -152,6 +155,9 @@ class ManagePatients extends Component
 
     public function saveEdit()
     {
+        // Check permission
+        abort_unless(auth()->user()->can('patient.edit'), 403);
+        
         $this->validate();
 
         $patient = Patient::where('patient_code', $this->patient_code)->firstOrFail();
@@ -186,6 +192,9 @@ class ManagePatients extends Component
 
     public function edit($id)
     {
+        // Check permission
+        abort_unless(auth()->user()->can('patient.edit'), 403);
+        
         $patient = Patient::findOrFail($id);
         $this->full_name = $patient->full_name;
         $this->surname = $patient->surname;
@@ -280,6 +289,9 @@ class ManagePatients extends Component
 
     public function delete($id)
     {
+        // Check permission
+        abort_unless(auth()->user()->can('patient.delete'), 403);
+        
         try {
             $patient = Patient::findOrFail($id);
             $patient->delete();

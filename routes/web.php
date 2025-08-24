@@ -41,6 +41,10 @@ Route::middleware(['auth:sanctum', 'loc', config('jetstream.auth_session'), 'ver
     })->name('role-permissions.index');
     Route::get('/treatment-plan/{id}', [Appointment::class, 'treatmentPlan'])->name('treatment-plan.create'); // Add this line
     Route::get('/treatment-plan/{plan}/edit', [Appointment::class, 'editTreatmentPlan'])->name('treatment-plan.edit');
+    Route::get('/patients/{patient}/treatment-show/{treatmentPlan?}', [PatientController::class, 'treatmentShow'])
+        ->where('patient', '[0-9]+')
+        ->where('treatmentPlan', '[0-9]+')
+        ->name('treatment.show');
     Route::get('/expense', [Appointment::class, 'expense'])->name('expense.index'); // Add this line
     Route::get('/laboratories', [Appointment::class, 'laboratories'])->name('Laboratories.index');
     Route::get('/laboratories/{laboratory}/services', [Appointment::class, 'labServices'])->name('Laboratories.services');
@@ -71,6 +75,11 @@ Route::middleware(['auth:sanctum', 'loc', config('jetstream.auth_session'), 'ver
     Route::post('/notifications/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::post('/notifications/{id}/delete', [\App\Http\Controllers\NotificationController::class, 'deleteNotification'])->name('notifications.delete');
     Route::post('/notifications/mark-all-read', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead'])->name('notifications.mark-all-read');
+
+    // Appointment Reminder routes
+    Route::get('/appointment-reminders', function () {
+        return view('admin.appointment-reminders');
+    })->name('appointment-reminders.index');
 
     Route::get('lang/{locale}', function ($locale) {
         if (! in_array($locale, ['en', 'fa', 'pa'])) {

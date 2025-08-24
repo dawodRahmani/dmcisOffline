@@ -32,4 +32,7 @@ return [
     'plan_created_successfully' => 'Treatment plan and payment record created successfully!',
     'plan_create_error' => 'Error creating treatment plan:',
     'plan_updated_successfully' => 'Treatment updated successfully',
+    'treatment_chart' => 'Treatment Chart',
+    'upper_jaw' => 'Upper Jaw',
+    'lower_jaw' => 'Lower Jaw',
 ];

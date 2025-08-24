@@ -13,12 +13,22 @@ class PatientPayments extends Component
 
     public $showPaymentModal = false;
 
+    public $showDiscountModal = false;
+
     public $paymentId;
 
     public $paymentAmount;
 
+    public $selectedPayment;
+
+    public $discountPercentage = 0;
+
+    public $discountAmount = 0;
+
     protected $rules = [
         'paymentAmount' => 'required|numeric|min:0.01',
+        'discountPercentage' => 'nullable|numeric|min:0|max:100',
+        'discountAmount' => 'nullable|numeric|min:0',
     ];
 
     public function mount(Patient $patient)
@@ -82,6 +92,72 @@ class PatientPayments extends Component
             'A4',
             'P'
         );
+    }
+
+    public function openDiscountModal($paymentId)
+    {
+        $this->resetValidation();
+        $this->selectedPayment = Payment::findOrFail($paymentId);
+        $this->discountPercentage = $this->selectedPayment->discount_percentage ?? 0;
+        $this->discountAmount = $this->selectedPayment->discount_amount ?? 0;
+        $this->showDiscountModal = true;
+    }
+
+    public function closeDiscountModal()
+    {
+        $this->showDiscountModal = false;
+        $this->reset(['selectedPayment', 'discountPercentage', 'discountAmount']);
+    }
+
+    public function applyDiscount()
+    {
+        // Clean up empty values before validation
+        if ($this->discountPercentage === '' || $this->discountPercentage === null) {
+            $this->discountPercentage = 0;
+        }
+        if ($this->discountAmount === '' || $this->discountAmount === null) {
+            $this->discountAmount = 0;
+        }
+
+        $this->validate([
+            'discountPercentage' => 'numeric|min:0|max:100',
+            'discountAmount' => 'numeric|min:0',
+        ]);
+
+        $payment = $this->selectedPayment;
+
+        // Get original amount (if not set, set it to current total_amount)
+        $originalAmount = $payment->original_amount > 0 ? $payment->original_amount : $payment->total_amount;
+
+        // Ensure values are numeric and handle empty strings
+        $discountPercentage = (float) ($this->discountPercentage ?: 0);
+        $discountAmount = (float) ($this->discountAmount ?: 0);
+
+        // Calculate total discount
+        $totalDiscountAmount = $discountAmount;
+        if ($discountPercentage > 0) {
+            $totalDiscountAmount += ($originalAmount * $discountPercentage / 100);
+        }
+
+        // Calculate final amount (cannot be negative)
+        $finalAmount = max($originalAmount - $totalDiscountAmount, 0);
+
+        // Update the payment
+        $payment->update([
+            'original_amount' => $originalAmount,
+            'discount_percentage' => $discountPercentage,
+            'discount_amount' => $totalDiscountAmount,
+            'total_amount' => $finalAmount,
+            'remaining_amount' => max($finalAmount - $payment->paid_amount, 0),
+        ]);
+
+        // Update payment status
+        $payment->updatePaymentStatus();
+
+        // Refresh data
+        $this->patient = Patient::with(['payments'])->find($this->patient->id);
+        $this->closeDiscountModal();
+        session()->flash('message', 'Discount applied successfully!');
     }
 
     public function render()

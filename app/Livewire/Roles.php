@@ -39,12 +39,18 @@ class Roles extends Component
 
     public function create()
     {
+        // Check permission
+        abort_unless(auth()->user()->can('role.create'), 403);
+        
         $this->resetInput();
         $this->isModalOpen = true;
     }
 
     public function edit(Role $role)
     {
+        // Check permission
+        abort_unless(auth()->user()->can('role.edit'), 403);
+        
         $this->role_id = $role->id;
         $this->name = $role->name;
         $this->isModalOpen = true;
@@ -68,6 +74,9 @@ class Roles extends Component
 
     public function delete(Role $role)
     {
+        // Check permission
+        abort_unless(auth()->user()->can('role.delete'), 403);
+        
         $this->role_id = $role->id;
         $this->name = $role->name;
         $this->isDeleteModalOpen = true;

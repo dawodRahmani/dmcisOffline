@@ -93,7 +93,7 @@ class DashboardController extends Controller
                     // Convert Gregorian month to approximate Shamsi display
                     $carbonDate = Carbon::createFromFormat('Y-m', $month);
                     $shamsiDate = ShamsiDateConverter::toShamsi($carbonDate->format('Y-m-15'));
-                    
+
                     return substr($shamsiDate, 0, 7); // Return YYYY/MM format
                 } catch (\Exception $e) {
                     // Fallback to original month if conversion fails

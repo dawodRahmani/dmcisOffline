@@ -15,7 +15,19 @@
         </div>
     @endif
 
-    <form wire:submit.prevent="createAppointment" class="space-y-6">
+    <div class="relative">
+        <!-- Loading overlay -->
+        <div wire:loading wire:target="createAppointment" class="absolute inset-0 bg-gray-50 dark:bg-gray-800 bg-opacity-75 z-10 flex items-center justify-center rounded-xl">
+            <div class="flex flex-col items-center space-y-3">
+                <svg class="animate-spin h-8 w-8 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <p class="text-blue-600 dark:text-blue-400 font-medium">Creating appointment...</p>
+            </div>
+        </div>
+        
+        <form wire:submit.prevent="createAppointment" class="space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <!-- Date -->
             <div>
@@ -99,11 +111,25 @@
         </div>
 
         <div class="flex justify-end">
-            <button type="submit" class="px-6 py-3 bg-blue-600 text-white text-lg font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800 transition-colors duration-200">
-                {{ __('appointment.submit') }}
+            <button type="submit" 
+                    class="relative px-6 py-3 bg-blue-600 text-white text-lg font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                    wire:loading.attr="disabled">
+                
+                <!-- Loading spinner -->
+                <div wire:loading wire:target="createAppointment" class="absolute inset-0 flex items-center justify-center">
+                    <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                </div>
+                
+                <!-- Button text -->
+                <span wire:loading.remove wire:target="createAppointment">{{ __('appointment.submit') }}</span>
+                <span wire:loading wire:target="createAppointment" class="opacity-0">{{ __('appointment.submit') }}</span>
             </button>
         </div>
     </form>
+    </div>
 
     <!-- Appointments List -->
     <div class="mt-12">
@@ -132,7 +158,18 @@
             </div>
         </div>
         
-        <div class="bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-lg">
+        <div class="bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-lg relative">
+            <!-- Loading overlay for appointments list -->
+            <div wire:loading wire:target="updatedFilterStatus,updatedFilterDate" class="absolute inset-0 bg-white dark:bg-gray-800 bg-opacity-75 z-10 flex items-center justify-center">
+                <div class="flex flex-col items-center space-y-2">
+                    <svg class="animate-spin h-6 w-6 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <p class="text-blue-600 dark:text-blue-400 text-sm">Filtering appointments...</p>
+                </div>
+            </div>
+            
             <ul class="divide-y divide-gray-200 dark:divide-gray-700">
                 @forelse($appointments as $appointment)
                     <li class="px-6 py-6 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200">
@@ -180,6 +217,11 @@
                     </li>
                 @endforelse
             </ul>
+        </div>
+        
+        <!-- Pagination Links -->
+        <div class="mt-6">
+            {{ $appointments->links() }}
         </div>
     </div>
 

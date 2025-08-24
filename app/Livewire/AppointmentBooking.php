@@ -13,9 +13,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 class AppointmentBooking extends Component
 {
+    use WithPagination;
+
     public $appointmentDate;
 
     public $appointmentTime;
@@ -27,8 +30,6 @@ class AppointmentBooking extends Component
     public $status = 'scheduled';
 
     protected $listeners = ['shamsiDateSelected'];
-
-    public $appointments;
 
     public $filterStatus = 'all';
 
@@ -45,6 +46,8 @@ class AppointmentBooking extends Component
     public $showPatientDropdown = false;
 
     public $showDentistDropdown = false;
+
+    public $perPage = 10;
 
     protected $rules = [
         'appointmentDate' => 'required',
@@ -70,11 +73,19 @@ class AppointmentBooking extends Component
         if ($calendar_type === 'shamsi') {
             $this->appointmentDate = ShamsiDateConverter::getCurrentShamsiDate();
         }
-
-        $this->loadAppointments();
     }
 
-    public function loadAppointments()
+    public function updatedFilterStatus()
+    {
+        $this->resetPage();
+    }
+
+    public function updatedFilterDate()
+    {
+        $this->resetPage();
+    }
+
+    public function getAppointmentsProperty()
     {
         $query = Appointment::with(['patient', 'dentist'])
             ->orderBy('appointment_date', 'desc')
@@ -89,11 +100,14 @@ class AppointmentBooking extends Component
             $query->whereDate('appointment_date', $filterDate);
         }
 
-        $this->appointments = $query->get();
+        return $query->paginate($this->perPage);
     }
 
     public function createAppointment()
     {
+        // Check permission
+        abort_unless(auth()->user()->can('appointment.create'), 403);
+        
         // Debug: Log what we received
         Log::info('createAppointment called with:', [
             'appointmentDate' => $this->appointmentDate,
@@ -174,9 +188,18 @@ class AppointmentBooking extends Component
             $this->sendAppointmentNotifications($appointment);
 
             DB::commit();
+
+            // Dispatch browser event for real-time updates
+            $this->dispatch('appointment-created', [
+                'appointment_id' => $appointment->id,
+                'patient_name' => $appointment->patient->full_name,
+                'dentist_name' => $appointment->dentist->name,
+                'date' => $appointmentDate,
+                'time' => $this->appointmentTime,
+            ]);
+
             session()->flash('message', __('appointment.success_create'));
             $this->reset(['appointmentDate', 'appointmentTime', 'patientId', 'dentistId', 'status', 'patientSearch', 'dentistSearch', 'selectedPatientName', 'selectedDentistName']);
-            $this->loadAppointments();
 
         } catch (\Exception $e) {
             DB::rollBack();
@@ -187,25 +210,17 @@ class AppointmentBooking extends Component
 
     public function updateStatus($appointmentId, $newStatus)
     {
+        // Check permission
+        abort_unless(auth()->user()->can('appointment.edit'), 403);
+        
         try {
             $appointment = Appointment::findOrFail($appointmentId);
             $appointment->update(['status' => $newStatus]);
-            $this->loadAppointments();
             session()->flash('message', __('appointment.success_update'));
         } catch (\Exception $e) {
             Log::error('Appointment status update failed: '.$e->getMessage());
             session()->flash('error', __('appointment.error_update'));
         }
-    }
-
-    public function updatedFilterStatus()
-    {
-        $this->loadAppointments();
-    }
-
-    public function updatedFilterDate()
-    {
-        $this->loadAppointments();
     }
 
     public function updatedAppointmentDate($value)
@@ -460,6 +475,7 @@ class AppointmentBooking extends Component
         return view('livewire.appointment-booking', [
             'patients' => $patients,
             'dentists' => $dentists,
+            'appointments' => $this->appointments,
             'calendar_type' => $calendar_type,
             'current_shamsi_year' => ShamsiDateConverter::getCurrentShamsiYear(),
             'current_shamsi_date' => ShamsiDateConverter::getCurrentShamsiDate(),

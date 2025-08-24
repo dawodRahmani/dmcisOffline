@@ -95,7 +95,7 @@ class PatientPrescriptions extends Component
     public function downloadPdf($id)
     {
         $prescription = Prescription::with('items', 'patient', 'doctor')->findOrFail($id);
-        
+
         return PersianPdfService::streamDownload(
             'livewire.prescription-pdf',
             ['prescription' => $prescription],

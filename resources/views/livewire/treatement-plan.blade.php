@@ -145,7 +145,7 @@
                     @foreach($generalServices as $index => $service)
                         <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
                             <div>
-                                <p class="font-medium dark:text-gray-100">{{ $services->firstWhere('id', $service['service_id'])->name }}</p>
+                                <p class="font-medium dark:text-gray-100">{{ $additionalServices->firstWhere('id', $service['service_id'])->name }}</p>
                                 <p class="text-sm text-gray-500 dark:text-gray-400">{{ $service['note'] }}</p>
                             </div>
                             <button wire:click="deleteGeneralService({{ $index }})" 
@@ -160,196 +160,160 @@
             </div>
         </div>
         
-        <div class="flex flex-col items-center">
-          <!-- Upper Jaw Container -->
-          <div class="jaw-container w-full mb-6">
-            <div class="flex justify-between items-center">
-              <!-- Quadrant 1 (Upper Right) -->
-                <div class="quadrant-container mr-4 text-center">
-                    <h3 class="font-semibold mb-3 text-lg text-gray-700 dark:text-gray-300">Q1</h3>
-                    <div class="flex justify-center">
-                    <div class="flex  space-x-3">
-                        @foreach(['Q1'] as $quadrant)
-                        @foreach($quadrants[$quadrant] as $tooth)
-                        <div class="relative group">
-                            <button wire:click="handleToothModal('{{ $quadrant }}', '{{ $tooth }}')"
-                            class="tooth-btn w-10 h-16 rounded-md flex items-center justify-center
-                            border-2 
-                            {{ $this->hasDataForTooth($quadrant, $tooth) ? 'bg-blue-500 text-white border-blue-700' : 'bg-gray-200 border-gray-300 dark:bg-gray-600 dark:border-gray-500' }}
-                            " 
-                            >{{$tooth}}</button>
-                            
-                            @if($this->hasDataForTooth($quadrant, $tooth))
-                            <div class="absolute -top-8 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 ease-in-out">
-                                <div class="flex space-x-1 bg-white dark:bg-gray-700 p-1 rounded-lg shadow-lg">
-                                    <button wire:click.stop="handleToothModal('{{ $quadrant }}', '{{ $tooth }}')"
-                                            class="p-1 bg-yellow-500 text-white rounded hover:bg-yellow-600 transition-colors duration-200">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                        </svg>
-                                    </button>
-                                    <button wire:click.stop="deleteTreatment('{{ $quadrant }}', '{{ $tooth }}')"
-                                            class="p-1 bg-red-500 text-white rounded hover:bg-red-600 transition-colors duration-200">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                        </svg>
-                                    </button>
+        <!-- Treatment Grid Chart -->
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md mb-6">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">{{ __('treatment_plan.treatment_chart') }}</h3>
+            
+            <!-- Grid Container -->
+            <div class="overflow-x-auto">
+                <div class="space-y-8">
+                    <!-- Upper Jaw (Q1 and Q2) -->
+                    <div class="border-2 border-gray-300 dark:border-gray-600 rounded-lg p-4">
+                        <h4 class="text-center font-semibold mb-4 text-gray-700 dark:text-gray-300">{{ __('treatment_plan.upper_jaw') }}</h4>
+                        <div class="grid grid-cols-2 gap-6">
+                            <!-- Q1 (Upper Right) -->
+                            <div>
+                                <h5 class="text-center font-medium mb-2 text-gray-600 dark:text-gray-400">Q1 (R U Q)</h5>
+                                <div class="border border-gray-200 dark:border-gray-700 rounded">
+                                    <table class="w-full text-xs">
+                                        <thead>
+                                            <tr class="bg-gray-100 dark:bg-gray-700">
+                                                <th class="p-2 text-left border-r border-gray-200 dark:border-gray-600">{{ __('treatment_plan.service') }}</th>
+                                                @for($tooth = 8; $tooth >= 1; $tooth--)
+                                                    <th class="p-1 text-center border-r border-gray-200 dark:border-gray-600">{{ $tooth }}</th>
+                                                @endfor
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach($services as $service)
+                                            <tr class="border-b border-gray-200 dark:border-gray-700">
+                                                <td class="p-2 font-medium border-r border-gray-200 dark:border-gray-600">{{ $service->name }}</td>
+                                                @for($tooth = 8; $tooth >= 1; $tooth--)
+                                                    <td class="p-1 text-center border-r border-gray-200 dark:border-gray-600">
+                                                        <input type="checkbox" 
+                                                               wire:click="toggleTreatment('Q1', {{ $tooth }}, {{ $service->id }})"
+                                                               @if(isset($treatmentGrid['Q1'][$tooth][$service->id]) && $treatmentGrid['Q1'][$tooth][$service->id]) checked @endif
+                                                               class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                                                    </td>
+                                                @endfor
+                                            </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
-                            @endif
-                        </div>
-                        @endforeach
-                    
-                        
-                    @endforeach
-                    
-                    </div>
-                    </div>
-                </div>
-              
-              <!-- Quadrant 2 (Upper Left) -->
-              <div class="quadrant-container text-center">
-                <h3 class="font-semibold mb-3 text-lg text-gray-700 dark:text-gray-300">Q2</h3>
-                <div class="flex justify-center">
-                  <div class="flex space-x-3">
-                    @foreach(['Q2'] as $quadrant)
-                    @foreach($quadrants[$quadrant] as $tooth)
-                    <div class="relative group">
-                        <button wire:click="handleToothModal('{{ $quadrant }}', '{{ $tooth }}')"
-                        class="tooth-btn w-10 h-16 rounded-md flex items-center justify-center
-                        border-2 
-                        {{ $this->hasDataForTooth($quadrant, $tooth) ? 'bg-blue-500 text-white border-blue-700' : 'bg-gray-200 border-gray-300 dark:bg-gray-600 dark:border-gray-500' }}
-                        " 
-                        >{{$tooth}}</button>
-                        
-                        @if($this->hasDataForTooth($quadrant, $tooth))
-                        <div class="absolute -top-8 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 ease-in-out">
-                            <div class="flex space-x-1 bg-white dark:bg-gray-700 p-1 rounded-lg shadow-lg">
-                                <button wire:click.stop="handleToothModal('{{ $quadrant }}', '{{ $tooth }}')"
-                                        class="p-1 bg-yellow-500 text-white rounded hover:bg-yellow-600 transition-colors duration-200">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                    </svg>
-                                </button>
-                                <button wire:click.stop="deleteTreatment('{{ $quadrant }}', '{{ $tooth }}')"
-                                        class="p-1 bg-red-500 text-white rounded hover:bg-red-600 transition-colors duration-200">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                    </svg>
-                                </button>
+                            
+                            <!-- Q2 (Upper Left) -->
+                            <div>
+                                <h5 class="text-center font-medium mb-2 text-gray-600 dark:text-gray-400">Q2 (L U Q)</h5>
+                                <div class="border border-gray-200 dark:border-gray-700 rounded">
+                                    <table class="w-full text-xs">
+                                        <thead>
+                                            <tr class="bg-gray-100 dark:bg-gray-700">
+                                                <th class="p-2 text-left border-r border-gray-200 dark:border-gray-600">{{ __('treatment_plan.service') }}</th>
+                                                @for($tooth = 1; $tooth <= 8; $tooth++)
+                                                    <th class="p-1 text-center border-r border-gray-200 dark:border-gray-600">{{ $tooth }}</th>
+                                                @endfor
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach($services as $service)
+                                            <tr class="border-b border-gray-200 dark:border-gray-700">
+                                                <td class="p-2 font-medium border-r border-gray-200 dark:border-gray-600">{{ $service->name }}</td>
+                                                @for($tooth = 1; $tooth <= 8; $tooth++)
+                                                    <td class="p-1 text-center border-r border-gray-200 dark:border-gray-600">
+                                                        <input type="checkbox" 
+                                                               wire:click="toggleTreatment('Q2', {{ $tooth }}, {{ $service->id }})"
+                                                               @if(isset($treatmentGrid['Q2'][$tooth][$service->id]) && $treatmentGrid['Q2'][$tooth][$service->id]) checked @endif
+                                                               class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                                                    </td>
+                                                @endfor
+                                            </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
-                        @endif
                     </div>
-                    @endforeach
-                  
-                       
-                   @endforeach
-                
-                  </div>
+
+                    <!-- Lower Jaw (Q4 and Q3) -->
+                    <div class="border-2 border-gray-300 dark:border-gray-600 rounded-lg p-4">
+                        <h4 class="text-center font-semibold mb-4 text-gray-700 dark:text-gray-300">{{ __('treatment_plan.lower_jaw') }}</h4>
+                        <div class="grid grid-cols-2 gap-6">
+                            <!-- Q4 (Lower Right) -->
+                            <div>
+                                <h5 class="text-center font-medium mb-2 text-gray-600 dark:text-gray-400">Q4 (R L Q)</h5>
+                                <div class="border border-gray-200 dark:border-gray-700 rounded">
+                                    <table class="w-full text-xs">
+                                        <thead>
+                                            <tr class="bg-gray-100 dark:bg-gray-700">
+                                                <th class="p-2 text-left border-r border-gray-200 dark:border-gray-600">{{ __('treatment_plan.service') }}</th>
+                                                @for($tooth = 8; $tooth >= 1; $tooth--)
+                                                    <th class="p-1 text-center border-r border-gray-200 dark:border-gray-600">{{ $tooth }}</th>
+                                                @endfor
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach($services as $service)
+                                            <tr class="border-b border-gray-200 dark:border-gray-700">
+                                                <td class="p-2 font-medium border-r border-gray-200 dark:border-gray-600">{{ $service->name }}</td>
+                                                @for($tooth = 8; $tooth >= 1; $tooth--)
+                                                    <td class="p-1 text-center border-r border-gray-200 dark:border-gray-600">
+                                                        <input type="checkbox" 
+                                                               wire:click="toggleTreatment('Q4', {{ $tooth }}, {{ $service->id }})"
+                                                               @if(isset($treatmentGrid['Q4'][$tooth][$service->id]) && $treatmentGrid['Q4'][$tooth][$service->id]) checked @endif
+                                                               class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                                                    </td>
+                                                @endfor
+                                            </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            
+                            <!-- Q3 (Lower Left) -->
+                            <div>
+                                <h5 class="text-center font-medium mb-2 text-gray-600 dark:text-gray-400">Q3 (L L Q)</h5>
+                                <div class="border border-gray-200 dark:border-gray-700 rounded">
+                                    <table class="w-full text-xs">
+                                        <thead>
+                                            <tr class="bg-gray-100 dark:bg-gray-700">
+                                                <th class="p-2 text-left border-r border-gray-200 dark:border-gray-600">{{ __('treatment_plan.service') }}</th>
+                                                @for($tooth = 1; $tooth <= 8; $tooth++)
+                                                    <th class="p-1 text-center border-r border-gray-200 dark:border-gray-600">{{ $tooth }}</th>
+                                                @endfor
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach($services as $service)
+                                            <tr class="border-b border-gray-200 dark:border-gray-700">
+                                                <td class="p-2 font-medium border-r border-gray-200 dark:border-gray-600">{{ $service->name }}</td>
+                                                @for($tooth = 1; $tooth <= 8; $tooth++)
+                                                    <td class="p-1 text-center border-r border-gray-200 dark:border-gray-600">
+                                                        <input type="checkbox" 
+                                                               wire:click="toggleTreatment('Q3', {{ $tooth }}, {{ $service->id }})"
+                                                               @if(isset($treatmentGrid['Q3'][$tooth][$service->id]) && $treatmentGrid['Q3'][$tooth][$service->id]) checked @endif
+                                                               class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                                                    </td>
+                                                @endfor
+                                            </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-              </div>
             </div>
-          </div>
-          
-          <!-- Lower Jaw Container -->
-          <div class="jaw-container w-full">
-            <div class="flex justify-between items-start">
-              <!-- Quadrant 3 (Lower Right) -->
-              <div class="quadrant-container mr-4 text-center">
-                <h3 class="font-semibold mb-3 text-lg text-gray-700 dark:text-gray-300">Q4</h3>
-                <div class="flex justify-center">
-                  <div class="flex  space-x-3">
 
-                    @foreach(['Q4'] as $quadrant)
-                    @foreach($quadrants[$quadrant] as $tooth)
-                    <div class="relative group">
-                        <button wire:click="handleToothModal('{{ $quadrant }}', '{{ $tooth }}')"
-                        class="tooth-btn w-10 h-16 rounded-md flex items-center justify-center
-                        border-2 
-                        {{ $this->hasDataForTooth($quadrant, $tooth) ? 'bg-blue-500 text-white border-blue-700' : 'bg-gray-200 border-gray-300 dark:bg-gray-600 dark:border-gray-500' }}
-                        " 
-                        >{{$tooth}}</button>
-                        
-                        @if($this->hasDataForTooth($quadrant, $tooth))
-                        <div class="absolute -top-8 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 ease-in-out">
-                            <div class="flex space-x-1 bg-white dark:bg-gray-700 p-1 rounded-lg shadow-lg">
-                                <button wire:click.stop="handleToothModal('{{ $quadrant }}', '{{ $tooth }}')"
-                                        class="p-1 bg-yellow-500 text-white rounded hover:bg-yellow-600 transition-colors duration-200">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                    </svg>
-                                </button>
-                                <button wire:click.stop="deleteTreatment('{{ $quadrant }}', '{{ $tooth }}')"
-                                        class="p-1 bg-red-500 text-white rounded hover:bg-red-600 transition-colors duration-200">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                    </svg>
-                                </button>
-                            </div>
-                        </div>
-                        @endif
-                    </div>
-
-                    @endforeach
-                  
-                       
-                   @endforeach
-                  </div>
-                </div>
-              </div>
-              
-              <!-- Quadrant 4 (Lower Left) -->
-              <div class="quadrant-container text-center">
-                <h3 class="font-semibold mb-3 text-lg text-gray-700 dark:text-gray-300">Q3</h3>
-                <div class="flex justify-center">
-                  <div class="flex space-x-3">
-                    @foreach(['Q3'] as $quadrant)
-                    @foreach($quadrants[$quadrant] as $tooth)
-                    <div class="relative group">
-                        <button wire:click="handleToothModal('{{ $quadrant }}', '{{ $tooth }}')"
-                        class="tooth-btn w-10 h-16 rounded-md flex items-center justify-center
-                        border-2 
-                        {{ $this->hasDataForTooth($quadrant, $tooth) ? 'bg-blue-500 text-white border-blue-700' : 'bg-gray-200 border-gray-300 dark:bg-gray-600 dark:border-gray-500' }}
-                        " 
-                        >{{$tooth}}</button>
-                        
-                        @if($this->hasDataForTooth($quadrant, $tooth))
-                        <div class="absolute -top-8 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 ease-in-out">
-                            <div class="flex space-x-1 bg-white dark:bg-gray-700 p-1 rounded-lg shadow-lg">
-                                <button wire:click.stop="handleToothModal('{{ $quadrant }}', '{{ $tooth }}')"
-                                        class="p-1 bg-yellow-500 text-white rounded hover:bg-yellow-600 transition-colors duration-200">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                    </svg>
-                                </button>
-                                <button wire:click.stop="deleteTreatment('{{ $quadrant }}', '{{ $tooth }}')"
-                                        class="p-1 bg-red-500 text-white rounded hover:bg-red-600 transition-colors duration-200">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                    </svg>
-                                </button>
-                            </div>
-                        </div>
-                        @endif
-                    </div>
-
-                    @endforeach
-                  
-                       
-                   @endforeach
-                  </div>
-                </div>
-              </div>
-
-
-             
+            <div class="mt-6 text-center">
+                <button wire:click="SaveTreatement" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-md">
+                    {{ __('treatment_plan.save_treatment') }}
+                </button>
             </div>
-            
-          </div>
-          <button wire:click="SaveTreatement" class="mt-4 bg-blue-500  text-white px-4 py-2 rounded-md">
-            {{ __('treatment_plan.save_treatment') }}
-          </button>
         </div>
       </div>
     
@@ -397,55 +361,6 @@
         });
       </script> --}}
 
-<div>
-    <!-- Modal Backdrop -->
-    @if($showModal)
-        <div class="fixed inset-0 z-50 overflow-y-auto">
-            <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-                <!-- Background overlay -->
-                <div class="fixed inset-0 transition-opacity" aria-hidden="true">
-                    <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
-                </div>
-
-                <!-- Modal Container -->
-                <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-                    <div class="bg-white dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-gray-100 mb-4">
-                            {{ __('treatment_plan.treatment_for') }} {{ $selectedQuadrant }}-{{ $selectedTeeth }}
-                        </h3>
-
-                        <div class="mb-4">
-                            <label for="treatmentNotes" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('treatment_plan.services') }}</label>
-                            <select wire:model="servicesid" name="" id="" required class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                                <option  value="">{{ __('treatment_plan.select_treatment') }}</option>
-                                @foreach($services as $treatment)
-                                    <option value="{{ $treatment->id }}">{{ $treatment->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        
-                        <div class="mb-4">
-                            <label for="treatmentNotes" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('treatment_plan.notes') }}</label>
-                            <textarea wire:model="note" id="treatmentNotes" rows="4" 
-                                      class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 rounded-md"></textarea>
-                        </div>
-                    </div>
-                    
-                    <div class="bg-gray-50 dark:bg-gray-900 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                        <button wire:click="addTreatement" type="button" 
-                                class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto sm:text-sm">
-                            {{ __('patient.save') }}
-                        </button>
-                        <button wire:click="closeModal" type="button" 
-                                class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-gray-700 text-base font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
-                            {{ __('patient.cancel') }}
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    @endif
-</div>
 
 <!-- General Service Modal -->
 @if($showGeneralServiceModal)
@@ -466,7 +381,7 @@
                         <select wire:model="servicesid" id="servicesid" 
                                 class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
                             <option value="">{{ __('treatment_plan.select_service') }}</option>
-                            @foreach($services as $service)
+                            @foreach($additionalServices as $service)
                                 <option value="{{ $service->id }}">{{ $service->name }}</option>
                             @endforeach
                         </select>

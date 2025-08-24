@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Services\PersianPdfService;
 
 class PersianPdfController extends Controller
@@ -24,14 +23,14 @@ class PersianPdfController extends Controller
             'doctor_name' => 'دکتر محمد احمدی',
             'clinic_name' => 'کلینیک دندانپزشکی سلامت',
             'clinic_address' => 'تهران، میدان ولیعصر، ساختمان پزشکان، طبقه ۳',
-            'clinic_phone' => '021-2222-3333'
+            'clinic_phone' => '021-2222-3333',
         ];
 
         // Generate and download PDF
         return PersianPdfService::streamDownload(
             'pdf.persian-test',
             $data,
-            'patient-report-' . $patientId . '.pdf',
+            'patient-report-'.$patientId.'.pdf',
             'A4',
             'P'
         );
@@ -49,7 +48,7 @@ class PersianPdfController extends Controller
         return PersianPdfService::inline(
             'pdf.persian-test',
             $data,
-            'patient-report-' . $patientId . '.pdf'
+            'patient-report-'.$patientId.'.pdf'
         );
     }
 
@@ -62,15 +61,15 @@ class PersianPdfController extends Controller
             // ... your data
         ];
 
-        $filename = 'patient-reports/report-' . $patientId . '-' . date('Y-m-d') . '.pdf';
-        $path = storage_path('app/' . $filename);
-        
+        $filename = 'patient-reports/report-'.$patientId.'-'.date('Y-m-d').'.pdf';
+        $path = storage_path('app/'.$filename);
+
         PersianPdfService::save('pdf.persian-test', $data, $path);
 
         return response()->json([
             'success' => true,
             'message' => 'PDF saved successfully',
-            'path' => $filename
+            'path' => $filename,
         ]);
     }
 }

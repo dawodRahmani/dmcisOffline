@@ -2,13 +2,14 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Services\PersianPdfService;
+use Illuminate\Console\Command;
 use Illuminate\Support\Facades\App;
 
 class TestPatientReportPdf extends Command
 {
     protected $signature = 'test:patient-report-pdf';
+
     protected $description = 'Test Patient Report PDF generation with Persian translations';
 
     public function handle()
@@ -45,22 +46,22 @@ class TestPatientReportPdf extends Command
                             'condition' => 'التهاب لثه',
                             'diagnosis_date' => now()->subMonths(6),
                             'status' => 'resolved',
-                            'notes' => 'درمان شد و حالت طبیعی برگشت'
+                            'notes' => 'درمان شد و حالت طبیعی برگشت',
                         ],
                         (object) [
                             'condition' => 'پوسیدگی دندان',
                             'diagnosis_date' => now()->subMonths(3),
                             'status' => 'active',
-                            'notes' => 'نیاز به عصب کشی'
-                        ]
-                    ])
+                            'notes' => 'نیاز به عصب کشی',
+                        ],
+                    ]),
                 ],
                 'lastTreatment' => (object) [
                     'description' => 'درمان کامل دندان‌های عقب',
                     'start_date' => now()->subDays(60),
                     'end_date' => now()->subDays(30),
                     'doctor' => (object) [
-                        'name' => 'دکتر فاطمه رضایی'
+                        'name' => 'دکتر فاطمه رضایی',
                     ],
                     'treatement_plan_items' => collect([
                         (object) [
@@ -68,24 +69,24 @@ class TestPatientReportPdf extends Command
                             'is_general_service' => false,
                             'quadrant' => 'III',
                             'tooth_number' => '6',
-                            'services_price' => 25000
+                            'services_price' => 25000,
                         ],
                         (object) [
                             'service' => (object) ['name' => 'پر کردن دندان'],
                             'is_general_service' => false,
                             'quadrant' => 'IV',
                             'tooth_number' => '7',
-                            'services_price' => 12000
+                            'services_price' => 12000,
                         ],
                         (object) [
                             'service' => (object) ['name' => 'جرم گیری'],
                             'is_general_service' => true,
                             'quadrant' => null,
                             'tooth_number' => null,
-                            'services_price' => 8000
-                        ]
-                    ])
-                ]
+                            'services_price' => 8000,
+                        ],
+                    ]),
+                ],
             ];
 
             $path = storage_path('test-patient-report-persian.pdf');
@@ -93,15 +94,15 @@ class TestPatientReportPdf extends Command
 
             if (file_exists($path)) {
                 $size = round(filesize($path) / 1024, 2);
-                $this->info("✅ Patient Report PDF generated successfully!");
+                $this->info('✅ Patient Report PDF generated successfully!');
                 $this->info("📄 File saved at: {$path}");
                 $this->info("📊 File size: {$size} KB");
-                
+
                 // Test key translations
                 $this->info('');
                 $this->info('Testing key translations:');
                 $this->info('========================');
-                
+
                 $translations = [
                     'patient.full_name' => __('patient.full_name'),
                     'messages.age' => __('messages.age'),
@@ -112,7 +113,7 @@ class TestPatientReportPdf extends Command
                     'messages.Total Treatment Cost' => __('messages.Total Treatment Cost'),
                     'messages.Report Summary' => __('messages.Report Summary'),
                 ];
-                
+
                 foreach ($translations as $key => $value) {
                     if ($key !== $value) {
                         $this->info("✅ {$key} → {$value}");
@@ -120,14 +121,14 @@ class TestPatientReportPdf extends Command
                         $this->warn("⚠️  {$key} → NOT TRANSLATED");
                     }
                 }
-                
+
             } else {
-                $this->error("❌ PDF file was not created!");
+                $this->error('❌ PDF file was not created!');
             }
 
         } catch (\Exception $e) {
-            $this->error("❌ Error generating PDF: " . $e->getMessage());
-            $this->error("Stack trace: " . $e->getTraceAsString());
+            $this->error('❌ Error generating PDF: '.$e->getMessage());
+            $this->error('Stack trace: '.$e->getTraceAsString());
         }
     }
 }

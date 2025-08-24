@@ -6,8 +6,8 @@ use App\Models\Laboratory;
 use App\Models\LabOrder;
 use App\Models\LabPayment;
 use App\Models\Setting;
-use App\Services\ShamsiDateConverter;
 use App\Services\PersianPdfService;
+use App\Services\ShamsiDateConverter;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -125,7 +125,7 @@ class LabOrderPayments extends Component
     public function downloadReport()
     {
         $order = $this->order->load('payments', 'patient');
-        
+
         return PersianPdfService::streamDownload(
             'livewire.lab-payment-report',
             ['order' => $order],

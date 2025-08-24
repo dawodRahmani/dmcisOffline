@@ -70,12 +70,18 @@ class Users extends Component
 
     public function create()
     {
+        // Check permission
+        abort_unless(auth()->user()->can('user.create'), 403);
+        
         $this->resetInputFields();
         $this->isModalOpen = true;
     }
 
     public function edit(User $user)
     {
+        // Check permission
+        abort_unless(auth()->user()->can('user.edit'), 403);
+        
         $this->user_id = $user->id;
         $this->name = $user->name;
         $this->email = $user->email;
@@ -119,6 +125,9 @@ class Users extends Component
 
     public function delete(User $user)
     {
+        // Check permission
+        abort_unless(auth()->user()->can('user.delete'), 403);
+        
         $this->user_id = $user->id; // Store ID for confirmation
         $this->name = $user->name; // Store name for display in modal
         $this->isDeleteModalOpen = true;

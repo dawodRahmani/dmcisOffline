@@ -9,7 +9,7 @@
 
         <!-- Treatment Plans List -->
         <div class="divide-y divide-gray-200 dark:divide-gray-700">
-            @forelse($patient->treatement_plans as $plan)
+            @forelse($patient->treatement_plans->sortByDesc('created_at') as $plan)
                 <div class="p-4 hover:bg-gray-50 dark:hover:bg-gray-700">
                     <div class="flex flex-col sm:flex-row justify-between items-start">
                         <div class="w-full sm:w-auto">
@@ -49,6 +49,11 @@
                             </p>
                             <p class="text-sm text-gray-500 dark:text-gray-400">{{ __('patient.total_amount') }}</p>
                             <div class="flex items-center justify-start sm:justify-end space-x-2 mt-1">
+                                <a href="{{ route('treatment.show', ['patient' => $patient->id, 'treatmentPlan' => $plan->id]) }}" class="text-purple-600 hover:text-purple-800" title="View Treatment Chart">
+                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                                    </svg>
+                                </a>
                                 <a href="{{ route('treatment-plan.edit', $plan->id) }}" class="text-blue-600 hover:text-blue-800" title="{{ __('patient.edit') }}">
                                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -63,25 +68,6 @@
                         </div>
                     </div>
 
-                    <!-- Treatment Items -->
-                    <div class="mt-4">
-                        <h5 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{{ __('patient.treatment_items') }}</h5>
-                        <div class="space-y-2">
-                            @foreach($plan->treatement_plan_items as $item)
-                                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center text-sm">
-                                    <div class="flex items-center">
-                                        @if(!$item->is_general_service)
-                                            <span class="mr-2 px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded">
-                                                {{ $item->quadrant }}-{{ $item->tooth_number }}
-                                            </span>
-                                        @endif
-                                        <span>{{ $item->service ? $item->service->name : 'Service not found' }}</span>
-                                    </div>
-                                    <span class="text-gray-600 dark:text-gray-400 mt-1 sm:mt-0">AFG{{ number_format($item->services_price, 2) }}</span>
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
                 </div>
             @empty
                 <div class="p-4 text-center text-gray-500 dark:text-gray-400">

@@ -61,6 +61,19 @@
                             </div>
                         </div>
                         <div class="text-left sm:text-right space-y-2 mt-4 sm:mt-0">
+                            @if($payment->original_amount > 0 && ($payment->discount_percentage > 0 || $payment->discount_amount > 0))
+                                <!-- Show discount information -->
+                                <div class="mb-2 p-2 bg-green-50 dark:bg-green-900 rounded text-xs">
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600 dark:text-gray-400">Original:</span>
+                                        <span class="line-through">AFG{{ number_format($payment->original_amount, 2) }}</span>
+                                    </div>
+                                    <div class="flex justify-between text-green-600 dark:text-green-400">
+                                        <span>Discount:</span>
+                                        <span>{{ $payment->discount_percentage }}% + AFG{{ number_format($payment->discount_amount, 2) }}</span>
+                                    </div>
+                                </div>
+                            @endif
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-x-4 gap-y-2">
                                 <div>
                                     <p class="text-sm text-gray-500 dark:text-gray-400">Total Amount</p>
@@ -83,6 +96,7 @@
                             </div>
                             <div class="flex justify-start sm:justify-end space-x-2 mt-2">
                                 <button wire:click="openPaymentModal({{ $payment->id }})" class="px-3 py-1 bg-blue-600 text-white rounded text-sm">{{ __('patient.record_payment') }}</button>
+                                <button wire:click="openDiscountModal({{ $payment->id }})" class="px-3 py-1 bg-purple-600 text-white rounded text-sm">Manage Discounts</button>
                                 <button wire:click="downloadInvoice({{ $payment->id }})" class="px-3 py-1 bg-green-600 text-white rounded text-sm">{{ __('patient.download_invoice') }}</button>
                                 <button wire:click="printInvoice({{ $payment->id }})" class="px-3 py-1 bg-gray-600 text-white rounded text-sm">{{ __('patient.print_invoice') }}</button>
                             </div>
@@ -124,6 +138,105 @@
                         <div class="bg-gray-50 dark:bg-gray-700 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
                             <button type="submit" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm">{{ __('patient.save') }}</button>
                             <button type="button" wire:click="closePaymentModal" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">{{ __('patient.cancel') }}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    <!-- Discount Modal -->
+    @if($showDiscountModal)
+        <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+            <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
+                <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+                <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                    <form wire:submit.prevent="applyDiscount">
+                        <div class="bg-white dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                            <div class="mb-4">
+                                <h3 class="text-lg font-medium text-gray-900 dark:text-gray-200">Apply Payment Discount</h3>
+                                <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">Apply discount to the total payment amount</p>
+                            </div>
+
+                            @if($selectedPayment)
+                                <!-- Payment Summary -->
+                                <div class="mb-6 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                    <h4 class="font-medium text-gray-900 dark:text-gray-100 mb-2">Payment Summary</h4>
+                                    <div class="grid grid-cols-2 gap-4 text-sm">
+                                        <div>
+                                            <span class="text-gray-600 dark:text-gray-400">Original Amount:</span>
+                                            <span class="font-medium">AFG{{ number_format($selectedPayment->original_amount > 0 ? $selectedPayment->original_amount : $selectedPayment->total_amount, 2) }}</span>
+                                        </div>
+                                        <div>
+                                            <span class="text-gray-600 dark:text-gray-400">Current Total:</span>
+                                            <span class="font-medium">AFG{{ number_format($selectedPayment->total_amount, 2) }}</span>
+                                        </div>
+                                        @if($selectedPayment->discount_percentage > 0 || $selectedPayment->discount_amount > 0)
+                                            <div class="col-span-2">
+                                                <span class="text-gray-600 dark:text-gray-400">Current Discount:</span>
+                                                <span class="font-medium text-green-600">
+                                                    {{ $selectedPayment->discount_percentage }}% + AFG{{ number_format($selectedPayment->discount_amount, 2) }}
+                                                </span>
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endif
+
+                            <!-- Discount Percentage -->
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Discount Percentage (%)</label>
+                                <input type="number" wire:model="discountPercentage" min="0" max="100" step="0.01" 
+                                       class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                       placeholder="0.00">
+                                @error('discountPercentage') <span class="text-sm text-red-600">{{ $message }}</span> @enderror
+                            </div>
+
+                            <!-- Fixed Discount Amount -->
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Fixed Discount Amount (AFG)</label>
+                                <input type="number" wire:model="discountAmount" min="0" step="0.01" 
+                                       class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                       placeholder="0.00">
+                                @error('discountAmount') <span class="text-sm text-red-600">{{ $message }}</span> @enderror
+                            </div>
+
+                            <!-- Preview Calculation -->
+                            @if($selectedPayment && ($discountPercentage > 0 || $discountAmount > 0))
+                                <div class="mb-4 p-3 bg-blue-50 dark:bg-blue-900 rounded-lg">
+                                    <h5 class="font-medium text-blue-900 dark:text-blue-100 mb-2">Preview</h5>
+                                    @php
+                                        $originalAmount = $selectedPayment->original_amount > 0 ? $selectedPayment->original_amount : $selectedPayment->total_amount;
+                                        $discountPercentageValue = (float) ($discountPercentage ?: 0);
+                                        $discountAmountValue = (float) ($discountAmount ?: 0);
+                                        $totalDiscount = $discountAmountValue + ($discountPercentageValue * $originalAmount / 100);
+                                        $finalAmount = max($originalAmount - $totalDiscount, 0);
+                                    @endphp
+                                    <div class="text-sm space-y-1">
+                                        <div class="flex justify-between">
+                                            <span>Original Amount:</span>
+                                            <span>AFG{{ number_format($originalAmount, 2) }}</span>
+                                        </div>
+                                        <div class="flex justify-between text-red-600">
+                                            <span>Total Discount:</span>
+                                            <span>-AFG{{ number_format($totalDiscount, 2) }}</span>
+                                        </div>
+                                        <div class="flex justify-between font-medium border-t pt-1">
+                                            <span>Final Amount:</span>
+                                            <span>AFG{{ number_format($finalAmount, 2) }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
+
+                            <div class="text-sm text-gray-500 dark:text-gray-400">
+                                <strong>Note:</strong> Both percentage and fixed amount discounts can be applied together. The final amount cannot go below zero.
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-gray-700 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                            <button type="submit" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-purple-600 text-base font-medium text-white hover:bg-purple-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm">Apply Discount</button>
+                            <button type="button" wire:click="closeDiscountModal" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">Cancel</button>
                         </div>
                     </form>
                 </div>

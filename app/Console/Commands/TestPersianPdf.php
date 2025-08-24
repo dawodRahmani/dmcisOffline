@@ -2,12 +2,13 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Services\PersianPdfService;
+use Illuminate\Console\Command;
 
 class TestPersianPdf extends Command
 {
     protected $signature = 'test:persian-pdf';
+
     protected $description = 'Test Persian PDF generation';
 
     public function handle()
@@ -27,7 +28,7 @@ class TestPersianPdf extends Command
                 'doctor_name' => 'دکتر سارا رضایی',
                 'clinic_name' => 'کلینیک دندانپزشکی سلامت',
                 'clinic_address' => 'تهران، میدان ولیعصر، برج پزشکان، طبقه ۵',
-                'clinic_phone' => '021-8888-9999'
+                'clinic_phone' => '021-8888-9999',
             ];
 
             // Generate PDF and save to storage for testing
@@ -35,16 +36,16 @@ class TestPersianPdf extends Command
             PersianPdfService::save('pdf.persian-test', $data, $pdfPath);
 
             if (file_exists($pdfPath)) {
-                $this->info("✅ Persian PDF generated successfully!");
+                $this->info('✅ Persian PDF generated successfully!');
                 $this->info("📄 File saved at: {$pdfPath}");
-                $this->info("📊 File size: " . round(filesize($pdfPath) / 1024, 2) . " KB");
+                $this->info('📊 File size: '.round(filesize($pdfPath) / 1024, 2).' KB');
             } else {
-                $this->error("❌ PDF file was not created!");
+                $this->error('❌ PDF file was not created!');
             }
 
         } catch (\Exception $e) {
-            $this->error("❌ Error generating PDF: " . $e->getMessage());
-            $this->error("Stack trace: " . $e->getTraceAsString());
+            $this->error('❌ Error generating PDF: '.$e->getMessage());
+            $this->error('Stack trace: '.$e->getTraceAsString());
         }
     }
 }

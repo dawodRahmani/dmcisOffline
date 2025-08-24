@@ -2,20 +2,17 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
-use App\Services\PersianPdfService;
-use App\Models\Laboratory;
-use App\Models\LabOrder;
-use App\Models\LabPayment;
+use App\Models\Expense;
 use App\Models\Patient;
 use App\Models\Payment;
-use App\Models\Expense;
 use App\Models\Prescription;
-use App\Models\User;
+use App\Services\PersianPdfService;
+use Illuminate\Console\Command;
 
 class TestAllPersianPdfs extends Command
 {
     protected $signature = 'test:all-persian-pdfs';
+
     protected $description = 'Test all 8 Persian PDF generations';
 
     public function handle()
@@ -32,7 +29,7 @@ class TestAllPersianPdfs extends Command
         // Test 3: Expense Report
         $results['Expense Report'] = $this->testExpenseReport();
 
-        // Test 4 & 5: Patient Payment PDFs  
+        // Test 4 & 5: Patient Payment PDFs
         $results['Patient Payment Invoice'] = $this->testPatientPaymentInvoice();
         $results['Thermal Invoice'] = $this->testThermalInvoice();
 
@@ -42,7 +39,7 @@ class TestAllPersianPdfs extends Command
         $this->info('');
         $this->info('Test Results Summary:');
         $this->info('=====================');
-        
+
         foreach ($results as $test => $result) {
             if ($result['success']) {
                 $this->info("✅ {$test}: {$result['message']}");
@@ -62,7 +59,7 @@ class TestAllPersianPdfs extends Command
                     'payment_date' => now(),
                     'notes' => 'پرداخت آزمایش خون',
                     'laboratory' => (object) [
-                        'name' => 'آزمایشگاه طبی سلامت'
+                        'name' => 'آزمایشگاه طبی سلامت',
                     ],
                     'order' => (object) [
                         'order_number' => 'LAB-2024-001',
@@ -70,10 +67,10 @@ class TestAllPersianPdfs extends Command
                         'paid_amount' => 25000,
                         'balance_due' => 25000,
                         'patient' => (object) [
-                            'full_name' => 'علی احمدی'
-                        ]
-                    ]
-                ]
+                            'full_name' => 'علی احمدی',
+                        ],
+                    ],
+                ],
             ];
 
             $path = storage_path('test-lab-payment-invoice.pdf');
@@ -81,8 +78,10 @@ class TestAllPersianPdfs extends Command
 
             if (file_exists($path)) {
                 $size = round(filesize($path) / 1024, 2);
+
                 return ['success' => true, 'message' => "Generated successfully ({$size} KB)"];
             }
+
             return ['success' => false, 'message' => 'PDF file not created'];
         } catch (\Exception $e) {
             return ['success' => false, 'message' => $e->getMessage()];
@@ -101,24 +100,24 @@ class TestAllPersianPdfs extends Command
                     'balance_due' => 25000,
                     'created_at' => now(),
                     'patient' => (object) [
-                        'full_name' => 'فاطمه موسوی'
+                        'full_name' => 'فاطمه موسوی',
                     ],
                     'laboratory' => (object) [
-                        'name' => 'آزمایشگاه تشخیص طبی'
+                        'name' => 'آزمایشگاه تشخیص طبی',
                     ],
                     'payments' => collect([
                         (object) [
                             'payment_date' => now()->subDays(5),
                             'amount' => 15000,
-                            'payment_method' => 'نقدی'
+                            'payment_method' => 'نقدی',
                         ],
                         (object) [
                             'payment_date' => now()->subDays(2),
                             'amount' => 10000,
-                            'payment_method' => 'کارت بانکی'
-                        ]
-                    ])
-                ]
+                            'payment_method' => 'کارت بانکی',
+                        ],
+                    ]),
+                ],
             ];
 
             $path = storage_path('test-lab-payment-report.pdf');
@@ -126,8 +125,10 @@ class TestAllPersianPdfs extends Command
 
             if (file_exists($path)) {
                 $size = round(filesize($path) / 1024, 2);
+
                 return ['success' => true, 'message' => "Generated successfully ({$size} KB)"];
             }
+
             return ['success' => false, 'message' => 'PDF file not created'];
         } catch (\Exception $e) {
             return ['success' => false, 'message' => $e->getMessage()];
@@ -145,7 +146,7 @@ class TestAllPersianPdfs extends Command
                         'amount' => 150000,
                         'expense_date' => now()->subDays(3),
                         'payment_method' => 'نقدی',
-                        'status' => 'approved'
+                        'status' => 'approved',
                     ],
                     (object) [
                         'title' => 'هزینه اجاره ماهانه',
@@ -153,13 +154,13 @@ class TestAllPersianPdfs extends Command
                         'amount' => 80000,
                         'expense_date' => now()->subDays(1),
                         'payment_method' => 'انتقال بانکی',
-                        'status' => 'pending'
-                    ]
+                        'status' => 'pending',
+                    ],
                 ]),
                 'type' => 'general',
                 'dateFrom' => '۱۴۰۳/۰۸/۰۱',
                 'dateTo' => '۱۴۰۳/۰۸/۱۲',
-                'calendar_type' => 'shamsi'
+                'calendar_type' => 'shamsi',
             ];
 
             $path = storage_path('test-expense-report.pdf');
@@ -167,8 +168,10 @@ class TestAllPersianPdfs extends Command
 
             if (file_exists($path)) {
                 $size = round(filesize($path) / 1024, 2);
+
                 return ['success' => true, 'message' => "Generated successfully ({$size} KB)"];
             }
+
             return ['success' => false, 'message' => 'PDF file not created'];
         } catch (\Exception $e) {
             return ['success' => false, 'message' => $e->getMessage()];
@@ -192,24 +195,24 @@ class TestAllPersianPdfs extends Command
                             'full_name' => 'محمد رضایی',
                             'surname' => 'احمدی',
                             'patient_code' => 'P-2024-001',
-                            'phone' => '۰۹۱۲۳۴۵۶۷۸۹'
-                        ]
+                            'phone' => '۰۹۱۲۳۴۵۶۷۸۹',
+                        ],
                     ],
                     'paymentItems' => collect([
                         (object) [
                             'amount' => 30000,
                             'payment_method' => 'نقدی',
                             'reference_number' => 'REF-001',
-                            'created_at' => now()->subDays(10)
+                            'created_at' => now()->subDays(10),
                         ],
                         (object) [
                             'amount' => 20000,
                             'payment_method' => 'کارت بانکی',
                             'reference_number' => 'REF-002',
-                            'created_at' => now()->subDays(5)
-                        ]
-                    ])
-                ]
+                            'created_at' => now()->subDays(5),
+                        ],
+                    ]),
+                ],
             ];
 
             $path = storage_path('test-patient-payment-invoice.pdf');
@@ -217,8 +220,10 @@ class TestAllPersianPdfs extends Command
 
             if (file_exists($path)) {
                 $size = round(filesize($path) / 1024, 2);
+
                 return ['success' => true, 'message' => "Generated successfully ({$size} KB)"];
             }
+
             return ['success' => false, 'message' => 'PDF file not created'];
         } catch (\Exception $e) {
             return ['success' => false, 'message' => $e->getMessage()];
@@ -238,10 +243,10 @@ class TestAllPersianPdfs extends Command
                     'treatmentPlan' => (object) [
                         'patient' => (object) [
                             'full_name' => 'زهرا کریمی',
-                            'patient_code' => 'P-2024-002'
-                        ]
-                    ]
-                ]
+                            'patient_code' => 'P-2024-002',
+                        ],
+                    ],
+                ],
             ];
 
             $path = storage_path('test-thermal-invoice.pdf');
@@ -249,8 +254,10 @@ class TestAllPersianPdfs extends Command
 
             if (file_exists($path)) {
                 $size = round(filesize($path) / 1024, 2);
+
                 return ['success' => true, 'message' => "Generated successfully ({$size} KB)"];
             }
+
             return ['success' => false, 'message' => 'PDF file not created'];
         } catch (\Exception $e) {
             return ['success' => false, 'message' => $e->getMessage()];
@@ -272,10 +279,10 @@ class TestAllPersianPdfs extends Command
                         'patient_code' => 'P-2024-003',
                         'phone' => '۰۹۱۵۵۵۵۵۵۵۵',
                         'age' => 35,
-                        'sex' => 'مرد'
+                        'sex' => 'مرد',
                     ],
                     'doctor' => (object) [
-                        'name' => 'دکتر سارا احمدی'
+                        'name' => 'دکتر سارا احمدی',
                     ],
                     'items' => collect([
                         (object) [
@@ -283,24 +290,24 @@ class TestAllPersianPdfs extends Command
                             'dosage' => '۱ عدد',
                             'frequency' => '۳ بار در روز',
                             'duration' => '۵ روز',
-                            'note' => 'بعد از غذا مصرف شود'
+                            'note' => 'بعد از غذا مصرف شود',
                         ],
                         (object) [
                             'medicine_name' => 'آموکسی‌سیلین ۵۰۰ میلی‌گرم',
                             'dosage' => '۱ کپسول',
                             'frequency' => '۳ بار در روز',
                             'duration' => '۷ روز',
-                            'note' => 'حتماً دوره کامل مصرف شود'
+                            'note' => 'حتماً دوره کامل مصرف شود',
                         ],
                         (object) [
                             'medicine_name' => 'دهان‌شویه کلرهگزیدین',
                             'dosage' => '۱۰ میلی‌لیتر',
                             'frequency' => '۲ بار در روز',
                             'duration' => '۱۰ روز',
-                            'note' => 'بعد از مسواک زدن استفاده شود'
-                        ]
-                    ])
-                ]
+                            'note' => 'بعد از مسواک زدن استفاده شود',
+                        ],
+                    ]),
+                ],
             ];
 
             $path = storage_path('test-prescription.pdf');
@@ -308,8 +315,10 @@ class TestAllPersianPdfs extends Command
 
             if (file_exists($path)) {
                 $size = round(filesize($path) / 1024, 2);
+
                 return ['success' => true, 'message' => "Generated successfully ({$size} KB)"];
             }
+
             return ['success' => false, 'message' => 'PDF file not created'];
         } catch (\Exception $e) {
             return ['success' => false, 'message' => $e->getMessage()];

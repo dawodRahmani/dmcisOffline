@@ -2,13 +2,15 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
 use App\Services\PersianPdfService;
+use Livewire\Component;
 
 class PersianPdfExample extends Component
 {
     public $patient_name = 'علی';
+
     public $patient_family = 'احمدی';
+
     public $phone = '0912-345-6789';
 
     public function generatePdf()
@@ -25,17 +27,17 @@ class PersianPdfExample extends Component
                 'doctor_name' => 'دکتر زهرا رضایی',
                 'clinic_name' => 'کلینیک دندانپزشکی نوین',
                 'clinic_address' => 'تهران، میدان تجریش، ساختمان طبی',
-                'clinic_phone' => '021-4444-5555'
+                'clinic_phone' => '021-4444-5555',
             ];
 
             return PersianPdfService::streamDownload(
                 'pdf.persian-test',
                 $data,
-                'persian-report-' . time() . '.pdf'
+                'persian-report-'.time().'.pdf'
             );
 
         } catch (\Exception $e) {
-            session()->flash('error', 'خطا در تولید PDF: ' . $e->getMessage());
+            session()->flash('error', 'خطا در تولید PDF: '.$e->getMessage());
         }
     }
 

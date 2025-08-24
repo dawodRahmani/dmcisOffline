@@ -31,13 +31,13 @@ class PersianPdfService
             ];
 
             $mpdf = new Mpdf($config);
-            
-            // Configure RTL settings  
+
+            // Configure RTL settings
             $mpdf->SetDirectionality('rtl');
-            
+
             // Generate HTML from view
             $html = view($view, $data)->render();
-            
+
             // Add CSS for better Persian text rendering
             $css = '
             <style>
@@ -66,16 +66,16 @@ class PersianPdfService
                 }
             </style>
             ';
-            
-            $fullHtml = $css . $html;
-            
+
+            $fullHtml = $css.$html;
+
             // Write HTML to PDF
             $mpdf->WriteHTML($fullHtml);
-            
+
             return $mpdf;
-            
+
         } catch (MpdfException $e) {
-            throw new \Exception('PDF Generation Error: ' . $e->getMessage());
+            throw new \Exception('PDF Generation Error: '.$e->getMessage());
         }
     }
 
@@ -85,7 +85,7 @@ class PersianPdfService
     public static function streamDownload($view, $data, $filename, $paperSize = 'A4', $orientation = 'P')
     {
         $mpdf = self::generatePdf($view, $data, $paperSize, $orientation);
-        
+
         return response()->streamDownload(function () use ($mpdf) {
             echo $mpdf->Output('', 'S');
         }, $filename, [
@@ -99,10 +99,10 @@ class PersianPdfService
     public static function inline($view, $data, $filename, $paperSize = 'A4', $orientation = 'P')
     {
         $mpdf = self::generatePdf($view, $data, $paperSize, $orientation);
-        
+
         return response($mpdf->Output('', 'S'), 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="' . $filename . '"'
+            'Content-Disposition' => 'inline; filename="'.$filename.'"',
         ]);
     }
 
@@ -113,7 +113,7 @@ class PersianPdfService
     {
         $mpdf = self::generatePdf($view, $data, $paperSize, $orientation);
         $mpdf->Output($path, 'F');
-        
+
         return $path;
     }
 
@@ -123,6 +123,7 @@ class PersianPdfService
     public static function output($view, $data, $paperSize = 'A4', $orientation = 'P')
     {
         $mpdf = self::generatePdf($view, $data, $paperSize, $orientation);
+
         return $mpdf->Output('', 'S');
     }
 }

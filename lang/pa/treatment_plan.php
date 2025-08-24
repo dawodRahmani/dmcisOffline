@@ -32,4 +32,7 @@ return [
     'plan_created_successfully' => 'د درملنې پلان او تادیه په بریالیتوب جوړ شول!',
     'plan_create_error' => 'د درملنې پلان په جوړولو کې خطا:',
     'plan_updated_successfully' => 'درملنه په بریالیتوب سره تازه شوه',
+    'treatment_chart' => 'د درملنې جدول',
+    'upper_jaw' => 'پورتنی ښامخ',
+    'lower_jaw' => 'ښکتنی ښامخ',
 ];

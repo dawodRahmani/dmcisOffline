@@ -57,4 +57,5 @@ return [
     'date_required' => 'Date is required.',
     'creation_failed' => 'Failed to create expense. Please try again.',
     'update_failed' => 'Failed to update expense. Please try again.',
+    'expense_report' => 'Expense Report',
 ];

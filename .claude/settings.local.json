@@ -3,7 +3,11 @@
     "allow": [
       "Bash(composer:*)",
       "Bash(php artisan make:model:*)",
-      "Bash(php artisan tinker:*)"
+      "Bash(php artisan tinker:*)",
+      "Bash(php artisan view:clear:*)",
+      "Bash(php artisan config:clear:*)",
+      "Bash(php artisan:*)",
+      "Bash(php:*)"
     ],
     "deny": []
   }

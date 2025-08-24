@@ -78,7 +78,7 @@ return [
     'user_login_profile' => 'User login profile',
     'user_login_profile_with_resource' => 'User login profile with api resource',
     'user_logout_successfully' => 'User logout successfully',
-    
+
     // Report translations
     'years old' => 'years old',
     'Report Generated' => 'Report Generated',

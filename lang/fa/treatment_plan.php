@@ -32,4 +32,7 @@ return [
     'plan_created_successfully' => 'برنامه درمان و پرداخت با موفقیت ایجاد شد!',
     'plan_create_error' => 'خطا در ایجاد برنامه درمان:',
     'plan_updated_successfully' => 'درمان با موفقیت به‌روزرسانی شد',
+    'treatment_chart' => 'نمودار درمان',
+    'upper_jaw' => 'فک بالا',
+    'lower_jaw' => 'فک پایین',
 ];

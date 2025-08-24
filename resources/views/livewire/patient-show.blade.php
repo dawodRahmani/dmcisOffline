@@ -20,7 +20,10 @@
                         <a href="{{ route('treatment-plan.create', $patient->id) }}" class="px-3 py-2 sm:px-4 bg-blue-500 text-white rounded-md hover:bg-blue-600 text-center text-sm sm:text-base whitespace-nowrap">
                             {{ __('patient.create_treatment_plan') }}
                         </a>
-                        <button wire:click="downloadReport" class="px-3 py-2 sm:px-4 bg-green-600 text-white rounded-md hover:bg-green-700 text-sm sm:text-base whitespace-nowrap">
+                        <a href="{{ route('treatment.show', ['patient' => $patient->id]) }}" class="px-3 py-2 sm:px-4 bg-purple-600 text-white rounded-md hover:bg-purple-700 text-center text-sm sm:text-base whitespace-nowrap">
+                            View Treatment Chart
+                        </a>
+                        <button wire:click="openReportModal" class="px-3 py-2 sm:px-4 bg-green-600 text-white rounded-md hover:bg-green-700 text-sm sm:text-base whitespace-nowrap">
                             {{ __('patient.download_report') }}
                         </button>
                     </div>
@@ -100,6 +103,211 @@
             @endswitch
         </div>
     </div>
+
+    <!-- Dynamic Report Modal -->
+    @if($showReportModal)
+        <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50" x-data="{}" @click.self="@this.closeReportModal()">
+            <div class="relative top-20 mx-auto p-5 border w-11/12 max-w-2xl shadow-lg rounded-md bg-white dark:bg-gray-800">
+                <div class="mt-3">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">
+                            {{ __('patient.customize_report') }}
+                        </h3>
+                        <button wire:click="closeReportModal" class="text-gray-400 hover:text-gray-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <!-- Report Sections -->
+                        <div>
+                            <h4 class="font-medium text-gray-700 dark:text-gray-300 mb-3">{{ __('Report Sections') }}</h4>
+                            <div class="space-y-2">
+                                <label class="flex items-center">
+                                    <input type="checkbox" wire:model="reportSections.patient_info" class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+                                    <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('messages.personal_information') }}</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" wire:model="reportSections.appointments" class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+                                    <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('patient.tabs.Appointment') }}</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" wire:model="reportSections.medical_history" class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+                                    <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('patient.tabs.medical_history') }}</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" wire:model="reportSections.treatments" class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+                                    <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('patient.tabs.Treatment') }}</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" wire:model="reportSections.payments" class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+                                    <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('patient.tabs.Payment') }}</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" wire:model="reportSections.prescriptions" class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+                                    <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('patient.tabs.prescriptions') }}</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Specific Selections -->
+                        <div>
+                            @if($reportSections['treatments'] && $patient->treatement_plans->count())
+                                <div class="mb-4">
+                                    <h4 class="font-medium text-gray-700 dark:text-gray-300 mb-3">{{ __('Treatment Plans') }}</h4>
+                                    <div class="mb-2">
+                                        <label class="flex items-center mb-1">
+                                            <input type="radio" wire:model="treatmentSelectionType" value="all" class="text-blue-600">
+                                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('All Treatments') }}</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="radio" wire:model="treatmentSelectionType" value="specific" class="text-blue-600">
+                                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('Select Specific') }}</span>
+                                        </label>
+                                    </div>
+                                    @if($treatmentSelectionType === 'specific')
+                                        <div class="space-y-2 max-h-32 overflow-y-auto border rounded p-2">
+                                            @foreach($patient->treatement_plans->sortByDesc('created_at') as $treatment)
+                                                <label class="flex items-center">
+                                                    <input type="checkbox" wire:model="selectedTreatments" value="{{ $treatment->id }}" class="rounded border-gray-300 text-blue-600 shadow-sm">
+                                                    <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                                                        {{ $treatment->description }} ({{ $treatment->created_at->format('Y-m-d') }})
+                                                    </span>
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    @endif
+                                </div>
+                            @endif
+
+                            @if($reportSections['appointments'] && $patient->appointments->count())
+                                <div class="mb-4">
+                                    <h4 class="font-medium text-gray-700 dark:text-gray-300 mb-3">{{ __('Appointments') }}</h4>
+                                    <div class="mb-2">
+                                        <label class="flex items-center mb-1">
+                                            <input type="radio" wire:model="appointmentSelectionType" value="all" class="text-blue-600">
+                                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('All Appointments') }}</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="radio" wire:model="appointmentSelectionType" value="specific" class="text-blue-600">
+                                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('Select Specific') }}</span>
+                                        </label>
+                                    </div>
+                                    @if($appointmentSelectionType === 'specific')
+                                        <div class="space-y-2 max-h-32 overflow-y-auto border rounded p-2">
+                                            @foreach($patient->appointments->sortByDesc('appointment_date') as $appointment)
+                                                <label class="flex items-center">
+                                                    <input type="checkbox" wire:model="selectedAppointments" value="{{ $appointment->id }}" class="rounded border-gray-300 text-blue-600 shadow-sm">
+                                                    <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                                                        {{ $appointment->appointment_date->format('Y-m-d') }} - {{ $appointment->service->name ?? 'Service' }}
+                                                    </span>
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    @endif
+                                </div>
+                            @endif
+
+                            @if($reportSections['payments'] && $patient->payments->count())
+                                <div class="mb-4">
+                                    <h4 class="font-medium text-gray-700 dark:text-gray-300 mb-3">{{ __('Payments') }}</h4>
+                                    <div class="mb-2">
+                                        <label class="flex items-center mb-1">
+                                            <input type="radio" wire:model="paymentSelectionType" value="all" class="text-blue-600">
+                                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('All Payments') }}</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="radio" wire:model="paymentSelectionType" value="specific" class="text-blue-600">
+                                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('Select Specific') }}</span>
+                                        </label>
+                                    </div>
+                                    @if($paymentSelectionType === 'specific')
+                                        <div class="space-y-2 max-h-32 overflow-y-auto border rounded p-2">
+                                            @foreach($patient->payments->sortByDesc('created_at') as $payment)
+                                                <label class="flex items-center">
+                                                    <input type="checkbox" wire:model="selectedPayments" value="{{ $payment->id }}" class="rounded border-gray-300 text-blue-600 shadow-sm">
+                                                    <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                                                        AFG {{ number_format($payment->total_amount, 2) }} ({{ $payment->created_at->format('Y-m-d') }})
+                                                    </span>
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    @endif
+                                </div>
+                            @endif
+
+                            @if($reportSections['prescriptions'] && $patient->prescriptions->count())
+                                <div class="mb-4">
+                                    <h4 class="font-medium text-gray-700 dark:text-gray-300 mb-3">{{ __('Prescriptions') }}</h4>
+                                    <div class="mb-2">
+                                        <label class="flex items-center mb-1">
+                                            <input type="radio" wire:model="prescriptionSelectionType" value="all" class="text-blue-600">
+                                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('All Prescriptions') }}</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="radio" wire:model="prescriptionSelectionType" value="specific" class="text-blue-600">
+                                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('Select Specific') }}</span>
+                                        </label>
+                                    </div>
+                                    @if($prescriptionSelectionType === 'specific')
+                                        <div class="space-y-2 max-h-32 overflow-y-auto border rounded p-2">
+                                            @foreach($patient->prescriptions->sortByDesc('created_at') as $prescription)
+                                                <label class="flex items-center">
+                                                    <input type="checkbox" wire:model="selectedPrescriptions" value="{{ $prescription->id }}" class="rounded border-gray-300 text-blue-600 shadow-sm">
+                                                    <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                                                        {{ $prescription->created_at->format('Y-m-d') }} - Dr. {{ $prescription->doctor->name ?? 'Unknown' }}
+                                                    </span>
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    @endif
+                                </div>
+                            @endif
+
+                            @if($reportSections['medical_history'] && $patient->medicalHistories->count())
+                                <div class="mb-4">
+                                    <h4 class="font-medium text-gray-700 dark:text-gray-300 mb-3">{{ __('Medical History') }}</h4>
+                                    <div class="mb-2">
+                                        <label class="flex items-center mb-1">
+                                            <input type="radio" wire:model="medicalHistorySelectionType" value="all" class="text-blue-600">
+                                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('All History') }}</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="radio" wire:model="medicalHistorySelectionType" value="specific" class="text-blue-600">
+                                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('Select Specific') }}</span>
+                                        </label>
+                                    </div>
+                                    @if($medicalHistorySelectionType === 'specific')
+                                        <div class="space-y-2 max-h-32 overflow-y-auto border rounded p-2">
+                                            @foreach($patient->medicalHistories->sortByDesc('diagnosis_date') as $history)
+                                                <label class="flex items-center">
+                                                    <input type="checkbox" wire:model="selectedMedicalHistories" value="{{ $history->id }}" class="rounded border-gray-300 text-blue-600 shadow-sm">
+                                                    <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                                                        {{ $history->condition }} ({{ $history->diagnosis_date->format('Y-m-d') }})
+                                                    </span>
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    @endif
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end space-x-3">
+                        <button wire:click="closeReportModal" class="px-4 py-2 bg-gray-300 text-gray-700 text-base font-medium rounded-md shadow-sm hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300">
+                            {{ __('Cancel') }}
+                        </button>
+                        <button wire:click="generateReport" class="px-4 py-2 bg-blue-600 text-white text-base font-medium rounded-md shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            {{ __('Generate Report') }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>
 
 

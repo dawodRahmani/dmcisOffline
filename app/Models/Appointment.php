@@ -10,7 +10,7 @@ class Appointment extends Model
     use HasFactory;
 
     // protected $primaryKey = 'appointment_id';
-    protected $fillable = ['patient_id', 'dentist_id', 'appointment_date', 'appointment_time', 'status'];
+    protected $fillable = ['patient_id', 'dentist_id', 'service_id', 'appointment_date', 'appointment_time', 'status'];
 
     protected $casts = [
         'appointment_date' => 'date',
@@ -25,5 +25,15 @@ class Appointment extends Model
     public function dentist()
     {
         return $this->belongsTo(User::class, 'dentist_id');
+    }
+
+    public function doctor()
+    {
+        return $this->belongsTo(User::class, 'dentist_id');
+    }
+
+    public function service()
+    {
+        return $this->belongsTo(Service::class, 'service_id');
     }
 }

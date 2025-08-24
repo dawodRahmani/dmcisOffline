@@ -2,15 +2,14 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use Dompdf\Dompdf;
 use Dompdf\Options;
-use Dompdf\FontMetrics;
+use Illuminate\Console\Command;
 
 class InitializePersianFonts extends Command
 {
     protected $signature = 'pdf:init-persian-fonts';
-    
+
     protected $description = 'Initialize Persian fonts for DomPDF';
 
     public function handle()
@@ -19,7 +18,7 @@ class InitializePersianFonts extends Command
 
         try {
             // Initialize DomPDF with options
-            $options = new Options();
+            $options = new Options;
             $options->set('fontDir', storage_path('fonts'));
             $options->set('fontCache', storage_path('fonts'));
             $options->set('isUnicode', true);
@@ -42,7 +41,8 @@ class InitializePersianFonts extends Command
                 );
                 $this->info('✓ Vazirmatn Regular font registered successfully');
             } else {
-                $this->error('✗ Regular font file not found: ' . $regularFont);
+                $this->error('✗ Regular font file not found: '.$regularFont);
+
                 return 1;
             }
 
@@ -54,7 +54,7 @@ class InitializePersianFonts extends Command
                 );
                 $this->info('✓ Vazirmatn Bold font registered successfully');
             } else {
-                $this->error('✗ Bold font file not found: ' . $boldFont);
+                $this->error('✗ Bold font file not found: '.$boldFont);
             }
 
             // Test Persian text rendering
@@ -88,13 +88,14 @@ class InitializePersianFonts extends Command
             $testPdfPath = storage_path('test-persian.pdf');
             file_put_contents($testPdfPath, $output);
 
-            $this->info('✓ Test PDF generated successfully: ' . $testPdfPath);
+            $this->info('✓ Test PDF generated successfully: '.$testPdfPath);
             $this->info('Persian fonts have been initialized successfully!');
-            
+
             return 0;
 
         } catch (\Exception $e) {
-            $this->error('Error initializing Persian fonts: ' . $e->getMessage());
+            $this->error('Error initializing Persian fonts: '.$e->getMessage());
+
             return 1;
         }
     }

@@ -37,9 +37,14 @@ class TreatementPlan extends Component
 
     public $services = [];
 
+    public $additionalServices = [];
+
     public $temporaryData = [];
 
     public $editingIndex = null;
+
+    // Grid-based treatment selection
+    public $treatmentGrid = [];
 
     // Add new properties
     public $start_date;
@@ -78,11 +83,16 @@ class TreatementPlan extends Component
     public function mount($recordId)
     {
         abort_unless(auth()->user()->can('treatment_plan.view'), 403);
-        $this->services = Service::all();
+        // Active services for the main treatment grid
+        $this->services = Service::where('is_active', true)->get();
+        // Inactive services for additional services section
+        $this->additionalServices = Service::where('is_active', false)->get();
         $this->doctors = \App\Models\User::where('rolename', 'doctor')->get();
         $this->statuses = ['pending', 'in_progress', 'completed', 'cancelled'];
         $this->recordId = $recordId;
 
+        // Initialize treatment grid
+        $this->initializeTreatmentGrid();
     }
 
     public function handleToothModal($quadrant, $tooth)
@@ -141,6 +151,9 @@ class TreatementPlan extends Component
 
     public function deleteTreatment($quadrant, $tooth)
     {
+        // Check permission
+        abort_unless(auth()->user()->can('treatment_plan.delete'), 403);
+        
         $index = $this->findExistingTreatmentIndex($quadrant, $tooth);
         if ($index !== null) {
             unset($this->temporaryData[$index]);
@@ -213,6 +226,9 @@ class TreatementPlan extends Component
 
     public function SaveTreatement()
     {
+        // Check permission
+        abort_unless(auth()->user()->can('treatment_plan.create'), 403);
+        
         $this->validate();
 
         try {
@@ -228,22 +244,31 @@ class TreatementPlan extends Component
                 'description' => $this->treatment_description,
             ]);
 
-            // Create treatment plan items for tooth-specific treatments
-            foreach ($this->temporaryData as $item) {
-                $service = Service::findOrFail($item['service_id']);
+            // Create treatment plan items for grid-based selections
+            foreach ($this->treatmentGrid as $quadrant => $quadrantData) {
+                foreach ($quadrantData as $tooth => $toothData) {
+                    foreach ($toothData as $serviceId => $isSelected) {
+                        if ($isSelected) {
+                            $service = Service::findOrFail($serviceId);
 
-                if (! $service || ! isset($service->base_price)) {
-                    throw new \Exception('Service price not found for service ID: '.$item['service_id']);
+                            if (! $service || ! isset($service->base_price)) {
+                                throw new \Exception('Service price not found for service ID: '.$serviceId);
+                            }
+
+                            $treatmentPlanItem = \App\Models\Treatement_plan_item::create([
+                                'treatment_plan_id' => $treatmentPlan->id,
+                                'tooth_number' => $tooth,
+                                'service_id' => $serviceId,
+                                'services_price' => $service->base_price,
+                                'discount_percentage' => 0,
+                                'discount_amount' => 0,
+                                'final_price' => $service->base_price,
+                                'quadrant' => $quadrant,
+                                'note' => '', // Grid selections don't have individual notes
+                            ]);
+                        }
+                    }
                 }
-
-                $treatmentPlanItem = \App\Models\Treatement_plan_item::create([
-                    'treatment_plan_id' => $treatmentPlan->id,
-                    'tooth_number' => $item['tooth'],
-                    'service_id' => $item['service_id'],
-                    'services_price' => $service->base_price,
-                    'quadrant' => $item['quadrant'],
-                    'note' => $item['note'],
-                ]);
             }
 
             // Create treatment plan items for general services
@@ -258,6 +283,9 @@ class TreatementPlan extends Component
                     'treatment_plan_id' => $treatmentPlan->id,
                     'service_id' => $item['service_id'],
                     'services_price' => $service->base_price,
+                    'discount_percentage' => 0,
+                    'discount_amount' => 0,
+                    'final_price' => $service->base_price,
                     'note' => $item['note'],
                     'is_general_service' => true,
                     'tooth_number' => null,
@@ -265,14 +293,17 @@ class TreatementPlan extends Component
                 ]);
             }
 
-            // Calculate total amount from all treatment items
+            // Calculate total amount from all treatment items based on final prices
             $totalAmount = \App\Models\Treatement_plan_item::where('treatment_plan_id', $treatmentPlan->id)
-                ->sum('services_price');
+                ->sum('final_price');
 
             // Create payment record
             \App\Models\Payment::create([
                 'treatment_plan_id' => $treatmentPlan->id,
                 'total_amount' => $totalAmount,
+                'original_amount' => $totalAmount,
+                'discount_percentage' => 0,
+                'discount_amount' => 0,
                 'paid_amount' => 0,
                 'remaining_amount' => $totalAmount,
                 'status' => 'pending',
@@ -289,7 +320,11 @@ class TreatementPlan extends Component
                 'treatment_description',
                 'temporaryData',
                 'generalServices',
+                'treatmentGrid',
             ]);
+
+            // Reinitialize the grid
+            $this->initializeTreatmentGrid();
 
             session()->flash('message', __('treatment_plan.plan_created_successfully'));
 
@@ -318,6 +353,26 @@ class TreatementPlan extends Component
         }
 
         return false;
+    }
+
+    public function initializeTreatmentGrid()
+    {
+        // Initialize empty grid for all quadrants, teeth, and services
+        $quadrants = ['Q1', 'Q2', 'Q3', 'Q4'];
+        $teeth = [1, 2, 3, 4, 5, 6, 7, 8];
+
+        foreach ($quadrants as $quadrant) {
+            foreach ($teeth as $tooth) {
+                foreach ($this->services as $service) {
+                    $this->treatmentGrid[$quadrant][$tooth][$service->id] = false;
+                }
+            }
+        }
+    }
+
+    public function toggleTreatment($quadrant, $tooth, $serviceId)
+    {
+        $this->treatmentGrid[$quadrant][$tooth][$serviceId] = ! $this->treatmentGrid[$quadrant][$tooth][$serviceId];
     }
 
     public function render()

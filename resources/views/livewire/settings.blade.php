@@ -105,80 +105,22 @@
             </div>
 
             <!-- Storage Actions -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <button wire:click="createStorageLink" 
                         wire:confirm="Create symbolic link for storage? This enables public access to uploaded files."
                         class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">
                     Create Storage Link
                 </button>
-                <button wire:click="clearLogos" 
-                        wire:confirm="Are you sure you want to delete all logo files? This action cannot be undone."
+                <button wire:click="deleteStorageLink" 
+                        wire:confirm="Delete storage symbolic link? This will disable public access to uploaded files."
                         class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">
-                    Clear Logos
-                </button>
-                <button wire:click="clearPatientFiles" 
-                        wire:confirm="Are you sure you want to delete all patient files? This action cannot be undone."
-                        class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">
-                    Clear Patient Files
-                </button>
-                <button wire:click="clearOldBackups" 
-                        wire:confirm="Delete backup files older than 30 days?"
-                        class="px-4 py-2 bg-orange-600 text-white rounded hover:bg-orange-700">
-                    Clear Old Backups
+                    Delete Storage Link
                 </button>
             </div>
         @endif
     </div>
 
-    <!-- Cache Management -->
-    <div class="bg-white rounded-lg shadow dark:bg-gray-800 p-6">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-gray-200 mb-4">Cache Management</h2>
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            <button wire:click="clearCache" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
-                Clear Application Cache
-            </button>
-            <button wire:click="clearConfigCache" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
-                Clear Config Cache
-            </button>
-            <button wire:click="clearRouteCache" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
-                Clear Route Cache
-            </button>
-            <button wire:click="clearViewCache" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
-                Clear View Cache
-            </button>
-            <button wire:click="optimizeApplication" class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">
-                Optimize Application
-            </button>
-            <button wire:click="clearAllCaches" 
-                    wire:confirm="Clear all caches and optimizations? This may temporarily slow down the application."
-                    class="px-4 py-2 bg-purple-600 text-white rounded hover:bg-purple-700">
-                Clear All Caches
-            </button>
-        </div>
-    </div>
 
-    <!-- System Maintenance -->
-    <div class="bg-white rounded-lg shadow dark:bg-gray-800 p-6">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-gray-200 mb-4">System Maintenance</h2>
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            <button wire:click="runMigrations" 
-                    wire:confirm="Run database migrations? This will update the database structure."
-                    class="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700">
-                Run Migrations
-            </button>
-            <button wire:click="generateAppKey" 
-                    wire:confirm="Generate new application key? This will log out all users."
-                    class="px-4 py-2 bg-yellow-600 text-white rounded hover:bg-yellow-700">
-                Generate App Key
-            </button>
-            <a href="{{ route('shamsi-config.index') }}" 
-               class="inline-block px-4 py-2 bg-teal-600 text-white rounded hover:bg-teal-700 text-center">
-                Shamsi Calendar Config
-            </a>
-        </div>
-    </div>
 
     <!-- System Information -->
     <div class="bg-white rounded-lg shadow dark:bg-gray-800 p-6">

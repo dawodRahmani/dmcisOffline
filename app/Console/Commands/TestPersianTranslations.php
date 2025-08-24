@@ -2,13 +2,14 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Services\PersianPdfService;
+use Illuminate\Console\Command;
 use Illuminate\Support\Facades\App;
 
 class TestPersianTranslations extends Command
 {
     protected $signature = 'test:persian-translations';
+
     protected $description = 'Test Persian translations in PDF templates';
 
     public function handle()
@@ -48,7 +49,7 @@ class TestPersianTranslations extends Command
 
         $this->info('');
         if ($untranslatedCount === 0) {
-            $this->info("🎉 All translations are working correctly!");
+            $this->info('🎉 All translations are working correctly!');
         } else {
             $this->warn("⚠️  Found {$untranslatedCount} missing translations");
         }
@@ -73,24 +74,24 @@ class TestPersianTranslations extends Command
                             'full_name' => 'احمد محمدی',
                             'surname' => 'رضایی',
                             'patient_code' => 'P-FA-2024-001',
-                            'phone' => '۰۹۱۲۳۴۵۶۷۸۹'
-                        ]
+                            'phone' => '۰۹۱۲۳۴۵۶۷۸۹',
+                        ],
                     ],
                     'paymentItems' => collect([
                         (object) [
                             'amount' => 45000,
                             'payment_method' => 'نقدی',
                             'reference_number' => 'REF-FA-001',
-                            'created_at' => now()->subDays(5)
+                            'created_at' => now()->subDays(5),
                         ],
                         (object) [
                             'amount' => 45000,
                             'payment_method' => 'کارت بانکی',
                             'reference_number' => 'REF-FA-002',
-                            'created_at' => now()->subDays(2)
-                        ]
-                    ])
-                ]
+                            'created_at' => now()->subDays(2),
+                        ],
+                    ]),
+                ],
             ];
 
             $path = storage_path('test-translations-invoice.pdf');
@@ -100,11 +101,11 @@ class TestPersianTranslations extends Command
                 $size = round(filesize($path) / 1024, 2);
                 $this->info("✅ PDF with translations generated successfully ({$size} KB)");
             } else {
-                $this->error("❌ PDF generation failed");
+                $this->error('❌ PDF generation failed');
             }
 
         } catch (\Exception $e) {
-            $this->error("❌ Error generating PDF: " . $e->getMessage());
+            $this->error('❌ Error generating PDF: '.$e->getMessage());
         }
 
         $this->info('');

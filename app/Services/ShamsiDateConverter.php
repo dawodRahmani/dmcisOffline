@@ -83,7 +83,7 @@ class ShamsiDateConverter
         $knownNowruz = [
             2023 => '2023-03-21',
             2024 => '2024-03-20',
-            2025 => '2025-03-20',
+            2025 => '2025-03-21',
             2026 => '2026-03-21',
             2027 => '2027-03-21',
             2028 => '2028-03-20',
@@ -175,7 +175,7 @@ class ShamsiDateConverter
         $config = self::getConfig();
         $nowruzMonth = $config->nowruz_month ?? 3;
         $nowruzDay = $config->nowruz_day ?? 21;
-        
+
         $shamsiYear = $gregorianYear - 621;
 
         // If Nowruz is in March, the Shamsi year starts within this Gregorian year
@@ -308,7 +308,7 @@ class ShamsiDateConverter
      */
     private static function accurateGregorianToShamsi($gregorianDate)
     {
-        $date = new \DateTime($gregorianDate);
+        $date = new \DateTime($gregorianDate, new \DateTimeZone('Asia/Kabul'));
         $year = (int) $date->format('Y');
 
         // Use database configuration for Nowruz date
@@ -317,22 +317,22 @@ class ShamsiDateConverter
         $nowruzDay = $config->nowruz_day ?? 21;
 
         // Calculate Nowruz for this year and next year using database config
-        $currentNowruz = new \DateTime(sprintf('%04d-%02d-%02d', $year, $nowruzMonth, $nowruzDay));
-        $nextNowruz = new \DateTime(sprintf('%04d-%02d-%02d', $year + 1, $nowruzMonth, $nowruzDay));
+        $currentNowruz = new \DateTime(sprintf('%04d-%02d-%02d', $year, $nowruzMonth, $nowruzDay), new \DateTimeZone('Asia/Kabul'));
+        $nextNowruz = new \DateTime(sprintf('%04d-%02d-%02d', $year + 1, $nowruzMonth, $nowruzDay), new \DateTimeZone('Asia/Kabul'));
 
         $shamsiYear = self::calculateShamsiYearForGregorian($year);
 
         // If date is before current year's Nowruz, use previous year's Nowruz
         if ($date < $currentNowruz) {
             $shamsiYear--;
-            $nowruzStart = new \DateTime(self::calculateNowruzDate($year - 1));
+            $nowruzStart = new \DateTime(self::calculateNowruzDate($year - 1), new \DateTimeZone('Asia/Kabul'));
             $nowruzEnd = $currentNowruz;
         } else {
             $nowruzStart = $currentNowruz;
             $nowruzEnd = $nextNowruz;
         }
 
-        // Calculate days from start of Shamsi year
+        // Calculate days from start of Shamsi year (add 1 to make it 1-based)
         $daysDiff = $nowruzStart->diff($date)->days + 1;
 
         // Convert to Shamsi month and day
@@ -369,20 +369,20 @@ class ShamsiDateConverter
 
         // Get Nowruz date for this Gregorian year
         $nowruzDate = self::calculateNowruzDate($gregorianYear);
-        $nowruz = new \DateTime($nowruzDate);
+        $nowruz = new \DateTime($nowruzDate, new \DateTimeZone('Asia/Kabul'));
 
         // Check if this Shamsi year actually starts in the previous Gregorian year
         $actualShamsiYear = self::calculateShamsiYearForGregorian($gregorianYear);
         if ($actualShamsiYear > $year) {
             $gregorianYear--;
             $nowruzDate = self::calculateNowruzDate($gregorianYear);
-            $nowruz = new \DateTime($nowruzDate);
+            $nowruz = new \DateTime($nowruzDate, new \DateTimeZone('Asia/Kabul'));
         }
 
         // Calculate day of year
         $dayOfYear = self::shamsiToDay($year, $month, $day);
 
-        // Add days to Nowruz
+        // Add days to Nowruz (no -1 needed since shamsiToDay returns 1-based day of year)
         $targetDate = clone $nowruz;
         $targetDate->add(new \DateInterval('P'.($dayOfYear - 1).'D'));
 
@@ -674,7 +674,8 @@ class ShamsiDateConverter
         if ($calendarType === 'shamsi') {
             // Convert to shamsi format for display
             if ($date instanceof \Carbon\Carbon) {
-                $gregorianDate = $date->format('Y-m-d');
+                // Ensure we're using Kabul timezone for consistent date conversion
+                $gregorianDate = $date->setTimezone('Asia/Kabul')->format('Y-m-d');
             } else {
                 $gregorianDate = $date;
             }

@@ -42,39 +42,119 @@
             width: 100%;
             max-width: 800px;
             margin: 0 auto;
-            padding: 20px;
+            padding: 15px;
         }
 
         /* Header */
         .report-header {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-bottom: 3px double #333;
+            position: relative;
+        }
+
+        .report-header::after {
+            content: "";
+            display: block;
+            width: 60%;
+            height: 1px;
+            background: linear-gradient(to right, transparent, #666, transparent);
+            margin: 8px auto 0;
+        }
+
+        .header-content {
+            width: 100%;
+        }
+
+        .header-top {
             text-align: center;
-            margin-bottom: 30px;
-            padding-bottom: 20px;
-            border-bottom: 2px solid #333;
+            margin-bottom: 6px;
+        }
+
+        .clinic-logo {
+            max-height: 40px;
+            max-width: 40px;
+            display: block;
+            margin: 0 auto 4px auto;
         }
 
         .clinic-name {
-            font-size: 18px;
+            font-size: 16px;
             font-weight: bold;
-            margin-bottom: 5px;
             color: #000;
+            line-height: 1.2;
+            margin: 0;
+            text-align: center;
+            width: 100%;
         }
 
-        .clinic-details {
+        .header-contact {
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .contact-line {
             font-size: 10px;
-            color: #666;
+            color: #333;
+            line-height: 1.2;
+        }
+
+        .contact-item {
+            display: inline-block;
+            margin-right: 20px;
+        }
+
+        .contact-item:last-child {
+            margin-right: 0;
+        }
+
+        .contact-label {
+            font-weight: bold;
+            margin-right: 4px;
+        }
+
+        .header-report {
+            text-align: center;
         }
 
         .report-title {
-            font-size: 20px;
+            font-size: 14px;
             font-weight: bold;
-            margin: 15px 0 5px;
+            margin: 0;
             color: #000;
+            line-height: 1.2;
         }
 
         .report-subtitle {
-            font-size: 12px;
-            color: #666;
+            font-size: 10px;
+            color: #555;
+            margin-top: 2px;
+            line-height: 1.2;
+        }
+
+        /* RTL Support for Header */
+
+        [dir="rtl"] .clinic-name {
+            direction: rtl;
+            text-align: center;
+        }
+
+        [dir="rtl"] .header-contact {
+            text-align: center;
+        }
+
+        [dir="rtl"] .contact-item {
+            margin-right: 0;
+            margin-left: 20px;
+        }
+
+        [dir="rtl"] .contact-item:last-child {
+            margin-left: 0;
+        }
+
+        [dir="rtl"] .contact-label {
+            margin-right: 0;
+            margin-left: 4px;
         }
 
         /* Sections */
@@ -303,11 +383,33 @@
         /* Footer */
         .report-footer {
             margin-top: 30px;
-            padding-top: 15px;
-            border-top: 1px solid #ddd;
+            padding: 15px 0 10px;
+            border-top: 2px solid #333;
             text-align: center;
             font-size: 9px;
+            color: #333;
+        }
+
+        .footer-phone {
+            font-weight: bold;
+            font-size: 10px;
+            margin-bottom: 8px;
+            color: #000;
+        }
+
+        .footer-address {
+            font-size: 8px;
+            color: #555;
+            margin-bottom: 5px;
+            direction: rtl;
+        }
+
+        .footer-note {
+            font-size: 7px;
             color: #666;
+            margin-top: 8px;
+            border-top: 1px dotted #ccc;
+            padding-top: 5px;
         }
     </style>
 </head>
@@ -319,24 +421,44 @@
                 $setting = \App\Models\Setting::first();
             @endphp
             
-            <div class="clinic-info">
-                @if($setting && $setting->logo_path)
-                    <img src="{{ public_path('storage/'.$setting->logo_path) }}" alt="Logo" class="clinic-logo">
-                @endif
-                <div class="clinic-name">{{ $setting->clinic_name ?? config('app.name') }}</div>
-                <div class="clinic-details">
-                    @if($setting)
-                        {{ $setting->clinic_address }}<br>
-                        {{ $setting->phone_number }}
-                        @if($setting->email) | {{ $setting->email }} @endif
+            <div class="header-content">
+                <!-- Row 1: Logo and Clinic Name (Centered) -->
+                <div class="header-top">
+                    @if($setting && $setting->logo_path)
+                        <img src="{{ public_path('storage/'.$setting->logo_path) }}" alt="Logo" class="clinic-logo">
+                    @endif
+                    <div class="clinic-name">{{ $setting->clinic_name ?? 'کلینیک دندان خورشید' }}</div>
+                </div>
+
+                <!-- Row 2: Contact Information in one line -->
+                <div class="header-contact">
+                    <div class="contact-line">
+                        @if($setting && $setting->clinic_address)
+                            <span class="contact-item">
+                                <span class="contact-label">Address:</span>{{ $setting->clinic_address }}
+                            </span>
+                        @endif
+                        @if($setting && $setting->phone_number)
+                            <span class="contact-item">
+                                <span class="contact-label">Phone:</span>{{ $setting->phone_number }}
+                            </span>
+                        @endif
+                        @if($setting && $setting->email)
+                            <span class="contact-item">
+                                <span class="contact-label">Email:</span>{{ $setting->email }}
+                            </span>
+                        @endif
+                    </div>
+                </div>
+
+                <!-- Row 3: Report Title (Centered) -->
+                <div class="header-report">
+                    <div class="report-title">{{ $title ?? 'Report' }}</div>
+                    @if(isset($subtitle))
+                        <div class="report-subtitle">{{ $subtitle }}</div>
                     @endif
                 </div>
             </div>
-
-            <div class="report-title">{{ $title ?? 'Report' }}</div>
-            @if(isset($subtitle))
-                <div class="report-subtitle">{{ $subtitle }}</div>
-            @endif
         </div>
 
         <!-- Content -->
@@ -344,11 +466,6 @@
             {{ $slot }}
         </div>
 
-        <!-- Footer -->
-        <div class="report-footer">
-            <p>{{ __('Generated on') }}: {{ now()->format('Y-m-d H:i:s') }}</p>
-            <p>{{ __('DCMIS - Dental Clinic Management System') }}</p>
-        </div>
     </div>
 </body>
 </html>

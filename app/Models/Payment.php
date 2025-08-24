@@ -4,14 +4,18 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Payment extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'treatment_plan_id',
         'total_amount',
+        'discount_percentage',
+        'discount_amount',
+        'original_amount',
         'paid_amount',
         'remaining_amount',
         'status',
@@ -20,6 +24,9 @@ class Payment extends Model
 
     protected $casts = [
         'total_amount' => 'decimal:2',
+        'discount_percentage' => 'decimal:2',
+        'discount_amount' => 'decimal:2',
+        'original_amount' => 'decimal:2',
         'paid_amount' => 'decimal:2',
         'remaining_amount' => 'decimal:2',
     ];
@@ -31,7 +38,7 @@ class Payment extends Model
 
     public function paymentItems()
     {
-        return $this->hasMany(PaymentItem::class);
+        return $this->hasMany(Payment_item::class);
     }
 
     // Helper method to update payment status
