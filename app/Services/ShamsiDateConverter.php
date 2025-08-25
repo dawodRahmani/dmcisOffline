@@ -9,28 +9,16 @@ class ShamsiDateConverter
 {
     private static function getConfig()
     {
-        try {
-            $config = ShamsiConfig::getActive();
-            if ($config) {
-                // Auto-update configuration if needed
-                self::autoUpdateYearMappings($config);
-
-                return $config;
-            }
-        } catch (\Exception $e) {
-            Log::error('Failed to load Shamsi config, using fallback: '.$e->getMessage());
-        }
-
-        // Dynamic fallback - no hardcoded years
+        // Use static fallback configuration to prevent circular database calls
         return (object) [
             'year_offset' => 621,
             'nowruz_month' => 3,
             'nowruz_day' => 21,
             'leap_year_pattern' => [1, 5, 9, 13, 17, 22, 26, 30],
-            'current_shamsi_year' => self::calculateCurrentShamsiYear(),
+            'current_shamsi_year' => (int) date('Y') - 621,
             'current_gregorian_year' => (int) date('Y'),
             'month_days' => [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 29],
-            'year_adjustments' => self::generateYearMappings(),
+            'year_adjustments' => [],
         ];
     }
 
@@ -43,22 +31,9 @@ class ShamsiDateConverter
         $currentMonth = (int) date('n');
         $currentDay = (int) date('j');
 
-        // Use database configuration for Nowruz date, not astronomical calculation
-        try {
-            $config = ShamsiConfig::getActive();
-            if ($config) {
-                $nowruzMonth = $config->nowruz_month;
-                $nowruzDay = $config->nowruz_day;
-            } else {
-                // Fallback if no config
-                $nowruzMonth = 3;
-                $nowruzDay = 21;
-            }
-        } catch (\Exception $e) {
-            // Fallback if database error
-            $nowruzMonth = 3;
-            $nowruzDay = 21;
-        }
+        // Use fixed fallback values to prevent database circular calls
+        $nowruzMonth = 3;
+        $nowruzDay = 21;
 
         $shamsiYear = $currentYear - 621;
 
@@ -666,9 +641,9 @@ class ShamsiDateConverter
             return '';
         }
 
-        // Get calendar type from settings if not provided
+        // Default to AD if calendar type not provided (prevents circular dependency)
         if ($calendarType === null) {
-            $calendarType = \App\Models\Setting::first()->calendar_type ?? 'AD';
+            $calendarType = 'AD';
         }
 
         if ($calendarType === 'shamsi') {
@@ -696,8 +671,9 @@ class ShamsiDateConverter
      */
     public static function getCurrentDate($calendarType = null)
     {
+        // Default to AD if calendar type not provided (prevents circular dependency)
         if ($calendarType === null) {
-            $calendarType = \App\Models\Setting::first()->calendar_type ?? 'AD';
+            $calendarType = 'AD';
         }
 
         if ($calendarType === 'shamsi') {

@@ -15,6 +15,7 @@ return new class extends Migration
             $table->string('clinic_address')->nullable();
             $table->string('phone_number')->nullable();
             $table->string('email')->nullable();
+            $table->string('calendar_type')->default('AD');
             $table->timestamps();
         });
     }
