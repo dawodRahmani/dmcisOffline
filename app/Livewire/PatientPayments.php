@@ -4,7 +4,9 @@ namespace App\Livewire;
 
 use App\Models\Patient;
 use App\Models\Payment;
+use App\Models\Setting;
 use App\Services\PersianPdfService;
+use App\Services\ShamsiDateConverter;
 use Livewire\Component;
 
 class PatientPayments extends Component
@@ -109,6 +111,41 @@ class PatientPayments extends Component
         $this->reset(['selectedPayment', 'discountPercentage', 'discountAmount']);
     }
 
+    public function updatedDiscountPercentage($value)
+    {
+        $this->discountPercentage = $this->convertPersianNumbers($value);
+    }
+
+    public function updatedDiscountAmount($value)
+    {
+        $this->discountAmount = $this->convertPersianNumbers($value);
+    }
+
+    private function convertPersianNumbers($input)
+    {
+        if (empty($input)) {
+            return $input;
+        }
+
+        $persianNumbers = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+        $arabicNumbers = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+        $englishNumbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+
+        $converted = $input;
+        
+        // Convert Persian numbers to English
+        for ($i = 0; $i < 10; $i++) {
+            $converted = str_replace($persianNumbers[$i], $englishNumbers[$i], $converted);
+        }
+        
+        // Convert Arabic numbers to English
+        for ($i = 0; $i < 10; $i++) {
+            $converted = str_replace($arabicNumbers[$i], $englishNumbers[$i], $converted);
+        }
+
+        return $converted;
+    }
+
     public function applyDiscount()
     {
         // Clean up empty values before validation
@@ -162,6 +199,12 @@ class PatientPayments extends Component
 
     public function render()
     {
-        return view('livewire.components.patient-tabs-payment');
+        $calendar_type = Setting::first()->calendar_type ?? 'AD';
+        
+        return view('livewire.components.patient-tabs-payment', [
+            'calendar_type' => $calendar_type,
+            'current_shamsi_year' => ShamsiDateConverter::getCurrentShamsiYear(),
+            'current_shamsi_date' => ShamsiDateConverter::getCurrentShamsiDate(),
+        ]);
     }
 }

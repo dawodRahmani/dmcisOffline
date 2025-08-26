@@ -3,8 +3,10 @@
 namespace App\Livewire;
 
 use App\Models\Patient;
+use App\Models\Setting;
 use App\Models\Treatement_plan;
 use App\Services\PersianPdfService;
+use App\Services\ShamsiDateConverter;
 use Livewire\Component;
 
 class TreatmentShowFixed extends Component
@@ -18,6 +20,8 @@ class TreatmentShowFixed extends Component
     public $selectedTreatmentPlan;
 
     public $teethTreatments = [];
+    
+    public $externalServices = [];
 
     public function mount($patient, $treatmentPlan = null)
     {
@@ -66,13 +70,35 @@ class TreatmentShowFixed extends Component
     private function loadTeethTreatments()
     {
         $this->teethTreatments = [];
+        $this->externalServices = [];
 
         if (! $this->selectedTreatmentPlan || ! $this->selectedTreatmentPlan->treatement_plan_items) {
             return;
         }
 
         foreach ($this->selectedTreatmentPlan->treatement_plan_items as $item) {
+            // Check if this is an external service (no quadrant or tooth_number)
             if (! $item->quadrant || ! $item->tooth_number) {
+                // This is an external service
+                $serviceName = 'Unknown Service';
+                if ($item->service && isset($item->service->name)) {
+                    $serviceName = (string) $item->service->name;
+                }
+
+                $note = '';
+                if ($item->note) {
+                    if (is_string($item->note)) {
+                        $note = $item->note;
+                    }
+                }
+
+                $this->externalServices[] = [
+                    'service_name' => $serviceName,
+                    'price' => (float) ($item->services_price ?? 0),
+                    'final_price' => (float) ($item->final_price ?? $item->services_price ?? 0),
+                    'status' => (string) ($this->selectedTreatmentPlan->status ?? 'pending'),
+                    'note' => $note,
+                ];
                 continue;
             }
 
@@ -146,6 +172,7 @@ class TreatmentShowFixed extends Component
                 'patient' => $this->patient,
                 'treatmentPlan' => $this->selectedTreatmentPlan,
                 'teethTreatments' => $this->teethTreatments,
+                'externalServices' => $this->externalServices,
             ],
             'treatment-plan-'.$this->selectedTreatmentPlan->id.'-'.$this->patient->id.'.pdf'
         );
@@ -153,6 +180,12 @@ class TreatmentShowFixed extends Component
 
     public function render()
     {
-        return view('livewire.treatment-show-fixed');
+        $calendar_type = Setting::first()->calendar_type ?? 'AD';
+        
+        return view('livewire.treatment-show-fixed', [
+            'calendar_type' => $calendar_type,
+            'current_shamsi_year' => ShamsiDateConverter::getCurrentShamsiYear(),
+            'current_shamsi_date' => ShamsiDateConverter::getCurrentShamsiDate(),
+        ]);
     }
 }

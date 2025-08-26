@@ -21,7 +21,9 @@
                             {{ __('patient.create_treatment_plan') }}
                         </a>
                         <a href="{{ route('treatment.show', ['patient' => $patient->id]) }}" class="px-3 py-2 sm:px-4 bg-purple-600 text-white rounded-md hover:bg-purple-700 text-center text-sm sm:text-base whitespace-nowrap">
-                            View Treatment Chart
+                            {{ __('patient.view_treatment_chart') }}
+           
+
                         </a>
                         <button wire:click="openReportModal" class="px-3 py-2 sm:px-4 bg-green-600 text-white rounded-md hover:bg-green-700 text-sm sm:text-base whitespace-nowrap">
                             {{ __('patient.download_report') }}
@@ -54,7 +56,7 @@
                 </div>
                 <div class="space-y-1">
                     <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('patient.registration_date') }}</h3>
-                    <p class="text-base text-gray-800 dark:text-gray-200">{{ $patient->created_at->format('Y-m-d') }}</p>
+                    <p class="text-base text-gray-800 dark:text-gray-200">{{ \App\Services\ShamsiDateConverter::formatForDisplay($patient->created_at->format('Y-m-d'), $calendar_type) }}</p>
                 </div>
                 <div class="sm:col-span-2 md:col-span-3 space-y-1">
                     <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('patient.address') }}</h3>
@@ -92,7 +94,7 @@
                     <div wire:key="tab-followup"><livewire:patient-follow-ups :patientId="$patient->id" :key="'patient-follow-ups-' . $patient->id" /></div>
                     @break
                 @case('Treatment')
-                    <div wire:key="tab-treatment">@include('livewire.components.Treatment', ['patient' => $patient])</div>
+                    <div wire:key="tab-treatment">@include('livewire.components.Treatment', ['patient' => $patient, 'calendar_type' => $calendar_type])</div>
                     @break
                 @case('Payment')
                     <div wire:key="tab-payment"><livewire:patient-payments :patient="$patient" :key="'patient-payments-' . $patient->id" /></div>
@@ -123,7 +125,7 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                         <!-- Report Sections -->
                         <div>
-                            <h4 class="font-medium text-gray-700 dark:text-gray-300 mb-3">{{ __('Report Sections') }}</h4>
+                            <h4 class="font-medium text-gray-700 dark:text-gray-300 mb-3">{{ __('patient.Report Sections') }}</h4>
                             <div class="space-y-2">
                                 <label class="flex items-center">
                                     <input type="checkbox" wire:model="reportSections.patient_info" class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
@@ -156,15 +158,15 @@
                         <div>
                             @if($reportSections['treatments'] && $patient->treatement_plans->count())
                                 <div class="mb-4">
-                                    <h4 class="font-medium text-gray-700 dark:text-gray-300 mb-3">{{ __('Treatment Plans') }}</h4>
+                                    <h4 class="font-medium text-gray-700 dark:text-gray-300 mb-3">{{ __('patient.Treatment Plans') }}</h4>
                                     <div class="mb-2">
                                         <label class="flex items-center mb-1">
                                             <input type="radio" wire:model="treatmentSelectionType" value="all" class="text-blue-600">
-                                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('All Treatments') }}</span>
+                                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('patient.All Treatments') }}</span>
                                         </label>
                                         <label class="flex items-center">
                                             <input type="radio" wire:model="treatmentSelectionType" value="specific" class="text-blue-600">
-                                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('Select Specific') }}</span>
+                                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('patient.Select Specific') }}</span>
                                         </label>
                                     </div>
                                     @if($treatmentSelectionType === 'specific')
@@ -173,7 +175,7 @@
                                                 <label class="flex items-center">
                                                     <input type="checkbox" wire:model="selectedTreatments" value="{{ $treatment->id }}" class="rounded border-gray-300 text-blue-600 shadow-sm">
                                                     <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">
-                                                        {{ $treatment->description }} ({{ $treatment->created_at->format('Y-m-d') }})
+                                                        {{ $treatment->description }} ({{ \App\Services\ShamsiDateConverter::formatForDisplay($treatment->created_at->format('Y-m-d'), $calendar_type) }})
                                                     </span>
                                                 </label>
                                             @endforeach
@@ -184,15 +186,15 @@
 
                             @if($reportSections['appointments'] && $patient->appointments->count())
                                 <div class="mb-4">
-                                    <h4 class="font-medium text-gray-700 dark:text-gray-300 mb-3">{{ __('Appointments') }}</h4>
+                                    <h4 class="font-medium text-gray-700 dark:text-gray-300 mb-3">{{ __('patient.Appointments') }}</h4>
                                     <div class="mb-2">
                                         <label class="flex items-center mb-1">
                                             <input type="radio" wire:model="appointmentSelectionType" value="all" class="text-blue-600">
-                                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('All Appointments') }}</span>
+                                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('patient.All Appointments') }}</span>
                                         </label>
                                         <label class="flex items-center">
                                             <input type="radio" wire:model="appointmentSelectionType" value="specific" class="text-blue-600">
-                                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('Select Specific') }}</span>
+                                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('patient.Select Specific') }}</span>
                                         </label>
                                     </div>
                                     @if($appointmentSelectionType === 'specific')
@@ -201,7 +203,7 @@
                                                 <label class="flex items-center">
                                                     <input type="checkbox" wire:model="selectedAppointments" value="{{ $appointment->id }}" class="rounded border-gray-300 text-blue-600 shadow-sm">
                                                     <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">
-                                                        {{ $appointment->appointment_date->format('Y-m-d') }} - {{ $appointment->service->name ?? 'Service' }}
+                                                        {{ \App\Services\ShamsiDateConverter::formatForDisplay($appointment->appointment_date->format('Y-m-d'), $calendar_type) }} - {{ $appointment->service->name ?? 'Service' }}
                                                     </span>
                                                 </label>
                                             @endforeach
@@ -212,11 +214,11 @@
 
                             @if($reportSections['payments'] && $patient->payments->count())
                                 <div class="mb-4">
-                                    <h4 class="font-medium text-gray-700 dark:text-gray-300 mb-3">{{ __('Payments') }}</h4>
+                                    <h4 class="font-medium text-gray-700 dark:text-gray-300 mb-3">{{ __('patient.Payments') }}</h4>
                                     <div class="mb-2">
                                         <label class="flex items-center mb-1">
                                             <input type="radio" wire:model="paymentSelectionType" value="all" class="text-blue-600">
-                                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('All Payments') }}</span>
+                                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('patient.All Payments') }}</span>
                                         </label>
                                         <label class="flex items-center">
                                             <input type="radio" wire:model="paymentSelectionType" value="specific" class="text-blue-600">
@@ -229,7 +231,7 @@
                                                 <label class="flex items-center">
                                                     <input type="checkbox" wire:model="selectedPayments" value="{{ $payment->id }}" class="rounded border-gray-300 text-blue-600 shadow-sm">
                                                     <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">
-                                                        AFG {{ number_format($payment->total_amount, 2) }} ({{ $payment->created_at->format('Y-m-d') }})
+                                                        AFG {{ number_format($payment->total_amount, 2) }} ({{ \App\Services\ShamsiDateConverter::formatForDisplay($payment->created_at->format('Y-m-d'), $calendar_type) }})
                                                     </span>
                                                 </label>
                                             @endforeach
@@ -240,11 +242,11 @@
 
                             @if($reportSections['prescriptions'] && $patient->prescriptions->count())
                                 <div class="mb-4">
-                                    <h4 class="font-medium text-gray-700 dark:text-gray-300 mb-3">{{ __('Prescriptions') }}</h4>
+                                    <h4 class="font-medium text-gray-700 dark:text-gray-300 mb-3">{{ __('patient.Prescriptions') }}</h4>
                                     <div class="mb-2">
                                         <label class="flex items-center mb-1">
                                             <input type="radio" wire:model="prescriptionSelectionType" value="all" class="text-blue-600">
-                                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('All Prescriptions') }}</span>
+                                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('patient.All Prescriptions') }}</span>
                                         </label>
                                         <label class="flex items-center">
                                             <input type="radio" wire:model="prescriptionSelectionType" value="specific" class="text-blue-600">
@@ -257,7 +259,7 @@
                                                 <label class="flex items-center">
                                                     <input type="checkbox" wire:model="selectedPrescriptions" value="{{ $prescription->id }}" class="rounded border-gray-300 text-blue-600 shadow-sm">
                                                     <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">
-                                                        {{ $prescription->created_at->format('Y-m-d') }} - Dr. {{ $prescription->doctor->name ?? 'Unknown' }}
+                                                        {{ \App\Services\ShamsiDateConverter::formatForDisplay($prescription->created_at->format('Y-m-d'), $calendar_type) }} - Dr. {{ $prescription->doctor->name ?? 'Unknown' }}
                                                     </span>
                                                 </label>
                                             @endforeach
@@ -268,11 +270,11 @@
 
                             @if($reportSections['medical_history'] && $patient->medicalHistories->count())
                                 <div class="mb-4">
-                                    <h4 class="font-medium text-gray-700 dark:text-gray-300 mb-3">{{ __('Medical History') }}</h4>
+                                    <h4 class="font-medium text-gray-700 dark:text-gray-300 mb-3">{{ __('patient.Medical History') }}</h4>
                                     <div class="mb-2">
                                         <label class="flex items-center mb-1">
                                             <input type="radio" wire:model="medicalHistorySelectionType" value="all" class="text-blue-600">
-                                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('All History') }}</span>
+                                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ __('patient.All History') }}</span>
                                         </label>
                                         <label class="flex items-center">
                                             <input type="radio" wire:model="medicalHistorySelectionType" value="specific" class="text-blue-600">
@@ -285,7 +287,7 @@
                                                 <label class="flex items-center">
                                                     <input type="checkbox" wire:model="selectedMedicalHistories" value="{{ $history->id }}" class="rounded border-gray-300 text-blue-600 shadow-sm">
                                                     <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">
-                                                        {{ $history->condition }} ({{ $history->diagnosis_date->format('Y-m-d') }})
+                                                        {{ $history->condition }} ({{ \App\Services\ShamsiDateConverter::formatForDisplay($history->diagnosis_date->format('Y-m-d'), $calendar_type) }})
                                                     </span>
                                                 </label>
                                             @endforeach
@@ -298,10 +300,10 @@
 
                     <div class="flex justify-end space-x-3">
                         <button wire:click="closeReportModal" class="px-4 py-2 bg-gray-300 text-gray-700 text-base font-medium rounded-md shadow-sm hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300">
-                            {{ __('Cancel') }}
+                            {{ __('patient.Cancel') }}
                         </button>
                         <button wire:click="generateReport" class="px-4 py-2 bg-blue-600 text-white text-base font-medium rounded-md shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            {{ __('Generate Report') }}
+                            {{ __('patient.Generate Report') }}
                         </button>
                     </div>
                 </div>

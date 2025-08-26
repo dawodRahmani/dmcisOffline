@@ -23,7 +23,7 @@
                     @forelse($medicalHistories as $history)
                         <tr>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-200">{{ $history->condition }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-200">{{ $history->diagnosis_date->format('Y-m-d') }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-200">{{ \App\Services\ShamsiDateConverter::formatForDisplay($history->diagnosis_date->format('Y-m-d'), $calendar_type) }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
                                     {{ $history->status === 'active' ? 'bg-yellow-100 text-yellow-800' : 
@@ -75,13 +75,6 @@
                             <textarea wire:model="description" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline dark:bg-gray-700 dark:text-gray-200"></textarea>
                         </div>
 
-                        <div class="mb-4">
-                            <label class="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-2" for="diagnosis_date">
-                                {{ __('patient.diagnosis_date') }}
-                            </label>
-                            <input wire:model="diagnosis_date" type="date" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline dark:bg-gray-700 dark:text-gray-200">
-                            @error('diagnosis_date') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-                        </div>
 
                         <div class="mb-4">
                             <label class="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-2" for="treatment">
@@ -123,3 +116,4 @@
         </div>
     @endif
 </div>
+

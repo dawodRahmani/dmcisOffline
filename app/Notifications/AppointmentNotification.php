@@ -22,8 +22,8 @@ class AppointmentNotification extends Notification
         return [
             'appointment_id' => $this->appointment->id,
             'message' => $this->message,
-            'date' => $this->appointment->appointment_date,
-            'time' => $this->appointment->appointment_time,
+            'date' => $this->appointment->appointment_date->format('Y-m-d'),
+            'time' => $this->appointment->appointment_time->format('H:i:s'),
         ];
     }
 }

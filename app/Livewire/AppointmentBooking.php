@@ -409,18 +409,18 @@ class AppointmentBooking extends Component
                 $appointment->dentist->notify(new AppointmentNotification($appointment, $message));
             }
 
-            // 2. Notify all users with 'Admin' role
+            // 2. Notify all users with admin roles
             $admins = User::whereHas('roles', function ($query) {
-                $query->where('name', 'Admin');
+                $query->whereIn('name', ['admin', 'super_admin']);
             })->get();
 
             if ($admins->count() > 0) {
                 Notification::send($admins, new AppointmentNotification($appointment, $message));
             }
 
-            // 3. Notify all users with 'Receptionist' role
+            // 3. Notify all users with 'receptionist' role
             $receptionists = User::whereHas('roles', function ($query) {
-                $query->where('name', 'Receptionist');
+                $query->where('name', 'receptionist');
             })->get();
 
             if ($receptionists->count() > 0) {

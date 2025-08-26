@@ -38,7 +38,6 @@
                 <tr>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">{{ __('lab.payment_date') }}</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">{{ __('lab.amount') }}</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">{{ __('lab.method') }}</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">{{ __('lab.actions') }}</th>
                 </tr>
             </thead>
@@ -49,14 +48,13 @@
                             {{ \App\Services\ShamsiDateConverter::formatForDisplay($payment->payment_date, $calendar_type) }}
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap block sm:table-cell dark:text-gray-200" data-label="{{ __('lab.amount') }}">AFG{{ number_format($payment->amount,2) }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap block sm:table-cell dark:text-gray-200" data-label="{{ __('lab.method') }}">{{ $payment->payment_method }}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm block sm:table-cell" data-label="{{ __('lab.actions') }}">
                             <button wire:click="downloadInvoice({{ $payment->id }})" class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300">{{ __('lab.invoice') }}</button>
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="4" class="px-6 py-4 text-center text-gray-500 dark:text-gray-400">{{ __('lab.no_payments_found') }}</td>
+                        <td colspan="3" class="px-6 py-4 text-center text-gray-500 dark:text-gray-400">{{ __('lab.no_payments_found') }}</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -74,32 +72,12 @@
                             <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-gray-100 mb-4">{{ __('lab.add_payment') }}</h3>
                             <div class="space-y-4">
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('lab.payment_date') }}</label>
-                                    @if($calendar_type === 'shamsi')
-                                        <input type="text" id="lab-payment-shamsi-date" wire:model="payment_date"
-                                               class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                                               placeholder="{{ $current_shamsi_date }}"
-                                               value="{{ $current_shamsi_date }}">
-                                    @else
-                                        <input type="date" wire:model="payment_date" class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
-                                    @endif
-                                    @error('payment_date') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-                                </div>
-                                <div>
                                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('lab.amount') }}</label>
                                     <div class="text-sm text-gray-600 dark:text-gray-400 mb-2">
                                         {{ __('lab.remaining_balance') }}: <span class="font-semibold text-yellow-600 dark:text-yellow-400">AFG{{ number_format($order->balance_due, 2) }}</span>
                                     </div>
                                     <input type="text" wire:model.lazy="amount" data-convert-numbers class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white ltr:text-left rtl:text-right" pattern="[0-9۰-۹.]+" title="Enter amount with numbers" placeholder="Maximum: AFG{{ number_format($order->balance_due, 2) }}" dir="ltr" />
                                     @error('amount') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('lab.method') }}</label>
-                                    <input type="text" wire:model="payment_method" class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('lab.reference') }}</label>
-                                    <input type="text" wire:model.lazy="reference_number" data-convert-numbers class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white ltr:text-left rtl:text-right" pattern="[0-9۰-۹]+" title="Enter reference number" placeholder="Enter reference number" dir="ltr" />
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('lab.notes_label') }}</label>
@@ -121,53 +99,4 @@
         </div>
     @endif
 
-    @if($calendar_type === 'shamsi')
-        <!-- Shamsi Calendar Styles and Scripts -->
-        <link type="text/css" rel="stylesheet" href="{{ asset('shamsi_calender/css/persianDatepicker-default.css') }}" />
-        
-        <script type="text/javascript" src="{{ asset('shamsi_calender/js/jquery-1.10.1.min.js') }}"></script>
-        <script type="text/javascript" src="{{ asset('shamsi_calender/js/persianDatepicker.min.js') }}"></script>
-        
-        <script type="text/javascript">
-            var shamsiJQuery = jQuery.noConflict(true);
-            
-            shamsiJQuery(document).ready(function($) {
-                setTimeout(function() {
-                    // Payment Date Picker
-                    var paymentDateInput = $("#lab-payment-shamsi-date");
-                    if (paymentDateInput.length && !paymentDateInput.hasClass('shamsi-initialized')) {
-                        paymentDateInput.addClass('shamsi-initialized').persianDatepicker({
-                            months: ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"],
-                            dowTitle: ["شنبه", "یکشنبه", "دوشنبه", "سه شنبه", "چهارشنبه", "پنج شنبه", "جمعه"],
-                            shortDowTitle: ["ش", "ی", "د", "س", "چ", "پ", "ج"],
-                            showGregorianDate: false,
-                            persianNumbers: true,
-                            formatDate: "YYYY/MM/DD",
-                            selectedBefore: false,
-                            selectedDate: "{{ $current_shamsi_date }}",
-                            startDate: "{{ $current_shamsi_date }}",
-                            endDate: "{{ $current_shamsi_year + 4 }}/12/29",
-                            minDate: "1400/01/01",
-                            theme: 'default',
-                            alwaysShow: false,
-                            onSelect: function () {
-                                setTimeout(function() {
-                                    var inputElement = document.getElementById('lab-payment-shamsi-date');
-                                    if (inputElement) {
-                                        var selectedDate = inputElement.value;
-                                        if (selectedDate && selectedDate.trim() !== '') {
-                                            var inputEvent = new Event('input', { bubbles: true, cancelable: true });
-                                            inputElement.dispatchEvent(inputEvent);
-                                            var changeEvent = new Event('change', { bubbles: true, cancelable: true });
-                                            inputElement.dispatchEvent(changeEvent);
-                                        }
-                                    }
-                                }, 100);
-                            }
-                        });
-                    }
-                }, 500);
-            });
-        </script>
-    @endif
 </div>

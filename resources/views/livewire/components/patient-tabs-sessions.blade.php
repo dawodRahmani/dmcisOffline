@@ -117,8 +117,7 @@
                                         @if($calendar_type === 'shamsi')
                                             <input type="text" id="shamsi-date-input" wire:model.live="appointmentDate" 
                                                    class="mt-1 block w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:ring-blue-500 focus:border-blue-500"
-                                                   placeholder="{{ $current_shamsi_date }}"
-                                                   value="{{ $current_shamsi_date }}">
+                                                   placeholder="{{ $current_shamsi_date }}">
                                         @else
                                             <input type="date" wire:model="appointmentDate"
                                                    class="mt-1 block w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:ring-blue-500 focus:border-blue-500">
@@ -203,7 +202,15 @@
                 
                 var input = shamsiJQuery("#shamsi-date-input");
                 var filterInput = shamsiJQuery("#filter-shamsi-date");
+                
+                // Also check for modal date pickers
+                var medicalHistoryInput = shamsiJQuery("#medical-history-shamsi-date");
+                var followUpInput = shamsiJQuery("#followup-shamsi-date");
+                var prescriptionInput = shamsiJQuery("#prescription-shamsi-date");
+                var xraysFilesInput = shamsiJQuery("#xrays-files-shamsi-date");
+                
                 console.log('Found input elements:', input.length, filterInput.length);
+                console.log('Found modal elements:', medicalHistoryInput.length, followUpInput.length, prescriptionInput.length, xraysFilesInput.length);
                 
                 // Initialize main date input
                 if (input.length && !input.hasClass('shamsi-initialized')) {
@@ -218,7 +225,7 @@
                             persianNumbers: true,
                             formatDate: "YYYY/MM/DD",
                             selectedBefore: false,
-                            selectedDate: "{{ $current_shamsi_date }}",
+                            selectedDate: null,
                             startDate: "{{ $current_shamsi_date }}",
                             endDate: "{{ $current_shamsi_year + 4 }}/12/29",
                             minDate: "{{ $current_shamsi_date }}",
@@ -328,6 +335,94 @@
                         console.error('Error initializing filter Persian datepicker:', error);
                     }
                 }
+                
+                // Initialize modal date pickers
+                var modalInputs = [
+                    { input: medicalHistoryInput, id: 'medical-history-shamsi-date', name: 'medical history' },
+                    { input: followUpInput, id: 'followup-shamsi-date', name: 'follow-up' },
+                    { input: prescriptionInput, id: 'prescription-shamsi-date', name: 'prescription' },
+                    { input: xraysFilesInput, id: 'xrays-files-shamsi-date', name: 'x-rays/files' }
+                ];
+                
+                modalInputs.forEach(function(item) {
+                    if (item.input.length && !item.input.hasClass('shamsi-initialized')) {
+                        console.log('Initializing Persian datepicker for', item.name, 'modal...');
+                        
+                        try {
+                            item.input.addClass('shamsi-initialized').persianDatepicker({
+                                months: ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"],
+                                dowTitle: ["شنبه", "یکشنبه", "دوشنبه", "سه شنبه", "چهارشنبه", "پنج شنبه", "جمعه"],
+                                shortDowTitle: ["ش", "ی", "د", "س", "چ", "پ", "ج"],
+                                showGregorianDate: false,
+                                persianNumbers: true,
+                                formatDate: "YYYY/MM/DD",
+                                selectedBefore: false,
+                                selectedDate: null,
+                                prevArrow: '◄',
+                                nextArrow: '►',
+                                theme: 'default',
+                                alwaysShow: false,
+                                cellWidth: 30,
+                                cellHeight: 25,
+                                fontSize: 13,
+                                isRTL: false,
+                                autoClose: true,
+                                modalMode: true,
+                                onSelect: function () { 
+                                    setTimeout(function() {
+                                        var inputElement = document.getElementById(item.id);
+                                        if (inputElement) {
+                                            var selectedDate = inputElement.value;
+                                            if (selectedDate && selectedDate.trim() !== '') {
+                                                try {
+                                                    var inputEvent = new Event('input', { 
+                                                        bubbles: true, 
+                                                        cancelable: true 
+                                                    });
+                                                    inputElement.dispatchEvent(inputEvent);
+                                                    
+                                                    var changeEvent = new Event('change', { 
+                                                        bubbles: true, 
+                                                        cancelable: true 
+                                                    });
+                                                    inputElement.dispatchEvent(changeEvent);
+                                                } catch (error) {
+                                                    console.error('Error dispatching DOM events for ' + item.name + ':', error);
+                                                }
+                                            }
+                                        }
+                                    }, 100);
+                                }
+                            });
+                            console.log('Persian datepicker initialized for', item.name, 'modal');
+                            
+                            // Add click event listener for debugging and manual triggering
+                            item.input.on('click focus', function(e) {
+                                console.log('🖱️ Click detected on', item.name, 'date input');
+                                console.log('Calendar container exists:', shamsiJQuery('.datepicker').length);
+                                
+                                // Manual trigger if calendar doesn't exist
+                                if (shamsiJQuery('.datepicker').length === 0) {
+                                    console.log('🔧 Manually triggering Persian datepicker for', item.name);
+                                    try {
+                                        // Force trigger the datepicker
+                                        item.input.persianDatepicker('show');
+                                    } catch (error) {
+                                        console.log('Manual trigger failed, trying alternative method');
+                                        // Alternative: reinitialize
+                                        item.input.removeClass('shamsi-initialized');
+                                        setTimeout(function() {
+                                            initializeShamsiDatePickers();
+                                        }, 100);
+                                    }
+                                }
+                            });
+                            
+                        } catch (error) {
+                            console.error('Error initializing Persian datepicker for', item.name, ':', error);
+                        }
+                    }
+                });
             }
             
             shamsiJQuery(document).ready(function($) {
@@ -351,9 +446,12 @@
                     mutations.forEach(function(mutation) {
                         if (mutation.type === 'childList') {
                             mutation.addedNodes.forEach(function(node) {
-                                if (node.nodeType === 1 && (node.matches('.fixed.inset-0') || node.querySelector('#shamsi-date-input'))) {
+                                if (node.nodeType === 1 && (node.matches('.fixed.inset-0') || node.querySelector('#shamsi-date-input') || node.querySelector('[id*="shamsi-date"]'))) {
                                     console.log('Modal detected, reinitializing date pickers...');
+                                    // Remove existing initialization to force reinit
+                                    shamsiJQuery('[id*="shamsi-date"]').removeClass('shamsi-initialized');
                                     setTimeout(initializeShamsiDatePickers, 300);
+                                    setTimeout(initializeShamsiDatePickers, 1000); // Double initialization for modals
                                 }
                             });
                         }

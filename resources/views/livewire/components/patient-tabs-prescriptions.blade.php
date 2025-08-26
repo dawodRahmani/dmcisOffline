@@ -9,7 +9,7 @@
             @forelse($prescriptions as $prescription)
                 <div class="p-4 flex flex-col sm:flex-row justify-between items-start">
                     <div class="w-full sm:w-auto">
-                        <p class="text-sm text-gray-500 dark:text-gray-400">{{ $prescription->date->format('Y-m-d') }}</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">{{ \App\Services\ShamsiDateConverter::formatForDisplay($prescription->date->format('Y-m-d'), $calendar_type) }}</p>
                         <p class="text-gray-800 dark:text-gray-200 mt-1">{{ \Illuminate\Support\Str::limit($prescription->instructions, 50) }}</p>
                     </div>
                     <button wire:click="downloadPdf({{ $prescription->id }})" class="mt-2 sm:mt-0 px-3 py-1 bg-green-600 text-white rounded text-sm self-start sm:self-center">{{ __('patient.download_pdf') }}</button>
@@ -25,11 +25,6 @@
             <div class="bg-white dark:bg-gray-800 rounded-lg overflow-hidden w-full max-w-2xl">
                 <form wire:submit.prevent="save">
                     <div class="p-4 space-y-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('patient.date') }}</label>
-                            <input type="date" wire:model="prescriptionDate" class="mt-1 block w-full border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
-                            @error('prescriptionDate') <span class="text-sm text-red-600">{{ $message }}</span> @enderror
-                        </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('patient.instructions') }}</label>
                             <textarea wire:model="instructions" class="mt-1 block w-full rounded-md border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white"></textarea>
@@ -59,3 +54,4 @@
         </div>
     @endif
 </div>
+

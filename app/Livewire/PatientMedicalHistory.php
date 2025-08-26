@@ -4,6 +4,8 @@ namespace App\Livewire;
 
 use App\Models\MedicalHistory;
 use App\Models\Patient;
+use App\Models\Setting;
+use App\Services\ShamsiDateConverter;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -34,7 +36,6 @@ class PatientMedicalHistory extends Component
     protected $rules = [
         'condition' => 'required|string|max:255',
         'description' => 'nullable|string',
-        'diagnosis_date' => 'required|date',
         'treatment' => 'nullable|string|max:255',
         'status' => 'required|string|in:active,resolved,chronic',
         'notes' => 'nullable|string',
@@ -48,8 +49,13 @@ class PatientMedicalHistory extends Component
 
     public function render()
     {
+        $calendar_type = Setting::first()->calendar_type ?? 'AD';
+        
         return view('livewire.components.patient-tabs-medical-history', [
             'medicalHistories' => $this->patient->medicalHistories()->latest()->paginate(10),
+            'calendar_type' => $calendar_type,
+            'current_shamsi_year' => ShamsiDateConverter::getCurrentShamsiYear(),
+            'current_shamsi_date' => ShamsiDateConverter::getCurrentShamsiDate(),
         ]);
     }
 
@@ -101,7 +107,7 @@ class PatientMedicalHistory extends Component
             $medicalHistory->update([
                 'condition' => $this->condition,
                 'description' => $this->description,
-                'diagnosis_date' => $this->diagnosis_date,
+                'diagnosis_date' => $this->diagnosis_date ?: now(), // Keep existing date if editing
                 'treatment' => $this->treatment,
                 'status' => $this->status,
                 'notes' => $this->notes,
@@ -110,7 +116,7 @@ class PatientMedicalHistory extends Component
             $this->patient->medicalHistories()->create([
                 'condition' => $this->condition,
                 'description' => $this->description,
-                'diagnosis_date' => $this->diagnosis_date,
+                'diagnosis_date' => now(), // Auto-set current date for new records
                 'treatment' => $this->treatment,
                 'status' => $this->status,
                 'notes' => $this->notes,

@@ -4,4 +4,5 @@
    
 @livewire('patient-show', ['patient' => $patient])
 
+
 @endsection

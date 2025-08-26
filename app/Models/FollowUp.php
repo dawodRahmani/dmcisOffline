@@ -11,7 +11,7 @@ class FollowUp extends Model
 
     protected $fillable = [
         'patient_id',
-        'dentist_id',
+        'doctor_id',
         'appointment_id',
         'follow_up_date',
         'follow_up_time',
@@ -32,7 +32,7 @@ class FollowUp extends Model
 
     public function dentist()
     {
-        return $this->belongsTo(User::class, 'dentist_id');
+        return $this->belongsTo(User::class, 'doctor_id');
     }
 
     public function appointment()

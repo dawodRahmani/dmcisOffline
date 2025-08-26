@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'services_management' => 'مدیریت خدمات',
+    'services_management' => 'اداره خدمات',
     'add_service' => 'افزودن خدمت',
     'search_services' => 'جستجوی خدمات...',
     'code' => 'کد',

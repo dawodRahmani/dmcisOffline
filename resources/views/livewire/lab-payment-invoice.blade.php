@@ -99,25 +99,4 @@
         </div>
     @endif
 
-    <!-- Payment Instructions -->
-    <div class="section">
-        <div class="section-header">
-            {{ __('Payment Information') }}
-        </div>
-        <div class="section-content">
-            <div style="font-size: 10px; color: #718096; line-height: 1.6;">
-                <p><strong>{{ __('Lab Services') }}:</strong> {{ __('All laboratory services as ordered') }}</p>
-                <p><strong>{{ __('Payment Methods') }}:</strong> {{ __('Cash, Bank Transfer, Credit Card') }}</p>
-                <p><strong>{{ __('Important') }}:</strong> {{ __('Please keep this invoice for your records.') }}</p>
-                
-                @if($payment->order->balance_due > 0)
-                    <div style="margin-top: 15px; padding: 10px; background: #fef5e7; border: 1px solid #f6ad55; border-radius: 5px;">
-                        <strong style="color: #744210;">{{ __('Outstanding Balance') }}:</strong>
-                        {{ __('Please settle the remaining balance of AFG') }} {{ number_format($payment->order->balance_due, 2) }} {{ __('for the laboratory services.') }}
-                    </div>
-                @endif
-            </div>
-        </div>
-    </div>
-
 </x-report-layout>

@@ -34,6 +34,7 @@ return [
     'cancel' => 'Cancel',
     'at' => 'at',
     'upcoming_appointments_24h' => 'Upcoming Appointments (24h)',
+    'refresh' => 'Refresh',
     'appointment_reminders' => 'Appointment Reminders',
     'no_appointments_in_next_24_hours' => 'No appointments in next 24 hours',
     'view_all_reminders' => 'View all reminders',

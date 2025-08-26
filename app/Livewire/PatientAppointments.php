@@ -153,6 +153,16 @@ class PatientAppointments extends Component
             $this->sendAppointmentNotifications($appointment);
 
             DB::commit();
+
+            // Dispatch browser event for real-time updates
+            $this->dispatch('appointment-created', [
+                'appointment_id' => $appointment->id,
+                'patient_name' => $appointment->patient->full_name,
+                'dentist_name' => $appointment->dentist->name,
+                'date' => $appointmentDate,
+                'time' => $this->appointmentTime,
+            ]);
+
             session()->flash('message', __('appointment.success_create'));
             $this->reset(['appointmentDate', 'appointmentTime', 'dentistId', 'status', 'dentistSearch', 'selectedDentistName']);
             $this->closeModal();
@@ -318,7 +328,7 @@ class PatientAppointments extends Component
             }
 
             $admins = User::whereHas('roles', function ($query) {
-                $query->where('name', 'Admin');
+                $query->whereIn('name', ['admin', 'super_admin']);
             })->get();
 
             if ($admins->count() > 0) {
@@ -326,7 +336,7 @@ class PatientAppointments extends Component
             }
 
             $receptionists = User::whereHas('roles', function ($query) {
-                $query->where('name', 'Receptionist');
+                $query->where('name', 'receptionist');
             })->get();
 
             if ($receptionists->count() > 0) {

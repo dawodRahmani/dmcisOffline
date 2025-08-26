@@ -21,10 +21,6 @@ class LabOrderPayments extends Component
 
     public $amount;
 
-    public $payment_method;
-
-    public $reference_number;
-
     public $notes;
 
     public $isModalOpen = false;
@@ -34,13 +30,6 @@ class LabOrderPayments extends Component
         abort_unless(auth()->user()->can('lab.orders.view'), 403);
         $this->lab = $lab;
         $this->order = $order->load('payments');
-
-        $calendar_type = Setting::first()->calendar_type ?? 'AD';
-        if ($calendar_type === 'shamsi') {
-            $this->payment_date = ShamsiDateConverter::getCurrentShamsiDate();
-        } else {
-            $this->payment_date = now()->format('Y-m-d');
-        }
     }
 
     protected function rules()
@@ -48,10 +37,7 @@ class LabOrderPayments extends Component
         $maxAmount = $this->order->balance_due;
 
         return [
-            'payment_date' => 'required|date',
             'amount' => "required|numeric|min:0.01|max:$maxAmount",
-            'payment_method' => 'nullable|string|max:255',
-            'reference_number' => 'nullable|string|max:255',
             'notes' => 'nullable|string',
         ];
     }
@@ -72,14 +58,7 @@ class LabOrderPayments extends Component
             return;
         }
 
-        $this->reset(['amount', 'payment_method', 'reference_number', 'notes']);
-
-        $calendar_type = Setting::first()->calendar_type ?? 'AD';
-        if ($calendar_type === 'shamsi') {
-            $this->payment_date = ShamsiDateConverter::getCurrentShamsiDate();
-        } else {
-            $this->payment_date = now()->format('Y-m-d');
-        }
+        $this->reset(['amount', 'notes']);
 
         $this->isModalOpen = true;
     }
@@ -88,11 +67,12 @@ class LabOrderPayments extends Component
     {
         $this->validate();
 
+        // Always use today's date
         $calendar_type = Setting::first()->calendar_type ?? 'AD';
-        $payment_date = $this->payment_date;
-
         if ($calendar_type === 'shamsi') {
-            $payment_date = ShamsiDateConverter::toGregorian($this->payment_date);
+            $payment_date = ShamsiDateConverter::toGregorian(ShamsiDateConverter::getCurrentShamsiDate());
+        } else {
+            $payment_date = now()->format('Y-m-d');
         }
 
         LabPayment::create([
@@ -100,8 +80,8 @@ class LabOrderPayments extends Component
             'lab_order_id' => $this->order->id,
             'payment_date' => $payment_date,
             'amount' => $this->amount,
-            'payment_method' => $this->payment_method,
-            'reference_number' => $this->reference_number,
+            'payment_method' => 'Cash', // Default payment method
+            'reference_number' => null,
             'notes' => $this->notes,
             'created_by' => Auth::id(),
         ]);

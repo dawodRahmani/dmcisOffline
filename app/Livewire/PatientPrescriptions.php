@@ -4,7 +4,9 @@ namespace App\Livewire;
 
 use App\Models\Patient;
 use App\Models\Prescription;
+use App\Models\Setting;
 use App\Services\PersianPdfService;
+use App\Services\ShamsiDateConverter;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -14,14 +16,11 @@ class PatientPrescriptions extends Component
 
     public $showModal = false;
 
-    public $prescriptionDate;
-
     public $instructions;
 
     public $items = [];
 
     protected $rules = [
-        'prescriptionDate' => 'required|date',
         'instructions' => 'nullable|string',
         'items.*.medicine_name' => 'required|string|max:255',
         'items.*.dosage' => 'required|string|max:255',
@@ -34,7 +33,6 @@ class PatientPrescriptions extends Component
     {
         abort_unless(auth()->user()->can('prescription.view'), 403);
         $this->patient = $patient;
-        $this->prescriptionDate = now()->format('Y-m-d');
         $this->items = [
             ['medicine_name' => '', 'dosage' => '', 'frequency' => '', 'duration' => '', 'note' => ''],
         ];
@@ -43,7 +41,6 @@ class PatientPrescriptions extends Component
     public function openModal()
     {
         $this->resetValidation();
-        $this->prescriptionDate = now()->format('Y-m-d');
         $this->instructions = '';
         $this->items = [
             ['medicine_name' => '', 'dosage' => '', 'frequency' => '', 'duration' => '', 'note' => ''],
@@ -74,7 +71,7 @@ class PatientPrescriptions extends Component
         $prescription = Prescription::create([
             'patient_id' => $this->patient->id,
             'doctor_id' => Auth::id(),
-            'date' => $this->prescriptionDate,
+            'date' => now(),
             'instructions' => $this->instructions,
         ]);
 
@@ -105,8 +102,13 @@ class PatientPrescriptions extends Component
 
     public function render()
     {
+        $calendar_type = Setting::first()->calendar_type ?? 'AD';
+        
         return view('livewire.components.patient-tabs-prescriptions', [
             'prescriptions' => $this->patient->prescriptions()->latest()->get(),
+            'calendar_type' => $calendar_type,
+            'current_shamsi_year' => ShamsiDateConverter::getCurrentShamsiYear(),
+            'current_shamsi_date' => ShamsiDateConverter::getCurrentShamsiDate(),
         ]);
     }
 }

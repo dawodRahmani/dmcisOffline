@@ -10,10 +10,10 @@
         <div id="notifMenu" class="absolute ltr:right-0 rtl:left-0 mt-2 w-72 sm:w-80 bg-white dark:bg-gray-800 text-black dark:text-gray-200 rounded shadow-lg hidden z-50 ring-1 ring-black ring-opacity-5 dark:ring-gray-700">
             <div class="px-4 py-2 bg-gray-50 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600">
                 <div class="flex justify-between items-center">
-                    <h3 class="font-semibold text-sm">{{ __('Notifications') }}</h3>
+                    <h3 class="font-semibold text-sm">{{ __('notifications.Notifications') }}</h3>
                     @if($unreadCount > 0)
                         <button wire:click="markAllAsRead" class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 text-xs">
-                            {{ __('Mark all read') }}
+                            {{ __('notifications.Mark all read') }}
                         </button>
                     @endif
                 </div>
@@ -26,7 +26,7 @@
                                 <p class="text-gray-900 dark:text-gray-100 font-medium">{{ $notification['data']['message'] ?? '' }}</p>
                                 @if(isset($notification['data']['date']) && isset($notification['data']['time']))
                                     <p class="text-gray-500 dark:text-gray-400 text-xs mt-1">
-                                        📅 {{ \App\Services\ShamsiDateConverter::formatForDisplay($notification['data']['date']) }} at {{ \Carbon\Carbon::parse($notification['data']['time'])->format('g:i A') }}
+                                        📅 {{ \App\Services\ShamsiDateConverter::formatForDisplay(\Carbon\Carbon::parse($notification['data']['date'])->format('Y-m-d'), $calendar_type) }} at {{ \Carbon\Carbon::parse($notification['data']['time'])->format('g:i A') }}
                                     </p>
                                 @endif
                                 <p class="text-gray-400 dark:text-gray-500 text-xs mt-1">
@@ -41,13 +41,13 @@
                 @empty
                     <div class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
                         <div class="text-2xl mb-2">🔔</div>
-                        <p>{{ __('No new notifications') }}</p>
+                        <p>{{ __('notifications.No new notifications') }}</p>
                     </div>
                 @endforelse
             </div>
             <div class="px-4 py-2 bg-gray-50 dark:bg-gray-700 border-t border-gray-200 dark:border-gray-600 text-center">
                 <a href="{{ route('notifications.index') }}" class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 text-xs">
-                    {{ __('View all notifications') }}
+                    {{ __('notifications.View all notifications') }}
                     @if($unreadCount > 10)
                         ({{ $unreadCount - 10 }} more)
                     @endif
@@ -57,27 +57,29 @@
     </div>
 </div>
 
-@script
+@push('scripts')
 <script>
-    // Request browser notification permission
-    if ('Notification' in window && Notification.permission === 'default') {
-        Notification.requestPermission();
-    }
-
-    // Listen for browser notification events
-    $wire.on('show-browser-notification', (event) => {
-        if ('Notification' in window && Notification.permission === 'granted') {
-            new Notification(event.title, {
-                body: event.body,
-                icon: event.icon,
-                tag: 'appointment-notification'
-            });
+    document.addEventListener('DOMContentLoaded', function() {
+        // Request browser notification permission
+        if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission();
         }
-    });
 
-    // Auto-refresh notifications every 30 seconds as fallback
-    setInterval(() => {
-        $wire.call('loadNotifications');
-    }, 30000);
+        // Listen for browser notification events
+        Livewire.on('show-browser-notification', (event) => {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification(event[0].title, {
+                    body: event[0].body,
+                    icon: event[0].icon,
+                    tag: 'appointment-notification'
+                });
+            }
+        });
+
+        // Auto-refresh notifications every 30 seconds as fallback
+        setInterval(() => {
+            Livewire.find('{{ $this->getId() }}').call('loadNotifications');
+        }, 30000);
+    });
 </script>
-@endscript
+@endpush

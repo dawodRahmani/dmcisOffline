@@ -23,7 +23,7 @@
                     @endif
                     <div class="space-y-2">
                         <h4 class="text-md font-semibold text-gray-800 dark:text-gray-200">{{ $file->title }}</h4>
-                        <p class="text-sm text-gray-600 dark:text-gray-400">{{ __('patient.date') }}: {{ $file->date->format('Y-m-d') }}</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">{{ __('patient.date') }}: {{ \App\Services\ShamsiDateConverter::formatForDisplay($file->date->format('Y-m-d'), $calendar_type) }}</p>
                         <div class="flex justify-between items-center">
                             <span class="text-sm text-gray-500 dark:text-gray-400">{{ $file->uploaded_by }}</span>
                             <div class="flex space-x-2">
@@ -97,12 +97,6 @@
                                 <textarea wire:model="description" id="description" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"></textarea>
                                 @error('description') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                             </div>
-
-                            <div>
-                                <label for="date" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Date</label>
-                                <input type="date" wire:model="date" id="date" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
-                                @error('date') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-                            </div>
                         </div>
 
                         <div class="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">
@@ -119,3 +113,4 @@
         </div>
     </div>
 </div>
+

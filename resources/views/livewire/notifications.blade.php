@@ -71,7 +71,7 @@
                             @if(isset($notification->data['date']) && isset($notification->data['time']))
                                 <div class="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
                                     <span class="flex items-center gap-1">
-                                        📅 {{ \App\Services\ShamsiDateConverter::formatForDisplay($notification->data['date'], $calendar_type) }}
+                                        📅 {{ \App\Services\ShamsiDateConverter::formatForDisplay(\Carbon\Carbon::parse($notification->data['date'])->format('Y-m-d'), $calendar_type) }}
                                     </span>
                                     <span class="flex items-center gap-1">
                                         🕒 {{ \Carbon\Carbon::parse($notification->data['time'])->format('g:i A') }}

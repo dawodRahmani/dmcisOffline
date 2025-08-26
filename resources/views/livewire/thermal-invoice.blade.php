@@ -3,57 +3,60 @@
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-    <title>{{ __('Thermal Invoice') }}</title>
+    <title>{{ __('payment.Thermal Invoice') }}</title>
     <style>
         body {
             font-family: "Arial", "DejaVu Sans", "Tahoma", sans-serif;
-            font-size: 9px;
+            font-size: 10px;
             color: #000;
             margin: 0;
             padding: 0;
             width: 280px;
+            max-width: 280px;
             direction: {{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }};
+            line-height: 1.3;
         }
         
         .container {
             width: 100%;
-            padding: 8px;
+            padding: 10px;
             box-sizing: border-box;
         }
         
         .header {
             text-align: center;
-            margin-bottom: 15px;
+            margin-bottom: 20px;
             border-bottom: 2px solid #000;
-            padding-bottom: 8px;
+            padding-bottom: 10px;
         }
         
         .clinic-name {
-            font-size: 12px;
+            font-size: 14px;
             font-weight: bold;
-            margin-bottom: 5px;
+            margin-bottom: 8px;
             text-transform: uppercase;
+            letter-spacing: 1px;
         }
         
         .clinic-info {
-            font-size: 8px;
-            line-height: 1.3;
-            margin-bottom: 3px;
+            font-size: 9px;
+            line-height: 1.4;
+            margin-bottom: 4px;
         }
         
         .invoice-title {
-            font-size: 11px;
+            font-size: 13px;
             font-weight: bold;
             text-align: center;
-            margin: 10px 0;
-            padding: 5px;
-            border: 1px solid #000;
+            margin: 15px 0;
+            padding: 8px;
+            border: 2px solid #000;
             background: #f0f0f0;
         }
         
         .patient-info {
-            margin: 10px 0;
-            padding: 5px 0;
+            margin: 15px 0;
+            padding: 10px 0;
             border-top: 1px dashed #000;
             border-bottom: 1px dashed #000;
         }
@@ -61,8 +64,8 @@
         .info-line {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 3px;
-            font-size: 8px;
+            margin-bottom: 5px;
+            font-size: 9px;
         }
         
         .info-label {
@@ -70,22 +73,27 @@
         }
         
         .payment-details {
-            margin: 10px 0;
+            margin: 15px 0;
+            padding: 10px 0;
+            border-top: 1px solid #333;
+            border-bottom: 1px solid #333;
         }
         
         .item {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 5px;
-            font-size: 9px;
+            margin-bottom: 8px;
+            font-size: 10px;
+            padding: 2px 0;
         }
         
         .item.total {
             font-weight: bold;
-            font-size: 10px;
-            padding-top: 5px;
-            border-top: 1px solid #000;
-            margin-top: 8px;
+            font-size: 11px;
+            padding: 8px 0;
+            border-top: 2px solid #000;
+            margin-top: 10px;
+            background: #f5f5f5;
         }
         
         .amount {
@@ -104,29 +112,45 @@
         
         .footer {
             text-align: center;
-            margin-top: 15px;
-            padding-top: 8px;
+            margin-top: 20px;
+            padding: 15px 0;
             border-top: 2px solid #000;
-            font-size: 8px;
+            font-size: 9px;
+            background: #f9f9f9;
         }
         
         .thank-you {
             font-weight: bold;
-            margin-bottom: 5px;
+            margin-bottom: 8px;
+            font-size: 11px;
         }
         
         .status {
             text-align: center;
-            margin: 10px 0;
-            padding: 5px;
-            border: 1px solid #000;
+            margin: 15px 0;
+            padding: 10px;
+            border: 2px solid #000;
             font-weight: bold;
-            font-size: 9px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
         
-        .status.paid { background: #e6ffe6; }
-        .status.partial { background: #fff3e6; }
-        .status.unpaid { background: #ffe6e6; }
+        .status.paid { 
+            background: #e6ffe6; 
+            color: #006600;
+            border-color: #006600;
+        }
+        .status.partial { 
+            background: #fff3e6; 
+            color: #cc6600;
+            border-color: #cc6600;
+        }
+        .status.unpaid { 
+            background: #ffe6e6; 
+            color: #cc0000;
+            border-color: #cc0000;
+        }
         
         /* RTL specific styles for thermal */
         [dir="rtl"] .item,
@@ -135,8 +159,22 @@
         }
         
         @media print {
-            body { width: 280px; }
-            .container { padding: 5px; }
+            body { 
+                width: 280px !important; 
+                max-width: 280px !important;
+                font-size: 8px !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .container { 
+                padding: 5px !important; 
+                width: 100% !important;
+                box-sizing: border-box !important;
+            }
+            .header, .invoice-title, .patient-info, .payment-details, 
+            .status, .footer { 
+                break-inside: avoid !important; 
+            }
         }
     </style>
 </head>
@@ -150,7 +188,7 @@
         <div class="header">
             <div class="clinic-name">{{ $setting->clinic_name ?? config('app.name') }}</div>
             <div class="clinic-info">{{ $setting->clinic_address ?? '' }}</div>
-            <div class="clinic-info">{{ __('Phone') }}: {{ $setting->phone_number ?? '' }}</div>
+            <div class="clinic-info">{{ __('payment.Phone') }}: {{ $setting->phone_number ?? '' }}</div>
             @if($setting && $setting->email)
                 <div class="clinic-info">{{ $setting->email }}</div>
             @endif
@@ -158,21 +196,21 @@
 
         <!-- Invoice Title -->
         <div class="invoice-title">
-            {{ __('PAYMENT INVOICE') }} #{{ $payment->id }}
+            {{ __('payment.PAYMENT INVOICE') }} #{{ $payment->id }}
         </div>
 
         <!-- Patient Information -->
         <div class="patient-info">
             <div class="info-line">
-                <span class="info-label">{{ __('Patient') }}:</span>
+                <span class="info-label">{{ __('payment.Patient') }}:</span>
                 <span>{{ $payment->treatmentPlan->patient->full_name ?? 'Unknown' }}</span>
             </div>
             <div class="info-line">
-                <span class="info-label">{{ __('Date') }}:</span>
+                <span class="info-label">{{ __('payment.Date') }}:</span>
                 <span>{{ is_string($payment->created_at) ? $payment->created_at : ($payment->created_at ? $payment->created_at->format('Y-m-d H:i') : 'N/A') }}</span>
             </div>
             <div class="info-line">
-                <span class="info-label">{{ __('Patient Code') }}:</span>
+                <span class="info-label">{{ __('payment.Patient Code') }}:</span>
                 <span>{{ $payment->treatmentPlan->patient->patient_code ?? 'N/A' }}</span>
             </div>
         </div>
@@ -180,15 +218,15 @@
         <!-- Payment Details -->
         <div class="payment-details">
             <div class="item">
-                <span>{{ __('Total Treatment') }}:</span>
+                <span>{{ __('payment.Total Treatment') }}:</span>
                 <span class="amount amount-positive">AFG {{ number_format((float)($payment->total_amount ?? 0), 2) }}</span>
             </div>
             <div class="item">
-                <span>{{ __('Amount Paid') }}:</span>
+                <span>{{ __('payment.Amount Paid') }}:</span>
                 <span class="amount amount-positive">AFG {{ number_format((float)($payment->paid_amount ?? 0), 2) }}</span>
             </div>
             <div class="item total">
-                <span>{{ __('Remaining Balance') }}:</span>
+                <span>{{ __('payment.Remaining Balance') }}:</span>
                 <span class="amount {{ ($payment->remaining_amount ?? 0) > 0 ? 'amount-negative' : 'amount-positive' }}">
                     AFG {{ number_format((float)($payment->remaining_amount ?? 0), 2) }}
                 </span>
@@ -198,29 +236,29 @@
         <!-- Payment Status -->
         <div class="status {{ ($payment->remaining_amount ?? 0) <= 0 ? 'paid' : (($payment->paid_amount ?? 0) > 0 ? 'partial' : 'unpaid') }}">
             @if(($payment->remaining_amount ?? 0) <= 0)
-                {{ __('PAID IN FULL') }}
+                {{ __('payment.PAID IN FULL') }}
             @elseif(($payment->paid_amount ?? 0) > 0)
-                {{ __('PARTIALLY PAID') }}
+                {{ __('payment.PARTIALLY PAID') }}
             @else
-                {{ __('UNPAID') }}
+                {{ __('payment.UNPAID') }}
             @endif
         </div>
 
         <div class="separator">
-            ================================
+            ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
         </div>
 
         <!-- Footer -->
         <div class="footer">
-            <div class="thank-you">{{ __('Thank you for your trust!') }}</div>
-            <div>{{ __('Keep this receipt for your records') }}</div>
+            <div class="thank-you">{{ __('payment.Thank you for your trust!') }}</div>
+            <div>{{ __('payment.Keep this receipt for your records') }}</div>
             <div style="margin-top: 8px; font-size: 7px;">
-                {{ __('Generated') }}: {{ now()->format('Y-m-d H:i:s') }}
+                {{ __('payment.Generated') }}: {{ now()->format('Y-m-d H:i:s') }}
             </div>
         </div>
 
         <div class="separator">
-            ================================
+            ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬
         </div>
     </div>
 </body>

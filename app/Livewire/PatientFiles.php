@@ -4,6 +4,8 @@ namespace App\Livewire;
 
 use App\Models\Patient;
 use App\Models\PatientFile;
+use App\Models\Setting;
+use App\Services\ShamsiDateConverter;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
@@ -26,8 +28,6 @@ class PatientFiles extends Component
 
     public $description;
 
-    public $date;
-
     public $selectedFile;
 
     public $editMode = false;
@@ -37,7 +37,6 @@ class PatientFiles extends Component
         'file_type' => 'required|string',
         'file' => 'required|file|max:10240', // 10MB max
         'description' => 'nullable|string',
-        'date' => 'required|date',
     ];
 
     public function mount($patient)
@@ -57,7 +56,6 @@ class PatientFiles extends Component
             $this->title = $this->selectedFile->title;
             $this->file_type = $this->selectedFile->file_type;
             $this->description = $this->selectedFile->description;
-            $this->date = $this->selectedFile->date->format('Y-m-d');
             $this->editMode = true;
             $this->modalTitle = 'Edit File';
         } else {
@@ -76,7 +74,7 @@ class PatientFiles extends Component
 
     public function resetForm()
     {
-        $this->reset(['title', 'file_type', 'file', 'description', 'date', 'selectedFile']);
+        $this->reset(['title', 'file_type', 'file', 'description', 'selectedFile']);
     }
 
     public function save()
@@ -92,7 +90,7 @@ class PatientFiles extends Component
                 'file_path' => $filePath,
                 'file_name' => $this->file->getClientOriginalName(),
                 'description' => $this->description,
-                'date' => $this->date,
+                'date' => $this->date ?: $this->selectedFile->date,
             ]);
         } else {
             PatientFile::create([
@@ -102,7 +100,7 @@ class PatientFiles extends Component
                 'file_path' => $filePath,
                 'file_name' => $this->file->getClientOriginalName(),
                 'description' => $this->description,
-                'date' => $this->date,
+                'date' => now(),
                 // 'uploaded_by' => auth()->user()->name,
             ]);
         }
@@ -126,9 +124,14 @@ class PatientFiles extends Component
         $files = PatientFile::where('patient_id', $this->patient->id)
             ->latest()
             ->paginate(6);
+            
+        $calendar_type = Setting::first()->calendar_type ?? 'AD';
 
         return view('livewire.components.patient-tabs-xrays-files', [
             'files' => $files,
+            'calendar_type' => $calendar_type,
+            'current_shamsi_year' => ShamsiDateConverter::getCurrentShamsiYear(),
+            'current_shamsi_date' => ShamsiDateConverter::getCurrentShamsiDate(),
         ]);
     }
 }

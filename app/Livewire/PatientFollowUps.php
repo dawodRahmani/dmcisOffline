@@ -3,7 +3,9 @@
 namespace App\Livewire;
 
 use App\Models\FollowUp;
+use App\Models\Setting;
 use App\Models\User;
+use App\Services\ShamsiDateConverter;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -39,7 +41,6 @@ class PatientFollowUps extends Component
     public $showDentistDropdown = false;
 
     protected $rules = [
-        'followUpDate' => 'required|date',
         'followUpTime' => 'required',
         'dentistId' => 'required|exists:users,id',
         'status' => 'required|in:scheduled,completed,cancelled',
@@ -81,9 +82,9 @@ class PatientFollowUps extends Component
 
         FollowUp::create([
             'patient_id' => $this->patientId,
-            'dentist_id' => $this->dentistId,
+            'doctor_id' => $this->dentistId,
             'appointment_id' => $this->appointmentId,
-            'follow_up_date' => $this->followUpDate,
+            'follow_up_date' => now(), // Auto-set current date
             'follow_up_time' => $this->followUpTime,
             'status' => $this->status,
             'notes' => $this->notes,
@@ -139,9 +140,14 @@ class PatientFollowUps extends Component
 
     public function render()
     {
+        $calendar_type = Setting::first()->calendar_type ?? 'AD';
+        
         return view('livewire.components.patient-tabs-follow-up', [
             'followUps' => $this->followUps,
             'dentists' => $this->dentists,
+            'calendar_type' => $calendar_type,
+            'current_shamsi_year' => ShamsiDateConverter::getCurrentShamsiYear(),
+            'current_shamsi_date' => ShamsiDateConverter::getCurrentShamsiDate(),
         ]);
     }
 }

@@ -37,7 +37,7 @@
                         <div class="flex-shrink-0">
                             <div class="w-12 h-12 bg-blue-100 dark:bg-blue-800 rounded-full flex items-center justify-center">
                                 <span class="text-blue-600 dark:text-blue-400 font-semibold">
-                                    {{ $followUp->follow_up_date->format('d') }}
+                                    {{ $calendar_type === 'shamsi' ? \App\Services\ShamsiDateConverter::formatForDisplay($followUp->follow_up_date->format('Y-m-d'), $calendar_type) : $followUp->follow_up_date->format('d') }}
                                 </span>
                             </div>
                         </div>
@@ -100,12 +100,6 @@
                             </div>
                             
                             <div class="space-y-4">
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('patient.date') }}</label>
-                                    <input type="date" wire:model="followUpDate"
-                                           class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:ring-blue-500 focus:border-blue-500">
-                                    @error('followUpDate') <span class="text-sm text-red-600">{{ $message }}</span> @enderror
-                                </div>
 
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('patient.time') }}</label>
@@ -162,3 +156,4 @@
         </div>
     @endif
 </div>
+

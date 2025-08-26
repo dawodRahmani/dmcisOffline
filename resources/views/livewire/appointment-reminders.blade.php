@@ -22,10 +22,10 @@
                         <div class="flex justify-between items-start">
                             <div class="flex-1">
                                 <p class="text-gray-900 dark:text-gray-100 font-medium">
-                                    {{ $appointment->patient->full_name ?? 'Unknown Patient' }}
+                                    {{ $appointment->patient->full_name ?? __('notifications.Unknown Patient') }}
                                 </p>
                                 <p class="text-gray-600 dark:text-gray-400 text-xs">
-                                    Dr. {{ $appointment->dentist->name ?? 'Unknown Doctor' }}
+                                    Dr. {{ $appointment->dentist->name ?? __('notifications.Unknown Doctor') }}
                                 </p>
                                 <p class="text-gray-500 dark:text-gray-400 text-xs mt-1">
                                     📅 {{ \App\Services\ShamsiDateConverter::formatForDisplay($appointment->appointment_date) }} 
@@ -38,7 +38,7 @@
                             <div class="flex flex-col gap-1 ml-2">
                                 <a href="{{ route('patients.show', $appointment->patient_id) }}" 
                                    class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 text-xs">
-                                    View
+                                    {{ __('notifications.View') }}
                                 </a>
                             </div>
                         </div>
@@ -145,10 +145,10 @@
                                     </div>
                                     <div class="flex-1 min-w-0">
                                         <p class="text-sm font-medium text-gray-900 dark:text-gray-200">
-                                            {{ $appointment->patient->full_name ?? 'Unknown Patient' }}
+                                            {{ $appointment->patient->full_name ?? __('notifications.Unknown Patient') }}
                                         </p>
                                         <p class="text-sm text-gray-500 dark:text-gray-400">
-                                            Dr. {{ $appointment->dentist->name ?? 'Unknown Doctor' }}
+                                            Dr. {{ $appointment->dentist->name ?? __('notifications.Unknown Doctor') }}
                                         </p>
                                     </div>
                                 </div>

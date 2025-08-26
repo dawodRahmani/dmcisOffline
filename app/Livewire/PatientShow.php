@@ -3,8 +3,10 @@
 namespace App\Livewire;
 
 use App\Models\Patient;
+use App\Models\Setting;
 use App\Models\Treatement_plan;
 use App\Services\PersianPdfService;
+use App\Services\ShamsiDateConverter;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
@@ -204,10 +206,15 @@ class PatientShow extends Component
 
     public function render()
     {
+        $calendar_type = Setting::first()->calendar_type ?? 'AD';
+        
         return view('livewire.patient-show', [
             'patient' => $this->patient,
             'activeTab' => $this->activeTab,
             'tabs' => $this->tabs,
+            'calendar_type' => $calendar_type,
+            'current_shamsi_year' => ShamsiDateConverter::getCurrentShamsiYear(),
+            'current_shamsi_date' => ShamsiDateConverter::getCurrentShamsiDate(),
         ]);
     }
 }

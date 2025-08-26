@@ -33,4 +33,9 @@ return [
     'at' => 'په',
     'filter_by_date' => 'د نېټې له مخې فلټر',
     'new_appointment_notification' => 'نوی وخت ټاکل شو: :patient د :doctor ډاکټر سره په :date په :time وخت',
+    'upcoming_appointments_24h' => 'په راتلونکو ۲۴ ساعتونو کې وختونه',
+    'refresh' => 'تازه کول',
+    'no_appointments_in_next_24_hours' => 'په راتلونکو ۲۴ ساعتونو کې هیچ وخت نشته',
+    'view_all_reminders' => 'ټول یادونه وګورئ',
+    'appointment_reminders' => 'د وخت یادونه',
 ];

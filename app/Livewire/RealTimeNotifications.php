@@ -2,6 +2,8 @@
 
 namespace App\Livewire;
 
+use App\Models\Setting;
+use App\Services\ShamsiDateConverter;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -39,7 +41,6 @@ class RealTimeNotifications extends Component
     public function refreshNotifications($data)
     {
         // Reload notifications when a new appointment is created
-        sleep(1); // Small delay to ensure notification is saved to database
         $this->loadNotifications();
 
         // Show browser notification
@@ -67,6 +68,10 @@ class RealTimeNotifications extends Component
 
     public function render()
     {
-        return view('livewire.real-time-notifications');
+        $calendar_type = Setting::first()->calendar_type ?? 'AD';
+        
+        return view('livewire.real-time-notifications', [
+            'calendar_type' => $calendar_type,
+        ]);
     }
 }

@@ -53,12 +53,12 @@
                      tabindex="-1">
                      
                     <a href="{{ route('profile') }}" class="block ltr:text-left rtl:text-right px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700" role="menuitem" tabindex="-1">
-                        Account settings
+                        {{ __('notifications.Account settings') }}
                     </a>
                     <form method="POST" action="{{ route('logout') }}" role="none">
                         @csrf
                         <button type="submit" class="block w-full ltr:text-left rtl:text-right px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700" role="menuitem" tabindex="-1">
-                            Sign out
+                            {{ __('notifications.Sign out') }}
                         </button>
                     </form>
                 </div>
