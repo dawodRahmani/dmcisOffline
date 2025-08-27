@@ -17,6 +17,7 @@
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.10.1",
         "livewire/livewire": "^3.0",
+        "morilog/jalali": "*",
         "mpdf/mpdf": "*",
         "spatie/laravel-backup": "^9.3",
         "spatie/laravel-permission": "^6.20"

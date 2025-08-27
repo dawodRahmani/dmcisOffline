@@ -178,68 +178,180 @@ class Settings extends Component
 
     public function deleteStorageLink()
     {
+        // Prevent session invalidation by wrapping in try-catch and avoiding fatal errors
+        $originalErrorReporting = error_reporting();
+        error_reporting(E_ERROR | E_PARSE); // Only report fatal errors during this operation
+        
         try {
             $linkPath = public_path('storage');
+            $linkExists = file_exists($linkPath);
+            
+            \Log::info('Storage link deletion attempt', [
+                'path' => $linkPath,
+                'exists' => $linkExists,
+                'is_link' => $linkExists ? is_link($linkPath) : false,
+                'is_dir' => $linkExists ? is_dir($linkPath) : false,
+                'is_readable' => $linkExists ? is_readable($linkPath) : false,
+                'is_writable' => $linkExists ? is_writable($linkPath) : false,
+                'user' => function_exists('get_current_user') ? get_current_user() : 'unknown',
+            ]);
 
-            if (file_exists($linkPath)) {
+            if (!$linkExists) {
+                session()->flash('message', 'Storage link does not exist or was already deleted.');
+                return;
+            }
+
+            $deleted = false;
+            $errorMessage = '';
+            $skipDeletion = false;
+
+            // Pre-check: If it's not writable and we can't change permissions, skip deletion
+            if (is_dir($linkPath) && !is_writable($linkPath)) {
+                $canChangePerms = @chmod($linkPath, 0755);
+                if (!$canChangePerms || !is_writable($linkPath)) {
+                    $skipDeletion = true;
+                    $errorMessage = 'Directory is not writable and permissions cannot be changed. Contact your hosting provider.';
+                }
+            }
+
+            if (!$skipDeletion) {
                 if (PHP_OS_FAMILY === 'Windows') {
-                    // On Windows, use system command to remove directory junction
-                    $windowsPath = str_replace('/', '\\', $linkPath);
+                    // Windows handling
+                    if (function_exists('shell_exec')) {
+                        $windowsPath = str_replace('/', '\\', $linkPath);
+                        $commands = [
+                            'rmdir /S /Q "'.$windowsPath.'"',
+                            'rd /S /Q "'.$windowsPath.'"',
+                        ];
 
-                    // Try multiple methods to remove the junction
-                    $commands = [
-                        'rmdir /S /Q "'.$windowsPath.'"',  // Force remove with subdirectories
-                        'rd /S /Q "'.$windowsPath.'"',     // Alternative command
-                        'del /F /Q "'.$windowsPath.'"',     // Force delete as file
-                    ];
-
-                    $success = false;
-                    $lastError = '';
-
-                    foreach ($commands as $command) {
-                        $result = shell_exec($command.' 2>&1');
-                        $lastError = $result;
-
-                        // Check if deletion was successful
-                        if (! file_exists($linkPath)) {
-                            $success = true;
-                            break;
+                        foreach ($commands as $command) {
+                            $result = @shell_exec($command.' 2>&1');
+                            if (!file_exists($linkPath)) {
+                                $deleted = true;
+                                break;
+                            }
                         }
-
-                        // Small delay before trying next command
-                        usleep(100000); // 0.1 seconds
-                    }
-
-                    if ($success) {
-                        session()->flash('message', 'Storage link deleted successfully!');
-                    } else {
-                        session()->flash('error', 'Failed to delete storage link. Error: '.($lastError ?: 'Directory junction could not be removed'));
                     }
                 } else {
-                    // On Unix-like systems
+                    // Enhanced Unix/Linux handling for shared hosting
                     if (is_link($linkPath)) {
-                        // It's a symbolic link, safe to unlink
-                        unlink($linkPath);
-                        session()->flash('message', 'Storage link deleted successfully!');
+                        // It's a symbolic link
+                        $deleted = @unlink($linkPath);
+                        if (!$deleted) {
+                            $errorMessage = 'Failed to unlink symbolic link - permission denied';
+                        }
                     } elseif (is_dir($linkPath)) {
-                        // It's a directory, need to remove recursively
-                        $this->removeDirectoryRecursively($linkPath);
-                        session()->flash('message', 'Storage directory deleted successfully!');
+                        // Try approaches in order of safety
+                        $approaches = [
+                            'simple_rmdir_if_empty',
+                            'laravel_file_facade',
+                            'native_recursive_safe',
+                            'system_command_safe'
+                        ];
+
+                        foreach ($approaches as $approach) {
+                            try {
+                                switch ($approach) {
+                                    case 'simple_rmdir_if_empty':
+                                        // Try simple rmdir first (for empty directories)
+                                        $files = @scandir($linkPath);
+                                        if ($files && count($files) <= 2) { // Only . and ..
+                                            $deleted = @rmdir($linkPath);
+                                            if ($deleted) break;
+                                        }
+                                        continue 2;
+                                        
+                                    case 'laravel_file_facade':
+                                        File::deleteDirectory($linkPath);
+                                        break;
+                                        
+                                    case 'native_recursive_safe':
+                                        $this->deleteDirectoryNativeWithPermissions($linkPath);
+                                        break;
+                                        
+                                    case 'system_command_safe':
+                                        // Only try if shell functions are available and we're confident
+                                        if (function_exists('shell_exec') && is_readable($linkPath)) {
+                                            $escapedPath = escapeshellarg($linkPath);
+                                            $result = @shell_exec("rm -rf $escapedPath 2>&1");
+                                            // Don't throw exception, just check result
+                                            if (file_exists($linkPath)) {
+                                                continue 2; // Try next approach
+                                            }
+                                        } else {
+                                            continue 2;
+                                        }
+                                        break;
+                                }
+                                
+                                // Check if deletion was successful
+                                if (!file_exists($linkPath)) {
+                                    $deleted = true;
+                                    \Log::info("Storage directory deleted using: $approach");
+                                    break;
+                                }
+                            } catch (\Throwable $e) {
+                                // Use \Throwable to catch any error without crashing
+                                \Log::warning("Storage deletion approach '$approach' failed: " . $e->getMessage());
+                                $errorMessage = $e->getMessage();
+                                continue; // Try next approach
+                            }
+                        }
                     } elseif (file_exists($linkPath)) {
-                        // It's a file, remove it
-                        unlink($linkPath);
-                        session()->flash('message', 'Storage link deleted successfully!');
-                    } else {
-                        session()->flash('error', 'Storage link path exists but type is unknown.');
+                        // It's a file
+                        $deleted = @unlink($linkPath);
+                        if (!$deleted) {
+                            $errorMessage = 'Failed to delete file - permission denied';
+                        }
                     }
                 }
-
-                $this->loadStorageStats();
-            } else {
-                session()->flash('error', 'Storage link does not exist.');
             }
-        } catch (\Exception $e) {
-            session()->flash('error', 'Failed to delete storage link: '.$e->getMessage());
+
+            // Final verification and user feedback
+            $stillExists = file_exists($linkPath);
+            
+            if ($deleted && !$stillExists) {
+                session()->flash('message', 'Storage link deleted successfully!');
+                \Log::info('Storage link deletion successful');
+            } elseif ($skipDeletion) {
+                session()->flash('error', 'Cannot delete storage link: ' . $errorMessage);
+                \Log::warning('Storage link deletion skipped due to permissions');
+            } else {
+                // Provide helpful message for manual intervention
+                $errorMsg = 'Storage link deletion failed.';
+                if ($stillExists) {
+                    if (is_dir($linkPath)) {
+                        $errorMsg .= ' The storage directory still exists and may need to be removed manually by your hosting provider.';
+                    } else {
+                        $errorMsg .= ' The storage link still exists.';
+                    }
+                }
+                if ($errorMessage && !str_contains($errorMessage, 'Directory not empty')) {
+                    $errorMsg .= ' Error: ' . $errorMessage;
+                }
+                
+                session()->flash('error', $errorMsg);
+                \Log::error('Storage link deletion failed', [
+                    'still_exists' => $stillExists,
+                    'error' => $errorMessage,
+                    'skipped' => $skipDeletion
+                ]);
+            }
+            
+        } catch (\Throwable $e) {
+            // Use \Throwable to prevent any uncaught errors from killing the session
+            \Log::error('Storage link deletion critical error: ' . $e->getMessage());
+            session()->flash('error', 'Storage link deletion encountered an error. Check the logs for details.');
+        } finally {
+            // Always restore error reporting and update stats
+            error_reporting($originalErrorReporting);
+            
+            // Always try to refresh stats, even if deletion failed
+            try {
+                $this->loadStorageStats();
+            } catch (\Throwable $e) {
+                \Log::warning('Failed to reload storage stats after deletion attempt: ' . $e->getMessage());
+            }
         }
     }
 
@@ -277,6 +389,50 @@ class Settings extends Component
         }
         
         rmdir($dirPath);
+    }
+
+    private function deleteDirectoryNativeWithPermissions(string $dirPath): void
+    {
+        if (!is_dir($dirPath)) {
+            return;
+        }
+
+        // Try to make directory writable first
+        @chmod($dirPath, 0755);
+
+        $files = @scandir($dirPath);
+        if ($files === false) {
+            throw new \Exception("Cannot read directory: $dirPath");
+        }
+
+        $files = array_diff($files, ['.', '..']);
+        
+        foreach ($files as $file) {
+            $filePath = $dirPath . DIRECTORY_SEPARATOR . $file;
+            
+            // Try to fix permissions on each item
+            @chmod($filePath, 0755);
+            
+            if (is_dir($filePath)) {
+                $this->deleteDirectoryNativeWithPermissions($filePath);
+            } else {
+                if (!@unlink($filePath)) {
+                    // Try to change permissions and try again
+                    @chmod($filePath, 0666);
+                    if (!@unlink($filePath)) {
+                        throw new \Exception("Cannot delete file: $filePath");
+                    }
+                }
+            }
+        }
+        
+        if (!@rmdir($dirPath)) {
+            // Try to change permissions and try again
+            @chmod($dirPath, 0755);
+            if (!@rmdir($dirPath)) {
+                throw new \Exception("Cannot remove directory: $dirPath");
+            }
+        }
     }
 
     public function refreshSystemStats()

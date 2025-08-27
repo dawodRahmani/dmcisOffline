@@ -162,9 +162,6 @@ class PermissionsSeeder extends Seeder
             'setting.view',
             'setting.edit',
 
-            // Shamsi Calendar Configuration
-            'shamsi.config.view',
-            'shamsi.config.edit',
 
             // Backup & Restore
             'backup.view',
@@ -366,7 +363,6 @@ class PermissionsSeeder extends Seeder
 
             // System Settings (Limited)
             'setting.view',
-            'shamsi.config.view',
 
             // Backup & Restore
             'backup.view', 'backup.create', 'backup.download',

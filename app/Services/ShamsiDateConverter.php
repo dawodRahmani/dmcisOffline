@@ -4,19 +4,33 @@ namespace App\Services;
 
 use App\Models\ShamsiConfig;
 use Illuminate\Support\Facades\Log;
+use Morilog\Jalali\CalendarUtils;
+use Morilog\Jalali\Jalalian;
 
 class ShamsiDateConverter
 {
     private static function getConfig()
     {
         // Use static fallback configuration to prevent circular database calls
+        $currentYear = (int) date('Y');
+        $currentMonth = (int) date('n');
+        $currentDay = (int) date('j');
+        
+        // Calculate current Shamsi year properly
+        $shamsiYear = $currentYear - 621;
+        
+        // If we're before Nowruz (March 21), we're still in the previous shamsi year
+        if ($currentMonth < 3 || ($currentMonth == 3 && $currentDay < 21)) {
+            $shamsiYear--;
+        }
+        
         return (object) [
             'year_offset' => 621,
             'nowruz_month' => 3,
             'nowruz_day' => 21,
             'leap_year_pattern' => [1, 5, 9, 13, 17, 22, 26, 30],
-            'current_shamsi_year' => (int) date('Y') - 621,
-            'current_gregorian_year' => (int) date('Y'),
+            'current_shamsi_year' => $shamsiYear,
+            'current_gregorian_year' => $currentYear,
             'month_days' => [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 29],
             'year_adjustments' => [],
         ];
@@ -364,6 +378,9 @@ class ShamsiDateConverter
         return $targetDate->format('Y-m-d');
     }
 
+    /**
+     * Convert Shamsi date to Gregorian using morilog/jalali package
+     */
     public static function toGregorian($shamsiDate)
     {
         if (empty($shamsiDate)) {
@@ -371,17 +388,27 @@ class ShamsiDateConverter
         }
 
         try {
-            // Try accurate conversion first
-            $result = self::accurateShamsiToGregorian($shamsiDate);
-            if ($result) {
-                return $result;
+            // Parse shamsi date (handle both Y/m/d and Y-m-d formats)
+            $parts = preg_split('/[-\/]/', $shamsiDate);
+            if (count($parts) !== 3) {
+                return null;
             }
-        } catch (\Exception $e) {
-            Log::warning('Accurate Shamsi to Gregorian conversion failed, using fallback: '.$e->getMessage());
-        }
 
-        // Fallback to legacy conversion method
-        return self::legacyShamsiToGregorian($shamsiDate);
+            [$year, $month, $day] = array_map('intval', $parts);
+
+            // Use morilog/jalali package for reliable conversion
+            $jalaliDate = Jalalian::fromFormat('Y/m/d', sprintf('%04d/%02d/%02d', $year, $month, $day));
+            
+            return $jalaliDate->toCarbon()->format('Y-m-d');
+            
+        } catch (\Exception $e) {
+            Log::warning('Shamsi to Gregorian conversion failed: ' . $e->getMessage(), [
+                'input_date' => $shamsiDate
+            ]);
+            
+            // Return current date as fallback
+            return date('Y-m-d');
+        }
     }
 
     /**
@@ -463,7 +490,7 @@ class ShamsiDateConverter
     }
 
     /**
-     * Convert Gregorian date to Shamsi (Persian/Jalali calendar)
+     * Convert Gregorian date to Shamsi (Persian/Jalali calendar) using morilog/jalali package
      */
     public static function toShamsi($gregorianDate)
     {
@@ -472,17 +499,33 @@ class ShamsiDateConverter
         }
 
         try {
-            // Try accurate conversion first
-            $result = self::accurateGregorianToShamsi($gregorianDate);
-            if ($result) {
-                return $result;
+            // Parse different date formats
+            if ($gregorianDate instanceof \Carbon\Carbon) {
+                $dateString = $gregorianDate->format('Y-m-d');
+            } elseif ($gregorianDate instanceof \DateTime) {
+                $dateString = $gregorianDate->format('Y-m-d');
+            } else {
+                $dateString = $gregorianDate;
             }
-        } catch (\Exception $e) {
-            Log::warning('Accurate Gregorian to Shamsi conversion failed, using fallback: '.$e->getMessage());
-        }
 
-        // Fallback to legacy conversion method
-        return self::legacyGregorianToShamsi($gregorianDate);
+            // Use morilog/jalali package for reliable conversion
+            $jalaliDate = Jalalian::fromCarbon(\Carbon\Carbon::parse($dateString));
+            
+            return $jalaliDate->format('Y/m/d');
+            
+        } catch (\Exception $e) {
+            Log::warning('Shamsi conversion failed: ' . $e->getMessage(), [
+                'input_date' => $gregorianDate
+            ]);
+            
+            // Return a safe fallback
+            try {
+                $today = Jalalian::now();
+                return $today->format('Y/m/d');
+            } catch (\Exception $fallbackError) {
+                return '1403/01/01'; // Ultimate fallback
+            }
+        }
     }
 
     /**
@@ -585,55 +628,35 @@ class ShamsiDateConverter
     }
 
     /**
-     * Get current Shamsi date
+     * Get current Shamsi date using morilog/jalali package
      */
     public static function getCurrentShamsiDate()
     {
-        // Use the accurate conversion method for today's date
-        $today = date('Y-m-d');
-
-        return self::toShamsi($today);
+        try {
+            $today = Jalalian::now();
+            return $today->format('Y/m/d');
+        } catch (\Exception $e) {
+            Log::warning('Failed to get current Shamsi date: ' . $e->getMessage());
+            return '1403/01/01'; // Safe fallback
+        }
     }
 
     /**
-     * Get current Shamsi year
+     * Get current Shamsi year using morilog/jalali package
      */
     public static function getCurrentShamsiYear()
     {
-        $config = self::getConfig();
-        $currentYear = (int) date('Y');
-        $currentMonth = (int) date('n');
-        $currentDay = (int) date('j');
-
-        // Check for manual year adjustments first
-        if (isset($config->year_adjustments) && is_array($config->year_adjustments)) {
-            if (isset($config->year_adjustments[(string) $currentYear])) {
-                $shamsiYear = $config->year_adjustments[(string) $currentYear];
-
-                // If we're before Nowruz, we're still in the previous shamsi year
-                if ($currentMonth < $config->nowruz_month ||
-                    ($currentMonth == $config->nowruz_month && $currentDay <= $config->nowruz_day)) {
-                    $shamsiYear--;
-                }
-
-                return $shamsiYear;
-            }
+        try {
+            $today = Jalalian::now();
+            return $today->getYear();
+        } catch (\Exception $e) {
+            Log::warning('Failed to get current Shamsi year: ' . $e->getMessage());
+            return 1403; // Safe fallback
         }
-
-        // Fallback to offset calculation
-        $shamsiYear = $currentYear - $config->year_offset;
-
-        // If we're before Nowruz, we're still in the previous shamsi year
-        if ($currentMonth < $config->nowruz_month ||
-            ($currentMonth == $config->nowruz_month && $currentDay <= $config->nowruz_day)) {
-            $shamsiYear--;
-        }
-
-        return $shamsiYear;
     }
 
     /**
-     * Format date for display based on calendar type
+     * Format date for display based on calendar type using morilog/jalali package
      */
     public static function formatForDisplay($date, $calendarType = null)
     {
@@ -647,18 +670,12 @@ class ShamsiDateConverter
         }
 
         if ($calendarType === 'shamsi') {
-            // Convert to shamsi format for display
-            if ($date instanceof \Carbon\Carbon) {
-                // Ensure we're using Kabul timezone for consistent date conversion
-                $gregorianDate = $date->setTimezone('Asia/Kabul')->format('Y-m-d');
-            } else {
-                $gregorianDate = $date;
-            }
-
-            return self::toShamsi($gregorianDate);
+            return self::toShamsi($date);
         } else {
             // Return in standard gregorian format
             if ($date instanceof \Carbon\Carbon) {
+                return $date->format('Y-m-d');
+            } elseif ($date instanceof \DateTime) {
                 return $date->format('Y-m-d');
             }
 
@@ -667,7 +684,7 @@ class ShamsiDateConverter
     }
 
     /**
-     * Get the current date in the appropriate calendar format
+     * Get the current date in the appropriate calendar format using morilog/jalali package
      */
     public static function getCurrentDate($calendarType = null)
     {

@@ -117,7 +117,7 @@
 
             @can('setting.view')
             <div class="relative">
-                <button id="settings-trigger" class="{{ request()->routeIs('settings.index','shamsi-config.index') ? $activeLink : $inactiveLink }} {{ $baseLink }} w-full">
+                <button id="settings-trigger" class="{{ request()->routeIs('settings.index') ? $activeLink : $inactiveLink }} {{ $baseLink }} w-full">
                     <span class="text-lg">⚙️</span>
                     <span class="text-sm font-medium flex-1 text-left rtl:text-right">{{ __('sidebar.settings') }}  ▼</span>
                 </button>
@@ -130,14 +130,6 @@
                             </svg>
                         </span>
                         <span class="text-sm font-medium">{{ __('sidebar.general_settings') }}</span>
-                    </a>
-                    <a href="{{ route('shamsi-config.index') }}" class="{{ request()->routeIs('shamsi-config.index') ? $activeLink : $inactiveLink }} flex items-center gap-3 p-2 rounded-lg transition text-white">
-                        <span class="text-lg">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-3.75 0-3-3m0 0-3 3m3-3v7.5M9 11.25v-1.5m0 1.5c0 .75.75 1.5 1.5 1.5h3c.75 0 1.5-.75 1.5-1.5m-6 0V9a1.5 1.5 0 0 1 1.5-1.5h3c.75 0 1.5.75 1.5 1.5v2.25" />
-                            </svg>
-                        </span>
-                        <span class="text-sm font-medium">{{ __('sidebar.shamsi_calendar_config') }}</span>
                     </a>
                 </div>
             </div>

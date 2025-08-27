@@ -67,7 +67,6 @@ $seederPermissions = [
     
     // Settings
     'setting.view', 'setting.edit',
-    'shamsi.config.view', 'shamsi.config.edit',
     
     // Backup
     'backup.view', 'backup.create', 'backup.download', 'backup.delete', 'backup.restore',

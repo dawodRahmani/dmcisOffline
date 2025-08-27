@@ -37,37 +37,92 @@ class RestoreService
             // Step 3: Extract and prepare restore
             $extractPath = $this->extractBackup();
             
+            $databaseRestored = false;
+            $filesRestored = false;
+            $restoreErrors = [];
+            
             try {
                 // Step 4: Restore database with transaction safety
+                Log::info('Starting database restoration');
                 $this->restoreDatabase($extractPath);
+                $databaseRestored = true;
+                Log::info('Database restoration completed successfully');
                 
-                // Step 5: Restore files
-                $this->restoreFiles($extractPath);
+                // Step 5: Restore files (non-critical - don't fail entire restore if this fails)
+                try {
+                    Log::info('Starting file restoration');
+                    $this->restoreFiles($extractPath);
+                    $filesRestored = true;
+                    Log::info('File restoration completed successfully');
+                } catch (Exception $fileException) {
+                    Log::error('File restoration failed: ' . $fileException->getMessage());
+                    $restoreErrors[] = [
+                        'type' => 'file_restoration_failed',
+                        'error' => $fileException->getMessage(),
+                        'critical' => false,
+                    ];
+                    $this->errors = array_merge($this->errors, $restoreErrors);
+                }
                 
-                // Step 6: Validate restoration
+                // Step 6: Validate restoration (critical)
+                Log::info('Validating restoration');
                 $this->validateRestoration();
                 
-                // Step 7: Clear caches and refresh application
-                $this->refreshApplication();
+                // Step 7: Clear caches and refresh application (non-critical)
+                try {
+                    Log::info('Refreshing application caches');
+                    $this->refreshApplication();
+                } catch (Exception $cacheException) {
+                    Log::warning('Cache refresh failed: ' . $cacheException->getMessage());
+                    $restoreErrors[] = [
+                        'type' => 'cache_refresh_failed',
+                        'error' => $cacheException->getMessage(),
+                        'critical' => false,
+                    ];
+                    $this->errors = array_merge($this->errors, $restoreErrors);
+                }
                 
                 // Success - cleanup temp backup
-                if (File::exists($preRestoreBackup)) {
-                    File::delete($preRestoreBackup);
+                try {
+                    if (File::exists($preRestoreBackup)) {
+                        File::delete($preRestoreBackup);
+                        Log::info('Pre-restore backup cleaned up');
+                    }
+                } catch (Exception $cleanupException) {
+                    Log::warning('Failed to cleanup pre-restore backup: ' . $cleanupException->getMessage());
+                }
+                
+                $message = 'Backup restored successfully';
+                if (!$filesRestored) {
+                    $message .= ' (database only - file restoration failed)';
+                }
+                if (!empty($restoreErrors)) {
+                    $message .= '. Some non-critical operations failed - check logs for details.';
                 }
                 
                 return [
                     'success' => true,
-                    'message' => 'Backup restored successfully',
+                    'message' => $message,
                     'tables_restored' => count($this->restoredTables),
                     'restored_tables' => $this->restoredTables,
                     'backup_version' => $this->manifest['version'] ?? 'unknown',
                     'restored_at' => now()->toDateTimeString(),
+                    'database_restored' => $databaseRestored,
+                    'files_restored' => $filesRestored,
+                    'warnings' => $restoreErrors,
                 ];
                 
             } catch (Exception $e) {
-                // Restore failed - rollback to pre-restore state
-                Log::error('Restore failed, attempting rollback: ' . $e->getMessage());
-                $this->rollbackRestore($preRestoreBackup);
+                // Critical restore failed - rollback database if it was restored
+                Log::error('Critical restore failure, attempting rollback: ' . $e->getMessage());
+                
+                if ($databaseRestored) {
+                    Log::info('Database was restored, attempting rollback');
+                    $this->rollbackRestore($preRestoreBackup);
+                } else {
+                    Log::info('Database was not restored, no rollback needed');
+                }
+                
                 throw $e;
             } finally {
                 // Always cleanup extraction directory
@@ -452,38 +507,162 @@ class RestoreService
         }
         
         $targetStorage = storage_path('app/public');
-        
-        // Backup current storage
         $backupStorage = storage_path('app/storage_backup_' . time());
-        if (File::isDirectory($targetStorage)) {
-            File::moveDirectory($targetStorage, $backupStorage);
-        }
+        
+        Log::info('Starting file restoration', [
+            'source' => $sourceStorage,
+            'target' => $targetStorage,
+            'backup' => $backupStorage,
+            'source_exists' => File::isDirectory($sourceStorage),
+            'target_exists' => File::isDirectory($targetStorage),
+        ]);
         
         try {
-            // Copy restored files
-            File::copyDirectory($sourceStorage, $targetStorage);
-            
-            // Create storage link if it doesn't exist
-            if (!File::exists(public_path('storage'))) {
-                Artisan::call('storage:link');
+            // Step 1: Create backup of current storage (if exists)
+            if (File::isDirectory($targetStorage)) {
+                Log::info('Backing up current storage directory');
+                if (!File::moveDirectory($targetStorage, $backupStorage)) {
+                    throw new Exception('Failed to backup current storage directory');
+                }
             }
             
-            // Remove backup storage after successful restore
+            // Step 2: Create target directory if it doesn't exist
+            if (!File::isDirectory(dirname($targetStorage))) {
+                File::makeDirectory(dirname($targetStorage), 0755, true);
+            }
+            
+            // Step 3: Copy restored files with enhanced error handling
+            Log::info('Copying storage files from backup');
+            $this->copyDirectoryWithPermissions($sourceStorage, $targetStorage);
+            
+            // Step 4: Verify the copy was successful
+            if (!File::isDirectory($targetStorage)) {
+                throw new Exception('Storage directory was not created successfully');
+            }
+            
+            // Step 5: Try to create storage link (non-critical - don't fail restore if this fails)
+            try {
+                $publicStoragePath = public_path('storage');
+                if (!File::exists($publicStoragePath)) {
+                    Log::info('Creating storage link');
+                    Artisan::call('storage:link');
+                    
+                    // Verify the link was created
+                    if (!File::exists($publicStoragePath)) {
+                        Log::warning('Storage link creation appeared to fail');
+                    }
+                } else {
+                    Log::info('Storage link already exists');
+                }
+            } catch (Exception $linkException) {
+                // Don't fail the entire restore for storage link issues
+                Log::warning('Storage link creation failed (non-critical): ' . $linkException->getMessage());
+                $this->errors[] = [
+                    'type' => 'storage_link_warning',
+                    'error' => 'Storage link creation failed: ' . $linkException->getMessage(),
+                    'critical' => false,
+                ];
+            }
+            
+            // Step 6: Cleanup backup storage after successful restore
             if (File::isDirectory($backupStorage)) {
-                File::deleteDirectory($backupStorage);
+                Log::info('Cleaning up storage backup');
+                try {
+                    File::deleteDirectory($backupStorage);
+                } catch (Exception $cleanupException) {
+                    Log::warning('Failed to cleanup storage backup: ' . $cleanupException->getMessage());
+                    // Don't fail restore for cleanup issues
+                }
             }
             
             Log::info('Storage files restored successfully');
             
         } catch (Exception $e) {
-            // Restore original storage on failure
-            if (File::isDirectory($backupStorage)) {
-                if (File::isDirectory($targetStorage)) {
-                    File::deleteDirectory($targetStorage);
+            Log::error('File restoration failed: ' . $e->getMessage());
+            
+            // Try to restore original storage on failure
+            try {
+                if (File::isDirectory($backupStorage)) {
+                    Log::info('Attempting to restore original storage');
+                    
+                    // Remove the failed target directory
+                    if (File::isDirectory($targetStorage)) {
+                        File::deleteDirectory($targetStorage);
+                    }
+                    
+                    // Restore the backup
+                    if (!File::moveDirectory($backupStorage, $targetStorage)) {
+                        Log::error('Failed to restore original storage directory');
+                    } else {
+                        Log::info('Original storage directory restored');
+                    }
                 }
-                File::moveDirectory($backupStorage, $targetStorage);
+            } catch (Exception $rollbackException) {
+                Log::error('Rollback of storage files failed: ' . $rollbackException->getMessage());
+                $this->errors[] = [
+                    'type' => 'storage_rollback_failed',
+                    'error' => $rollbackException->getMessage(),
+                    'critical' => true,
+                ];
             }
+            
             throw new Exception('Failed to restore storage files: ' . $e->getMessage());
+        }
+    }
+    
+    private function copyDirectoryWithPermissions(string $source, string $destination): void
+    {
+        if (!File::isDirectory($source)) {
+            throw new Exception("Source directory does not exist: $source");
+        }
+        
+        // Create destination directory
+        if (!File::makeDirectory($destination, 0755, true)) {
+            throw new Exception("Cannot create destination directory: $destination");
+        }
+        
+        // Get all files and directories from source
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($source, \RecursiveDirectoryIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::SELF_FIRST
+        );
+        
+        foreach ($iterator as $item) {
+            $destinationPath = $destination . DIRECTORY_SEPARATOR . $iterator->getSubPathName();
+            
+            if ($item->isDir()) {
+                // Create directory
+                if (!File::isDirectory($destinationPath)) {
+                    if (!File::makeDirectory($destinationPath, 0755)) {
+                        Log::warning("Failed to create directory: $destinationPath");
+                    }
+                }
+            } else {
+                // Copy file
+                $sourceFile = $item->getRealPath();
+                
+                // Ensure destination directory exists
+                $destDir = dirname($destinationPath);
+                if (!File::isDirectory($destDir)) {
+                    File::makeDirectory($destDir, 0755, true);
+                }
+                
+                // Copy with error handling
+                if (!@copy($sourceFile, $destinationPath)) {
+                    // Try alternative method
+                    $content = @file_get_contents($sourceFile);
+                    if ($content !== false) {
+                        if (!@file_put_contents($destinationPath, $content)) {
+                            Log::warning("Failed to copy file: $sourceFile to $destinationPath");
+                        }
+                    } else {
+                        Log::warning("Failed to read source file: $sourceFile");
+                    }
+                }
+                
+                // Set file permissions
+                @chmod($destinationPath, 0644);
+            }
         }
     }
     
@@ -511,20 +690,65 @@ class RestoreService
     private function refreshApplication(): void
     {
         try {
-            // Clear all caches
-            Artisan::call('cache:clear');
-            Artisan::call('config:clear');
-            Artisan::call('view:clear');
-            Artisan::call('route:clear');
+            Log::info('Starting application refresh after restore');
             
-            // Recache configurations
-            Artisan::call('config:cache');
+            // Clear caches safely - avoid clearing session-related caches during active session
+            $safeClearCommands = [
+                'view:clear' => 'View cache cleared',
+                'route:clear' => 'Route cache cleared',
+            ];
+            
+            foreach ($safeClearCommands as $command => $message) {
+                try {
+                    Artisan::call($command);
+                    Log::info($message);
+                } catch (Exception $e) {
+                    Log::warning("Failed to run $command: " . $e->getMessage());
+                }
+            }
+            
+            // Handle config cache more carefully
+            try {
+                // Only clear config cache if we can immediately rebuild it
+                Artisan::call('config:clear');
+                Artisan::call('config:cache');
+                Log::info('Configuration cache refreshed');
+            } catch (Exception $e) {
+                Log::warning('Failed to refresh config cache: ' . $e->getMessage());
+                // Try to at least clear it so app doesn't use stale cache
+                try {
+                    Artisan::call('config:clear');
+                } catch (Exception $clearException) {
+                    Log::warning('Could not even clear config cache: ' . $clearException->getMessage());
+                }
+            }
+            
+            // Handle general cache more carefully - avoid clearing session cache
+            try {
+                // Clear application cache but preserve session data
+                if (function_exists('cache')) {
+                    // Clear specific cache tags if supported
+                    \Cache::tags(['views', 'routes', 'config'])->flush();
+                }
+            } catch (Exception $e) {
+                // Fallback to general cache clear
+                try {
+                    Artisan::call('cache:clear');
+                } catch (Exception $cacheException) {
+                    Log::warning('Failed to clear application cache: ' . $cacheException->getMessage());
+                }
+            }
             
             Log::info('Application caches refreshed after restore');
             
         } catch (Exception $e) {
             Log::warning('Failed to refresh application caches: ' . $e->getMessage());
-            // Not critical, continue
+            // Not critical, continue - don't fail the restore for cache issues
+            $this->errors[] = [
+                'type' => 'cache_refresh_warning',
+                'error' => 'Cache refresh failed: ' . $e->getMessage(),
+                'critical' => false,
+            ];
         }
     }
     

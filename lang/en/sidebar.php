@@ -15,5 +15,4 @@ return [
     'expense' => 'Expense',
     'settings' => 'Settings',
     'general_settings' => 'General Settings',
-    'shamsi_calendar_config' => 'Shamsi Calendar Config',
 ];

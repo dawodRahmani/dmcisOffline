@@ -15,5 +15,4 @@ return [
     'expense' => 'هزینه',
     'settings' => 'تنظیمات',
     'general_settings' => 'تنظیمات عمومی',
-    'shamsi_calendar_config' => 'تنظیمات تقویم شمسی',
 ];

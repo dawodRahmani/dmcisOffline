@@ -44,8 +44,6 @@ class DatabaseSeeder extends Seeder
             // FollowUpSeeder::class,  // TODO: Fix structure
             // PatientFileSeeder::class,  // TODO: Fix structure
             
-            // Configuration
-            // ShamsiConfigSeeder::class,  // TODO: Fix structure
         ]);
     }
 }
