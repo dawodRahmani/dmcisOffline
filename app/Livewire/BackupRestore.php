@@ -95,9 +95,13 @@ class BackupRestore extends Component
 
     public function restore()
     {
-        $this->validate([
-            'backupFile' => 'required|file|mimes:zip',
-        ]);
+        try {
+            $this->validate([
+                'backupFile' => 'required|file|mimes:zip',
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return;
+        }
 
         if (!$this->backupFile) {
             session()->flash('error', __('settings.please_select_backup'));
@@ -148,9 +152,13 @@ class BackupRestore extends Component
 
     public function validateBackup()
     {
-        $this->validate([
-            'backupFile' => 'required|file|mimes:zip',
-        ]);
+        try {
+            $this->validate([
+                'backupFile' => 'required|file|mimes:zip',
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return;
+        }
 
         if (!$this->backupFile) {
             session()->flash('error', __('settings.please_select_backup'));
@@ -206,8 +214,6 @@ class BackupRestore extends Component
 
     public function render()
     {
-        return view('livewire.backup-restore')->with([
-            'errors' => $this->getErrorBag()
-        ]);
+        return view('livewire.backup-restore');
     }
 }
