@@ -51,15 +51,24 @@ class RestoreService
                 // Step 5: Restore files (non-critical - don't fail entire restore if this fails)
                 try {
                     Log::info('Starting file restoration');
-                    $this->restoreFiles($extractPath);
+                    $fileRestoreResult = $this->restoreFiles($extractPath);
                     $filesRestored = true;
-                    Log::info('File restoration completed successfully');
+                    Log::info('File restoration completed successfully', $fileRestoreResult);
                 } catch (Exception $fileException) {
-                    Log::error('File restoration failed: ' . $fileException->getMessage());
+                    Log::error('File restoration failed: ' . $fileException->getMessage(), [
+                        'extract_path' => $extractPath,
+                        'storage_path' => storage_path('app/public'),
+                        'trace' => $fileException->getTraceAsString()
+                    ]);
                     $restoreErrors[] = [
                         'type' => 'file_restoration_failed',
                         'error' => $fileException->getMessage(),
                         'critical' => false,
+                        'details' => [
+                            'extract_path' => $extractPath,
+                            'storage_exists' => File::isDirectory(storage_path('app/public')),
+                            'backup_storage_exists' => File::isDirectory($extractPath . '/storage'),
+                        ]
                     ];
                     $this->errors = array_merge($this->errors, $restoreErrors);
                 }
@@ -497,13 +506,17 @@ class RestoreService
         }
     }
     
-    private function restoreFiles(string $extractPath): void
+    private function restoreFiles(string $extractPath): array
     {
         $sourceStorage = $extractPath . '/storage';
         
         if (!File::isDirectory($sourceStorage)) {
-            Log::info('No storage files to restore');
-            return;
+            Log::info('No storage files to restore - storage directory not found in backup');
+            return [
+                'status' => 'skipped',
+                'reason' => 'No storage directory found in backup',
+                'source_path' => $sourceStorage
+            ];
         }
         
         $targetStorage = storage_path('app/public');
@@ -577,6 +590,14 @@ class RestoreService
             
             Log::info('Storage files restored successfully');
             
+            return [
+                'status' => 'success',
+                'source' => $sourceStorage,
+                'target' => $targetStorage,
+                'files_copied' => true,
+                'storage_link_created' => File::exists(public_path('storage'))
+            ];
+            
         } catch (Exception $e) {
             Log::error('File restoration failed: ' . $e->getMessage());
             
@@ -616,9 +637,24 @@ class RestoreService
             throw new Exception("Source directory does not exist: $source");
         }
         
+        Log::info('Starting directory copy', [
+            'source' => $source,
+            'destination' => $destination,
+            'source_exists' => File::isDirectory($source),
+            'dest_parent_exists' => File::isDirectory(dirname($destination)),
+            'dest_parent_writable' => is_writable(dirname($destination))
+        ]);
+        
         // Create destination directory
-        if (!File::makeDirectory($destination, 0755, true)) {
-            throw new Exception("Cannot create destination directory: $destination");
+        if (!File::exists($destination)) {
+            if (!File::makeDirectory($destination, 0755, true)) {
+                throw new Exception("Cannot create destination directory: $destination");
+            }
+        }
+        
+        // Verify destination is writable
+        if (!is_writable($destination)) {
+            throw new Exception("Destination directory is not writable: $destination");
         }
         
         // Get all files and directories from source
@@ -627,14 +663,22 @@ class RestoreService
             \RecursiveIteratorIterator::SELF_FIRST
         );
         
+        $filesCopied = 0;
+        $directoriesCreated = 0;
+        $errors = [];
+        
         foreach ($iterator as $item) {
             $destinationPath = $destination . DIRECTORY_SEPARATOR . $iterator->getSubPathName();
             
             if ($item->isDir()) {
                 // Create directory
                 if (!File::isDirectory($destinationPath)) {
-                    if (!File::makeDirectory($destinationPath, 0755)) {
-                        Log::warning("Failed to create directory: $destinationPath");
+                    if (File::makeDirectory($destinationPath, 0755)) {
+                        $directoriesCreated++;
+                    } else {
+                        $error = "Failed to create directory: $destinationPath";
+                        Log::warning($error);
+                        $errors[] = $error;
                     }
                 }
             } else {
@@ -648,21 +692,40 @@ class RestoreService
                 }
                 
                 // Copy with error handling
-                if (!@copy($sourceFile, $destinationPath)) {
+                if (@copy($sourceFile, $destinationPath)) {
+                    $filesCopied++;
+                    // Set file permissions
+                    @chmod($destinationPath, 0644);
+                } else {
                     // Try alternative method
                     $content = @file_get_contents($sourceFile);
                     if ($content !== false) {
-                        if (!@file_put_contents($destinationPath, $content)) {
-                            Log::warning("Failed to copy file: $sourceFile to $destinationPath");
+                        if (@file_put_contents($destinationPath, $content)) {
+                            $filesCopied++;
+                            @chmod($destinationPath, 0644);
+                        } else {
+                            $error = "Failed to copy file (alternative method): $sourceFile to $destinationPath";
+                            Log::warning($error);
+                            $errors[] = $error;
                         }
                     } else {
-                        Log::warning("Failed to read source file: $sourceFile");
+                        $error = "Failed to read source file: $sourceFile";
+                        Log::warning($error);
+                        $errors[] = $error;
                     }
                 }
-                
-                // Set file permissions
-                @chmod($destinationPath, 0644);
             }
+        }
+        
+        Log::info('Directory copy completed', [
+            'files_copied' => $filesCopied,
+            'directories_created' => $directoriesCreated,
+            'errors_count' => count($errors)
+        ]);
+        
+        if (!empty($errors) && count($errors) > ($filesCopied * 0.1)) {
+            // If more than 10% of files failed to copy, consider it a failure
+            throw new Exception('Too many file copy errors: ' . count($errors) . ' errors out of ' . ($filesCopied + count($errors)) . ' files');
         }
     }
     
