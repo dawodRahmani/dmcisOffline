@@ -206,6 +206,8 @@ class BackupRestore extends Component
 
     public function render()
     {
-        return view('livewire.backup-restore');
+        return view('livewire.backup-restore')->with([
+            'errors' => $this->getErrorBag()
+        ]);
     }
 }
