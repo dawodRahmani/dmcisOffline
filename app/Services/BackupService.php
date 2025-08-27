@@ -16,10 +16,17 @@ class BackupService
 {
     private const BACKUP_VERSION = '2.0';
     private const CHUNK_SIZE = 1000;
+    private const SHARED_HOSTING_CHUNK_SIZE = 250; // Smaller chunks for shared hosting
     private const MAX_BACKUP_AGE_DAYS = 30;
+    
+    private bool $isSharedHosting = false;
+    private int $currentChunkSize;
     
     public function createBackup(): array
     {
+        // Detect server environment
+        $this->detectServerEnvironment();
+        
         $timestamp = now()->format('Y-m-d-H-i-s');
         $backupDir = storage_path('app/backups');
         
@@ -131,13 +138,19 @@ class BackupService
     {
         $sqlFile = "$tempDir/database.sql";
         
-        try {
-            // Try mysqldump first
-            $this->createMysqlDump($sqlFile);
-        } catch (Exception $e) {
-            Log::warning('Mysqldump failed, using manual backup: ' . $e->getMessage());
-            // Fallback to manual backup
+        // On shared hosting, skip mysqldump and use manual backup directly
+        if ($this->isSharedHosting) {
+            Log::info('Using manual backup method due to shared hosting restrictions');
             $this->createManualDatabaseBackup($sqlFile, $manifest);
+        } else {
+            try {
+                // Try mysqldump first on dedicated servers
+                $this->createMysqlDump($sqlFile);
+            } catch (Exception $e) {
+                Log::warning('Mysqldump failed, using manual backup: ' . $e->getMessage());
+                // Fallback to manual backup
+                $this->createManualDatabaseBackup($sqlFile, $manifest);
+            }
         }
         
         // Validate the SQL file
@@ -152,6 +165,12 @@ class BackupService
     {
         $connection = config('database.default');
         $config = config("database.connections.$connection");
+
+        // Check if we can find mysqldump before proceeding
+        $mysqldumpPath = $this->findMysqldumpPath();
+        if (!$mysqldumpPath) {
+            throw new Exception('mysqldump binary not found, will use manual backup method');
+        }
 
         $dumper = MySql::create()
             ->setDbName($config['database'])
@@ -169,17 +188,24 @@ class BackupService
             ->addExtraOption('--complete-insert')
             ->addExtraOption('--lock-tables=false');
 
-        // Find mysqldump binary
-        $mysqldumpPath = $this->findMysqldumpPath();
-        if ($mysqldumpPath) {
-            $dumper->setDumpBinaryPath($mysqldumpPath);
-        }
+        $dumper->setDumpBinaryPath($mysqldumpPath);
 
-        $dumper->dumpToFile($sqlFile);
+        try {
+            $dumper->dumpToFile($sqlFile);
+        } catch (Exception $e) {
+            // If mysqldump fails, throw exception to trigger fallback
+            throw new Exception('mysqldump execution failed: ' . $e->getMessage());
+        }
     }
 
     private function findMysqldumpPath(): ?string
     {
+        // Skip mysqldump entirely on shared hosting
+        if ($this->isSharedHosting) {
+            Log::info('Shared hosting detected, skipping mysqldump search');
+            return null;
+        }
+
         if (PHP_OS_FAMILY === 'Windows') {
             $possiblePaths = [
                 'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqldump.exe',
@@ -197,13 +223,73 @@ class BackupService
                 }
             }
         } else {
-            $which = shell_exec('which mysqldump 2>/dev/null');
-            if ($which && file_exists(trim($which))) {
-                return trim($which);
+            // Check if shell_exec is available and enabled
+            if (function_exists('shell_exec') && !in_array('shell_exec', explode(',', ini_get('disable_functions')))) {
+                try {
+                    $which = shell_exec('which mysqldump 2>/dev/null');
+                    if ($which && file_exists(trim($which))) {
+                        return trim($which);
+                    }
+                } catch (Exception $e) {
+                    Log::warning('shell_exec failed: ' . $e->getMessage());
+                }
+            }
+            
+            // Fallback: Check common Linux paths manually
+            $commonPaths = [
+                '/usr/bin/mysqldump',
+                '/usr/local/bin/mysqldump',
+                '/opt/mysql/bin/mysqldump',
+                '/usr/local/mysql/bin/mysqldump',
+            ];
+            
+            foreach ($commonPaths as $path) {
+                if (file_exists($path)) {
+                    return $path;
+                }
             }
         }
         
         return null;
+    }
+    
+    private function detectServerEnvironment(): void
+    {
+        // Check if we're on shared hosting by looking for common restrictions
+        $disabledFunctions = array_map('trim', explode(',', ini_get('disable_functions')));
+        $restrictedFunctions = ['shell_exec', 'exec', 'system', 'passthru'];
+        
+        // Check both if functions are disabled OR don't exist
+        $functionsUnavailable = false;
+        foreach ($restrictedFunctions as $func) {
+            if (!function_exists($func) || in_array($func, $disabledFunctions)) {
+                $functionsUnavailable = true;
+                break;
+            }
+        }
+        
+        $this->isSharedHosting = $functionsUnavailable;
+        
+        // Additional shared hosting indicators
+        if (!$this->isSharedHosting) {
+            // Check for other shared hosting indicators
+            $memoryLimit = ini_get('memory_limit');
+            $executionTime = ini_get('max_execution_time');
+            
+            if ($memoryLimit && (int)$memoryLimit < 128) {
+                $this->isSharedHosting = true;
+                Log::info("Low memory limit detected ($memoryLimit), assuming shared hosting");
+            }
+        }
+        
+        // Set appropriate chunk size based on environment
+        $this->currentChunkSize = $this->isSharedHosting ? self::SHARED_HOSTING_CHUNK_SIZE : self::CHUNK_SIZE;
+        
+        if ($this->isSharedHosting) {
+            Log::info('Detected shared hosting environment, using smaller chunks and fallback methods');
+        } else {
+            Log::info('Detected dedicated server environment, using optimized settings');
+        }
     }
 
     private function createManualDatabaseBackup(string $sqlFile, array &$manifest): void
@@ -225,20 +311,47 @@ class BackupService
         // Get all tables in dependency order
         $tables = $this->getTablesInOrder();
         
-        foreach ($tables as $tableName) {
-            try {
-                $this->backupTable($tableName, $sqlContent, $manifest);
-            } catch (Exception $e) {
-                Log::error("Failed to backup table $tableName: " . $e->getMessage());
-                throw new Exception("Backup failed at table $tableName: " . $e->getMessage());
+        // For shared hosting, write to file progressively to manage memory
+        if ($this->isSharedHosting) {
+            file_put_contents($sqlFile, $sqlContent);
+            
+            foreach ($tables as $tableName) {
+                try {
+                    $tableContent = '';
+                    $this->backupTable($tableName, $tableContent, $manifest);
+                    file_put_contents($sqlFile, $tableContent, FILE_APPEND | LOCK_EX);
+                    
+                    // Force garbage collection on shared hosting
+                    if (function_exists('gc_collect_cycles')) {
+                        gc_collect_cycles();
+                    }
+                } catch (Exception $e) {
+                    Log::error("Failed to backup table $tableName: " . $e->getMessage());
+                    throw new Exception("Backup failed at table $tableName: " . $e->getMessage());
+                }
             }
+            
+            $footer = "\n-- Re-enable foreign key checks\n";
+            $footer .= "SET FOREIGN_KEY_CHECKS = 1;\n";
+            $footer .= "COMMIT;\n";
+            file_put_contents($sqlFile, $footer, FILE_APPEND | LOCK_EX);
+        } else {
+            // Regular backup for dedicated servers
+            foreach ($tables as $tableName) {
+                try {
+                    $this->backupTable($tableName, $sqlContent, $manifest);
+                } catch (Exception $e) {
+                    Log::error("Failed to backup table $tableName: " . $e->getMessage());
+                    throw new Exception("Backup failed at table $tableName: " . $e->getMessage());
+                }
+            }
+
+            $sqlContent .= "\n-- Re-enable foreign key checks\n";
+            $sqlContent .= "SET FOREIGN_KEY_CHECKS = 1;\n";
+            $sqlContent .= "COMMIT;\n";
+
+            file_put_contents($sqlFile, $sqlContent);
         }
-
-        $sqlContent .= "\n-- Re-enable foreign key checks\n";
-        $sqlContent .= "SET FOREIGN_KEY_CHECKS = 1;\n";
-        $sqlContent .= "COMMIT;\n";
-
-        file_put_contents($sqlFile, $sqlContent);
     }
     
     private function getTablesInOrder(): array
@@ -297,11 +410,11 @@ class BackupService
             $sqlContent .= "-- Dumping data for table `$tableName`\n";
             $sqlContent .= "-- Total rows: $totalRows\n";
             
-            $chunks = ceil($totalRows / self::CHUNK_SIZE);
+            $chunks = ceil($totalRows / $this->currentChunkSize);
             
             for ($chunk = 0; $chunk < $chunks; $chunk++) {
-                $offset = $chunk * self::CHUNK_SIZE;
-                $rows = DB::table($tableName)->offset($offset)->limit(self::CHUNK_SIZE)->get();
+                $offset = $chunk * $this->currentChunkSize;
+                $rows = DB::table($tableName)->offset($offset)->limit($this->currentChunkSize)->get();
                 
                 if ($rows->count() > 0) {
                     $this->insertChunkData($tableName, $rows, $sqlContent);
