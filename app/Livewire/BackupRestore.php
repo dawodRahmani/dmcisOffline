@@ -15,6 +15,7 @@ class BackupRestore extends Component
     use WithFileUploads;
 
     public $backupFile;
+    public $backupFileError = '';
 
     public $backups = [];
 
@@ -73,6 +74,11 @@ class BackupRestore extends Component
         ];
     }
 
+    public function updatedBackupFile()
+    {
+        $this->backupFileError = '';
+    }
+
     public function runBackup()
     {
         try {
@@ -95,16 +101,19 @@ class BackupRestore extends Component
 
     public function restore()
     {
+        $this->backupFileError = '';
+        
+        if (!$this->backupFile) {
+            $this->backupFileError = __('settings.please_select_backup');
+            return;
+        }
+
         try {
             $this->validate([
                 'backupFile' => 'required|file|mimes:zip',
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
-            return;
-        }
-
-        if (!$this->backupFile) {
-            session()->flash('error', __('settings.please_select_backup'));
+            $this->backupFileError = $e->validator->errors()->first('backupFile');
             return;
         }
 
@@ -152,16 +161,19 @@ class BackupRestore extends Component
 
     public function validateBackup()
     {
+        $this->backupFileError = '';
+        
+        if (!$this->backupFile) {
+            $this->backupFileError = __('settings.please_select_backup');
+            return;
+        }
+
         try {
             $this->validate([
                 'backupFile' => 'required|file|mimes:zip',
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
-            return;
-        }
-
-        if (!$this->backupFile) {
-            session()->flash('error', __('settings.please_select_backup'));
+            $this->backupFileError = $e->validator->errors()->first('backupFile');
             return;
         }
 

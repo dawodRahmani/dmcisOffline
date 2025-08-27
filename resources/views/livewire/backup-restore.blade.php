@@ -109,7 +109,7 @@
                 <input type="file" wire:model="backupFile" 
                        class="block w-full text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400"
                        accept=".zip" />
-                @error('backupFile') <span class="text-red-600 text-sm block mt-1">{{ $message }}</span> @enderror
+                @if(!empty($this->backupFileError)) <span class="text-red-600 text-sm block mt-1">{{ $this->backupFileError }}</span> @endif
                 <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">{{ __('settings.upload_zip_only') }}</p>
             </div>
             
