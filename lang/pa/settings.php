@@ -22,6 +22,8 @@ return [
     'please_select_backup' => 'مهرباني وکړئ د بک اپ فایل وټاکئ.',
     'database_restore_failed' => 'د ډیټابیس بیرته راوړل ناکام شو.',
     'unable_to_open_backup' => 'د بک اپ فایل خلاص کول نشو کولی.',
+    'database_file_not_found' => 'د ډیټابیس فایل په بک اپ کې ونه موندل شو.',
+    'restore_process_failed' => 'د بیرته راوړلو پروسه ناکام شو',
     'calendar_type' => 'د کلیز ډول',
     'gregorian' => 'میلادي',
     'shamsi' => 'شمسي',

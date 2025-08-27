@@ -22,6 +22,8 @@ return [
     'please_select_backup' => 'لطفا یک فایل پشتیبان انتخاب کنید.',
     'database_restore_failed' => 'بازیابی پایگاه داده ناموفق بود.',
     'unable_to_open_backup' => 'امکان باز کردن فایل پشتیبان وجود ندارد.',
+    'database_file_not_found' => 'فایل پایگاه داده در پشتیبان یافت نشد.',
+    'restore_process_failed' => 'فرآیند بازیابی ناموفق بود',
     'calendar_type' => 'نوع تقویم',
     'gregorian' => 'میلادی',
     'shamsi' => 'شمسی',

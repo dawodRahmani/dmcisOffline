@@ -3,13 +3,12 @@
 namespace App\Livewire;
 
 use App\Services\BackupService;
-use Illuminate\Support\Facades\DB;
+use App\Services\RestoreService;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use ZipArchive;
 
 class BackupRestore extends Component
 {
@@ -27,18 +26,44 @@ class BackupRestore extends Component
 
     private function loadBackups(): void
     {
-        $files = File::files(storage_path('app/backups'));
+        $backupDir = storage_path('app/backups');
+        
+        if (!is_dir($backupDir)) {
+            $this->backups = [];
+            return;
+        }
+        
+        $files = File::files($backupDir);
 
         $this->backups = collect($files)
             ->filter(fn ($file) => str_ends_with($file->getFilename(), '.zip'))
-            ->map(fn ($file) => [
-                'path' => 'backups/'.$file->getFilename(), // <- RELATIVE path only
-                'name' => $file->getFilename(),
-                'date' => $file->getMTime(),
-            ])
+            ->map(function ($file) {
+                $size = $file->getSize();
+                return [
+                    'path' => 'backups/'.$file->getFilename(),
+                    'name' => $file->getFilename(),
+                    'date' => $file->getMTime(),
+                    'size' => $size,
+                    'size_formatted' => $this->formatBytes($size),
+                    'created_date' => date('Y-m-d H:i:s', $file->getMTime()),
+                ];
+            })
             ->sortByDesc('date')
             ->values()
             ->all();
+    }
+    
+    private function formatBytes(int $bytes): string
+    {
+        if ($bytes >= 1073741824) {
+            return number_format($bytes / 1073741824, 2) . ' GB';
+        } elseif ($bytes >= 1048576) {
+            return number_format($bytes / 1048576, 2) . ' MB';
+        } elseif ($bytes >= 1024) {
+            return number_format($bytes / 1024, 2) . ' KB';
+        } else {
+            return $bytes . ' bytes';
+        }
     }
 
     protected function rules()
@@ -50,12 +75,22 @@ class BackupRestore extends Component
 
     public function runBackup()
     {
-        $service = new BackupService;
-        $service->createBackup();
-
-        $this->loadBackups();
-
-        session()->flash('message', __('settings.backup_created'));
+        try {
+            $service = new BackupService();
+            $result = $service->createBackup();
+            
+            $this->loadBackups();
+            
+            session()->flash('message', 
+                __('settings.backup_created') . ' (' . $result['size_formatted'] . ')'
+            );
+            
+            Log::info('Backup created via UI', $result);
+            
+        } catch (\Exception $e) {
+            Log::error('Backup creation failed via UI: ' . $e->getMessage());
+            session()->flash('error', __('settings.backup_failed') . ': ' . $e->getMessage());
+        }
     }
 
     public function restore()
@@ -64,60 +99,89 @@ class BackupRestore extends Component
             'backupFile' => 'required|file|mimes:zip',
         ]);
 
-        if (! $this->backupFile) {
-            session()->flash('message', __('settings.please_select_backup'));
-
+        if (!$this->backupFile) {
+            session()->flash('error', __('settings.please_select_backup'));
             return;
         }
 
-        $path = $this->backupFile->store('uploaded-backups');
-        $fullPath = Storage::disk('local')->path($path);
-        $zip = new ZipArchive;
-
-        if ($zip->open($fullPath) === true) {
-            $extractPath = storage_path('app/restore-temp');
-
-            if (File::exists($extractPath)) {
-                File::deleteDirectory($extractPath);
-            }
-
-            $zip->extractTo($extractPath);
-            $zip->close();
-
-            // Restore database
-            $sqlFiles = File::allFiles($extractPath);
-            $sqlFile = collect($sqlFiles)->first(fn ($file) => str_ends_with($file->getFilename(), '.sql'));
-
-            if ($sqlFile) {
-                try {
-                    DB::unprepared(File::get($sqlFile->getRealPath()));
-                } catch (\Exception $e) {
-                    Log::error('SQL Restore Failed: '.$e->getMessage());
-                    session()->flash('message', __('settings.database_restore_failed'));
-
-                    return;
-                }
-            }
-
-            // // Restore storage files
-            // $sourceStorage = $extractPath . '/storage/app';
-            // $targetStorage = storage_path('app');
-
-            // Restore storage files from zip
-            $sourceStorage = $extractPath.'/storage';
-            $targetStorage = storage_path('app/public');
-            if (File::isDirectory($sourceStorage)) {
-                File::copyDirectory($sourceStorage, $targetStorage);
-            }
-
-            // Cleanup
+        try {
+            // Store uploaded backup temporarily
+            $path = $this->backupFile->store('uploaded-backups');
+            $fullPath = Storage::disk('local')->path($path);
+            
+            Log::info('Starting restore process with file: ' . $fullPath);
+            
+            // Use the new RestoreService for robust restoration
+            $restoreService = new RestoreService();
+            $result = $restoreService->validateAndRestore($fullPath);
+            
+            // Cleanup uploaded file
             File::delete($fullPath);
-            File::deleteDirectory($extractPath);
+            
+            if ($result['success']) {
+                session()->flash('message', 
+                    __('settings.backup_restored') . ' (' . 
+                    $result['tables_restored'] . ' tables restored)'
+                );
+                
+                Log::info('Restore completed via UI', $result);
+            } else {
+                session()->flash('error', 
+                    __('settings.restore_failed') . ': ' . $result['message']
+                );
+                
+                Log::error('Restore failed via UI', $result);
+            }
+            
+        } catch (\Exception $e) {
+            Log::error('Restore process failed via UI: ' . $e->getMessage());
+            session()->flash('error', 
+                __('settings.restore_process_failed') . ': ' . $e->getMessage()
+            );
+            
+            // Cleanup uploaded file if it exists
+            if (isset($fullPath) && File::exists($fullPath)) {
+                File::delete($fullPath);
+            }
+        }
+    }
 
-            session()->flash('message', __('settings.backup_restored'));
-        } else {
-            Log::error('Restore failed: unable to open zip '.$fullPath);
-            session()->flash('message', __('settings.unable_to_open_backup'));
+    public function validateBackup()
+    {
+        $this->validate([
+            'backupFile' => 'required|file|mimes:zip',
+        ]);
+
+        if (!$this->backupFile) {
+            session()->flash('error', __('settings.please_select_backup'));
+            return;
+        }
+
+        try {
+            $path = $this->backupFile->store('temp-validation');
+            $fullPath = Storage::disk('local')->path($path);
+            
+            $backupService = new BackupService();
+            $validation = $backupService->validateBackup($fullPath);
+            
+            File::delete($fullPath);
+            
+            if ($validation['valid']) {
+                session()->flash('message', 
+                    'Backup is valid. Version: ' . $validation['version'] . 
+                    ', Created: ' . $validation['created_at'] . 
+                    ', Tables: ' . $validation['tables_count']
+                );
+            } else {
+                session()->flash('error', 'Backup validation failed');
+            }
+            
+        } catch (\Exception $e) {
+            session()->flash('error', 'Validation failed: ' . $e->getMessage());
+            
+            if (isset($fullPath) && File::exists($fullPath)) {
+                File::delete($fullPath);
+            }
         }
     }
 
