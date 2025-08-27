@@ -21,9 +21,13 @@ class BackupService
     
     private bool $isSharedHosting = false;
     private int $currentChunkSize;
+    private array $errors = [];
     
     public function createBackup(): array
     {
+        // Reset errors for new backup
+        $this->errors = [];
+        
         // Detect server environment
         $this->detectServerEnvironment();
         
@@ -62,6 +66,13 @@ class BackupService
             return $zipInfo;
             
         } catch (Exception $e) {
+            // Track error
+            $this->errors[] = [
+                'type' => 'backup_creation',
+                'error' => $e->getMessage(),
+                'timestamp' => now()->toDateTimeString(),
+            ];
+            
             // Cleanup on failure
             if (File::exists($backupPath)) {
                 File::delete($backupPath);
@@ -326,6 +337,12 @@ class BackupService
                         gc_collect_cycles();
                     }
                 } catch (Exception $e) {
+                    $this->errors[] = [
+                        'type' => 'table_backup_shared',
+                        'table' => $tableName,
+                        'error' => $e->getMessage(),
+                        'timestamp' => now()->toDateTimeString(),
+                    ];
                     Log::error("Failed to backup table $tableName: " . $e->getMessage());
                     throw new Exception("Backup failed at table $tableName: " . $e->getMessage());
                 }
@@ -341,6 +358,12 @@ class BackupService
                 try {
                     $this->backupTable($tableName, $sqlContent, $manifest);
                 } catch (Exception $e) {
+                    $this->errors[] = [
+                        'type' => 'table_backup_dedicated',
+                        'table' => $tableName,
+                        'error' => $e->getMessage(),
+                        'timestamp' => now()->toDateTimeString(),
+                    ];
                     Log::error("Failed to backup table $tableName: " . $e->getMessage());
                     throw new Exception("Backup failed at table $tableName: " . $e->getMessage());
                 }
@@ -559,6 +582,9 @@ class BackupService
     
     public function validateBackup(string $backupPath): array
     {
+        // Reset errors for new validation
+        $this->errors = [];
+        
         if (!File::exists($backupPath)) {
             throw new Exception('Backup file does not exist');
         }
@@ -604,6 +630,14 @@ class BackupService
             'created_at' => $manifest['created_at'] ?? 'unknown',
             'tables_count' => count($manifest['tables'] ?? []),
             'file_size' => File::size($backupPath),
+        ];
+    }
+    
+    public function getBackupProgress(): array
+    {
+        return [
+            'error_count' => count($this->errors),
+            'errors' => $this->errors,
         ];
     }
 

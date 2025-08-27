@@ -218,11 +218,20 @@ class Settings extends Component
                 } else {
                     // On Unix-like systems
                     if (is_link($linkPath)) {
+                        // It's a symbolic link, safe to unlink
                         unlink($linkPath);
+                        session()->flash('message', 'Storage link deleted successfully!');
+                    } elseif (is_dir($linkPath)) {
+                        // It's a directory, need to remove recursively
+                        $this->removeDirectoryRecursively($linkPath);
+                        session()->flash('message', 'Storage directory deleted successfully!');
+                    } elseif (file_exists($linkPath)) {
+                        // It's a file, remove it
+                        unlink($linkPath);
+                        session()->flash('message', 'Storage link deleted successfully!');
                     } else {
-                        rmdir($linkPath);
+                        session()->flash('error', 'Storage link path exists but type is unknown.');
                     }
-                    session()->flash('message', 'Storage link deleted successfully!');
                 }
 
                 $this->loadStorageStats();
@@ -232,6 +241,42 @@ class Settings extends Component
         } catch (\Exception $e) {
             session()->flash('error', 'Failed to delete storage link: '.$e->getMessage());
         }
+    }
+
+    private function removeDirectoryRecursively(string $dirPath): void
+    {
+        if (!is_dir($dirPath)) {
+            return;
+        }
+
+        try {
+            // Use Laravel's File facade for safe recursive directory removal
+            File::deleteDirectory($dirPath);
+        } catch (\Exception $e) {
+            // If Laravel's method fails, try native PHP approach
+            $this->deleteDirectoryNative($dirPath);
+        }
+    }
+
+    private function deleteDirectoryNative(string $dirPath): void
+    {
+        if (!is_dir($dirPath)) {
+            return;
+        }
+
+        $files = array_diff(scandir($dirPath), ['.', '..']);
+        
+        foreach ($files as $file) {
+            $filePath = $dirPath . DIRECTORY_SEPARATOR . $file;
+            
+            if (is_dir($filePath)) {
+                $this->deleteDirectoryNative($filePath);
+            } else {
+                unlink($filePath);
+            }
+        }
+        
+        rmdir($dirPath);
     }
 
     public function refreshSystemStats()
