@@ -15,4 +15,5 @@ return [
     'expense' => 'هزینه',
     'settings' => 'تنظیمات',
     'general_settings' => 'تنظیمات عمومی',
+    'license' => 'لایسنس',
 ];

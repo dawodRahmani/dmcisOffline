@@ -3,6 +3,8 @@
 use App\Http\Controllers\Appointment;
 use App\Http\Controllers\PatientController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LicenseController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -16,7 +18,7 @@ Route::view('/about', 'about')->name('about');
 // Route::Post('/login', [\App\Http\Controllers\Authcontroller::class, 'login'])
 // ->name('login');
 
-Route::middleware(['auth:sanctum', 'loc', config('jetstream.auth_session'), 'verified',
+Route::middleware(['auth:sanctum', 'loc','check.license', config('jetstream.auth_session'), 'verified',
 ])->group(function () {
     Route::get('/dashboard', [\App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard');
     //    Route::get('/register', [PatientController::class, 'register'])->name('register');
@@ -87,4 +89,49 @@ Route::middleware(['auth:sanctum', 'loc', config('jetstream.auth_session'), 'ver
 
         return redirect()->back();
     })->name('setLocale');
+
+
+
+
 });
+    // 
+
+    // License routes
+Route::middleware(['web', 'auth'])->group(function () {
+    Route::prefix('admin')->group(function () {
+        Route::get('/license', [LicenseController::class, 'show'])->name('license.show');
+        Route::post('/license/upload', [LicenseController::class, 'upload'])->name('license.upload');
+        Route::get('/license/create', [LicenseController::class, 'createForm'])->name('license.create.form');
+        Route::post('/license/create', [LicenseController::class, 'create'])->name('license.create');
+    });
+    
+    Route::get('/license-required', [LicenseController::class, 'required'])->name('license.required');
+    Route::get('/license-violation', [LicenseController::class, 'violation'])->name('license.violation');
+});
+
+// Hidden obfuscation routes - only for development/distribution preparation
+Route::middleware(['web', 'auth'])->group(function () {
+    // Hidden route: /admin/secret-obfuscation-dcmis-2024
+    Route::prefix('admin')->group(function () {
+        Route::get('/secret-obfuscation-dcmis-2024', [\App\Http\Controllers\ObfuscationController::class, 'index'])
+            ->name('admin.obfuscate.index');
+        Route::post('/secret-obfuscation-dcmis-2024/process', [\App\Http\Controllers\ObfuscationController::class, 'obfuscate'])
+            ->name('admin.obfuscate.process');
+        Route::post('/secret-obfuscation-dcmis-2024/restore', [\App\Http\Controllers\ObfuscationController::class, 'restore'])
+            ->name('admin.obfuscate.restore');
+    });
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+

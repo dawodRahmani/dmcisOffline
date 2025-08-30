@@ -19,7 +19,7 @@ class DatabaseSeeder extends Seeder
             SettingsSeeder::class,
             
             // Medical and treatment data
-            MedicalHistorySeeder::class,
+            // MedicalHistorySeeder::class,
             AppointmentSeeder::class,
             TreatmentPlanSeeder::class,
             // TreatmentPlanItemSeeder::class, // TODO: Fix structure

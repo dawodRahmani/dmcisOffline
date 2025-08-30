@@ -59,7 +59,7 @@ class SendAppointmentReminders extends Command
                 try {
                     // Send to admins
                     $admins = User::whereHas('roles', function ($query) {
-                        $query->where('name', 'Admin');
+                        $query->where('name', 'admin');
                     })->get();
 
                     if ($admins->count() > 0) {

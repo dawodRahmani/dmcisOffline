@@ -15,4 +15,5 @@ return [
     'expense' => 'Expense',
     'settings' => 'Settings',
     'general_settings' => 'General Settings',
+    'license' => 'License',
 ];

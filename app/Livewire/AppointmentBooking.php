@@ -458,7 +458,7 @@ class AppointmentBooking extends Component
             ->get();
 
         $dentists = User::whereHas('roles', function ($query) {
-            $query->where('name', 'Doctor');
+            $query->where('name', 'doctor');
         })
             ->where('name', 'like', '%'.$this->dentistSearch.'%')
             ->select('id', 'name')

@@ -14,4 +14,9 @@ class Setting extends Model
         'email',
         'calendar_type',
     ];
+
+    public function getNT9rtAttribute()
+    {
+        return $this->calendar_type;
+    }
 }
